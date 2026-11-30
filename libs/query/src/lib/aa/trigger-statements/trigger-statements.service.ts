@@ -339,6 +339,9 @@ export const useDeleteTriggerStatement = () => {
       q.reset();
       qc.invalidateQueries({ queryKey: [PHASE_QUERY_KEYS.PHASES] });
       qc.invalidateQueries({ queryKey: [PHASE_QUERY_KEYS.TRIGGER_STATEMENT] });
+      // Deleting a trigger also removes its callbacks, so linked activities change too
+      qc.invalidateQueries({ queryKey: [ACTIVITY_QUERY_KEYS.ACTIVITIES] });
+      qc.invalidateQueries({ queryKey: [ACTIVITY_QUERY_KEYS.ACTIVITY] });
       toast.success(t('TRIGGER_STATEMENT_REMOVED_SUCCESSFULLY'));
     },
     onError: (error: any) => {

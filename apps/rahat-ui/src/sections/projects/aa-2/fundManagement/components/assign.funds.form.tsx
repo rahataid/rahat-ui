@@ -266,6 +266,7 @@ export default function AssignFundsForm({
                     }
                     onSelect={(selectedGroup) => {
                       setValue('beneficiaryGroupId', selectedGroup.uuid, {
+                        shouldDirty: true,
                         shouldValidate: true,
                         shouldTouch: true,
                       });

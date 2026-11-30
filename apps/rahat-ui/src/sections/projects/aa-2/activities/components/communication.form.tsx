@@ -321,7 +321,7 @@ export default function AddCommunicationForm({
     setLoading(true);
     try {
       const { data: afterUpload } = await fileUpload.mutateAsync(formData);
-      form.setValue('audioURL', afterUpload);
+      form.setValue('audioURL', afterUpload, { shouldDirty: true });
       // resetRecording(); // if this was from recording flow
     } catch (err) {
       console.error('File upload failed', err);
@@ -429,7 +429,11 @@ export default function AddCommunicationForm({
     setChunks([]);
     setRecordedFile(null); // clear local preview URL
     setIsFinished(false);
-    form.setValue('audioURL', { fileName: '', mediaURL: '' });
+    form.setValue(
+      'audioURL',
+      { fileName: '', mediaURL: '' },
+      { shouldDirty: true },
+    );
     fileUpload.reset(); // reset upload state
     setIsPaused(false);
   };
@@ -460,7 +464,11 @@ export default function AddCommunicationForm({
   };
 
   const removeFile = () => {
-    form.setValue('audioURL', { fileName: '', mediaURL: '' });
+    form.setValue(
+      'audioURL',
+      { fileName: '', mediaURL: '' },
+      { shouldDirty: true },
+    );
     setRecordedFile(null);
     fileUpload.reset();
   };

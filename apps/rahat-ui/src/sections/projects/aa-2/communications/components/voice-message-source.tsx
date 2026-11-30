@@ -67,14 +67,14 @@ export function VoiceMessageSource({ uploadFile: uploadFileProp }: VoiceMessageS
   const uploadAudio = useCallback(async (file: File | Blob, fileName: string) => {
     setPendingFile({ file, fileName });
     setUploadFailed(false);
-    setValue('audioFile', file, { shouldValidate: true });
+    setValue('audioFile', file, { shouldValidate: true, shouldDirty: true });
     try {
       const formData = new FormData();
       formData.append('file', file, fileName);
       const { data } = await uploadFile.mutateAsync(formData);
       if (!data?.mediaURL) throw new Error('Upload returned no media URL');
       setPendingFile(null);
-      setValue('audioFile', { fileName: data?.fileName ?? fileName, mediaURL: data?.mediaURL }, { shouldValidate: true });
+      setValue('audioFile', { fileName: data?.fileName ?? fileName, mediaURL: data?.mediaURL }, { shouldValidate: true, shouldDirty: true });
     } catch {
       setUploadFailed(true);
     }
@@ -156,7 +156,7 @@ export function VoiceMessageSource({ uploadFile: uploadFileProp }: VoiceMessageS
     setUploadFailed(false);
     setCustomFileName('');
     setShowConfirmDialog(false);
-    setValue('audioFile', undefined, { shouldValidate: true });
+    setValue('audioFile', undefined, { shouldValidate: true, shouldDirty: true });
   };
 
   const pauseRecording = useCallback(() => {
@@ -219,7 +219,7 @@ export function VoiceMessageSource({ uploadFile: uploadFileProp }: VoiceMessageS
                 } else {
                   setPendingFile(null);
                   setUploadFailed(false);
-                  setValue('audioFile', undefined, { shouldValidate: true });
+                  setValue('audioFile', undefined, { shouldValidate: true, shouldDirty: true });
                 }
               }}
             />

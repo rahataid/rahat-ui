@@ -189,7 +189,7 @@ export default function AddStakeholders() {
         };
         const updatedTags = [...variationTags, newTag];
         setVariationTags(updatedTags);
-        form.setValue('supportArea', updatedTags);
+        form.setValue('supportArea', updatedTags, { shouldDirty: true });
         setUnsavedSupportAreaInput('');
       }
     }
@@ -272,6 +272,7 @@ export default function AddStakeholders() {
                               form.setValue(
                                 'supportArea',
                                 newTags as [Tag, ...Tag[]],
+                                { shouldDirty: true },
                               );
                             }}
                             placeholder={t('ENTER_A_SUPPORT_AREA')}

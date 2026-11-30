@@ -271,7 +271,7 @@ export default function AddGrievances() {
           mediaURL: '', // Will be updated after upload completes
           originalFileName: file.name, // Store original name for duplicate detection
         };
-        form.setValue('grievanceDocuments', [...currentFiles, tempFile]);
+        form.setValue('grievanceDocuments', [...currentFiles, tempFile], { shouldDirty: true });
         setUploadingFileName(file.name);
 
         try {
@@ -294,13 +294,14 @@ export default function AddGrievances() {
 
           if (fileIndex !== -1) {
             updatedFiles[fileIndex] = uploadedFileWithOriginal;
-            form.setValue('grievanceDocuments', updatedFiles);
+            form.setValue('grievanceDocuments', updatedFiles, { shouldDirty: true });
           } else {
             // Fallback: just add it if we can't find the temp entry
-            form.setValue('grievanceDocuments', [
-              ...currentFiles,
-              uploadedFileWithOriginal,
-            ]);
+            form.setValue(
+              'grievanceDocuments',
+              [...currentFiles, uploadedFileWithOriginal],
+              { shouldDirty: true },
+            );
           }
         } catch (error) {
           // Remove temporary file entry on error
@@ -308,7 +309,7 @@ export default function AddGrievances() {
           const filteredFiles = updatedFiles.filter(
             (f) => !(f.fileName === file.name && f.mediaURL === ''),
           );
-          form.setValue('grievanceDocuments', filteredFiles);
+          form.setValue('grievanceDocuments', filteredFiles, { shouldDirty: true });
           toast.error(t('FAILED_TO_UPLOAD', { name: file.name }));
         } finally {
           setUploadingFileName(null);
@@ -383,7 +384,7 @@ export default function AddGrievances() {
         };
         const updatedTags = [...variationTags, newTag];
         setVariationTags(updatedTags);
-        form.setValue('tags', updatedTags as [Tag, ...Tag[]]);
+        form.setValue('tags', updatedTags as [Tag, ...Tag[]], { shouldDirty: true });
         setUnsavedTag('');
       }
     }
@@ -632,6 +633,7 @@ export default function AddGrievances() {
                                 form.setValue(
                                   'tags',
                                   newTags as [Tag, ...Tag[]],
+                                  { shouldDirty: true },
                                 );
                               }}
                               placeholder={t('ENTER_TAG_AND_PRESS_ENTER')}

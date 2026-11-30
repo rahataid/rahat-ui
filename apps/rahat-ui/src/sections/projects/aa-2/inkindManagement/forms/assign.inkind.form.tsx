@@ -46,6 +46,7 @@ import { Label } from '@rahat-ui/shadcn/src/components/ui/label';
 import { useLabelDigits } from 'apps/rahat-ui/src/utils/i18n/number';
 import { FormComboboxTrigger } from 'apps/rahat-ui/src/common';
 
+
 interface Props {
   onNext: (
     data: AssignInkindValues & {
@@ -289,6 +290,7 @@ export default function AssignInkindForm({ onNext }: Props) {
                               value={group.name}
                               onSelect={() => {
                                 setValue('groupId', group.uuid, {
+                                  shouldDirty: true,
                                   shouldValidate: true,
                                 });
                                 setGroupOpen(false);

@@ -1,17 +1,19 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocale, useMessages, useTranslations } from 'next-intl';
 import { UUID } from 'crypto';
 import { CloudDownload } from 'lucide-react';
 import { toast } from 'react-toastify';
 import {
   DashboardReportFormat,
+  DashboardReportLocale,
   DashboardReportSummary,
   useExportDashboardReport,
   useListDashboardReports,
 } from '@rahat-ui/query';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
+import { Checkbox } from '@rahat-ui/shadcn/src/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -22,6 +24,7 @@ import {
   DialogTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/dialog';
 import { Label } from '@rahat-ui/shadcn/src/components/ui/label';
+import { buildReportTranslations } from '../../../../../utils/i18n/report-translations';
 import {
   Select,
   SelectContent,
@@ -34,7 +37,7 @@ type Props = {
 };
 
 // Backend IDs stay the source of truth; map them to translated labels so the
-// dropdown options follow the selected locale.
+// options follow the selected locale.
 const REPORT_TITLE_KEYS = {
   overview: 'PROJECT_OVERVIEW',
   'activity-overview': 'ACTIVITY_OVERVIEW',
@@ -51,41 +54,116 @@ const REPORT_TITLE_KEYS = {
   flood26Preparedness: 'FLOOD_2026_PREPAREDNESS',
 } as const;
 
+const formatLabel = (
+  format: DashboardReportFormat,
+  t: (key: string) => string,
+) => {
+  if (format === 'xlsx') return t('EXCEL_XLSX');
+  if (format === 'pdf') return t('PDF_FILE');
+  return t('WORD_DOCX');
+};
+
 export default function DownloadReportDialog({ projectId }: Props) {
   const t = useTranslations('AA_PROJECT');
   const tg = useTranslations('GLOBAL');
+  const messages = useMessages();
+  const uiLocale = useLocale();
+  const locale: DashboardReportLocale = uiLocale.startsWith('ne') ? 'ne' : 'en';
+
+  // English source strings are only needed for a Nepali export. Load them as
+  // a separate chunk so English users don't download the second dictionary.
+  const [englishMessages, setEnglishMessages] = useState<Record<
+    string,
+    unknown
+  > | null>(null);
+  useEffect(() => {
+    if (locale === 'en') return;
+    let active = true;
+    void import('../../../../../../messages/en.json').then((module) => {
+      if (active) setEnglishMessages(module.default as Record<string, unknown>);
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
   const reportTitle = (report: DashboardReportSummary) => {
     const key = REPORT_TITLE_KEYS[report.id as keyof typeof REPORT_TITLE_KEYS];
     return key ? t(key) : report.title;
   };
+
   const [open, setOpen] = useState(false);
-  const [reportId, setReportId] = useState('');
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [format, setFormat] = useState<DashboardReportFormat>('xlsx');
   const exportReport = useExportDashboardReport();
 
-  const { data: availableReports = [], isLoading } =
-    useListDashboardReports(projectId);
+  const { data: catalog, isLoading } = useListDashboardReports(projectId);
+  const availableReports = catalog?.reports ?? [];
 
-  const selectedReport: DashboardReportSummary | undefined = useMemo(
+  // The AA service sends every label it may render, including values that
+  // originate in the DB. Reply with only those translations from UI messages.
+  const translations = useMemo(
     () =>
-      availableReports.find((report) => report.id === reportId) ??
-      availableReports[0],
-    [availableReports, reportId],
+      locale === 'ne' && englishMessages
+        ? buildReportTranslations(
+            englishMessages,
+            messages as Record<string, unknown>,
+            catalog?.labels ?? [],
+          )
+        : undefined,
+    [locale, englishMessages, messages, catalog?.labels],
   );
 
+  // Start with the first available report, as the old single-select did.
+  const initialized = useRef(false);
+  useEffect(() => {
+    if (initialized.current || !availableReports.length) return;
+    initialized.current = true;
+    setSelectedIds(availableReports.slice(0, 1).map((report) => report.id));
+  }, [availableReports]);
+
+  const selectedReports = useMemo(
+    () => availableReports.filter((report) => selectedIds.includes(report.id)),
+    [availableReports, selectedIds],
+  );
+
+  // A format is only offered when every selected report supports it.
+  const availableFormats = selectedReports.length
+    ? selectedReports[0].formats.filter((option) =>
+        selectedReports.every((report) => report.formats.includes(option)),
+      )
+    : [];
+  const effectiveFormat = availableFormats.includes(format)
+    ? format
+    : availableFormats[0];
+
   const resetForm = () => {
-    setReportId('');
-    setFormat(availableReports[0]?.formats[0] ?? 'xlsx');
+    setSelectedIds(availableReports.slice(0, 1).map((report) => report.id));
+    setFormat('xlsx');
+  };
+
+  const toggleReport = (id: string, checked: boolean) => {
+    const next = checked
+      ? [...selectedIds.filter((value) => value !== id), id]
+      : selectedIds.filter((value) => value !== id);
+    // Keep the catalog order so the combined file reads like the dashboard tabs.
+    setSelectedIds(
+      availableReports
+        .filter((report) => next.includes(report.id))
+        .map((report) => report.id),
+    );
   };
 
   const handleDownload = async () => {
-    if (!selectedReport) return;
+    if (!selectedReports.length || !effectiveFormat) return;
 
     try {
       const file = await exportReport.mutateAsync({
         projectUUID: projectId,
-        reportId: selectedReport.id,
-        format,
+        reportIds: selectedReports.map((report) => report.id),
+        format: effectiveFormat,
+        locale,
+        translations,
       });
 
       const bytes = Uint8Array.from(atob(file.base64), (character) =>
@@ -151,26 +229,29 @@ export default function DownloadReportDialog({ projectId }: Props) {
         ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="dashboard-report">{t('SELECT_REPORT')}</Label>
-              <Select
-                value={selectedReport?.id}
-                onValueChange={(value) => {
-                  setReportId(value);
-                  const next = availableReports.find((r) => r.id === value);
-                  setFormat(next?.formats[0] ?? 'xlsx');
-                }}
-              >
-                <SelectTrigger id="dashboard-report">
-                  <SelectValue placeholder={t('SELECT_REPORT')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {availableReports.map((report) => (
-                    <SelectItem key={report.id} value={report.id}>
-                      {reportTitle(report)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label>{t('SELECT_REPORT')}</Label>
+              <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
+                {availableReports.map((report) => {
+                  const checked = selectedIds.includes(report.id);
+                  return (
+                    <div key={report.id} className="flex items-center gap-2">
+                      <Checkbox
+                        id={`dashboard-report-${report.id}`}
+                        checked={checked}
+                        onCheckedChange={(value) =>
+                          toggleReport(report.id, value === true)
+                        }
+                      />
+                      <Label
+                        htmlFor={`dashboard-report-${report.id}`}
+                        className="cursor-pointer font-normal"
+                      >
+                        {reportTitle(report)}
+                      </Label>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -178,16 +259,18 @@ export default function DownloadReportDialog({ projectId }: Props) {
                 {t('SELECT_FORMAT')}
               </Label>
               <Select
-                value={format}
-                onValueChange={(value) => setFormat(value as DashboardReportFormat)}
+                value={effectiveFormat}
+                onValueChange={(value) =>
+                  setFormat(value as DashboardReportFormat)
+                }
               >
                 <SelectTrigger id="dashboard-report-format">
                   <SelectValue placeholder={t('SELECT_FORMAT')} />
                 </SelectTrigger>
                 <SelectContent>
-                  {(selectedReport?.formats ?? []).map((option) => (
+                  {availableFormats.map((option) => (
                     <SelectItem key={option} value={option}>
-                      {option === 'xlsx' ? t('EXCEL_XLSX') : t('PDF_FILE')}
+                      {formatLabel(option, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -207,7 +290,12 @@ export default function DownloadReportDialog({ projectId }: Props) {
           <Button
             type="button"
             onClick={handleDownload}
-            disabled={!selectedReport || exportReport.isPending}
+            disabled={
+              !selectedReports.length ||
+              !effectiveFormat ||
+              (locale === 'ne' && !translations) ||
+              exportReport.isPending
+            }
           >
             <CloudDownload
               size={16}

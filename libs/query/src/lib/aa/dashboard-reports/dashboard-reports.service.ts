@@ -9,13 +9,20 @@ export interface DashboardReportFile {
   base64: string;
 }
 
-export type DashboardReportFormat = 'xlsx' | 'pdf';
+export type DashboardReportFormat = 'xlsx' | 'pdf' | 'docx';
+export type DashboardReportLocale = 'en' | 'ne';
 
 /** A report offered by the backend, derived from enabled tabs + project data. */
 export type DashboardReportSummary = {
   id: string;
   title: string;
   formats: DashboardReportFormat[];
+};
+
+/** Report list plus the English strings needing UI-supplied translations. */
+export type DashboardReportCatalog = {
+  reports: DashboardReportSummary[];
+  labels: string[];
 };
 
 /**
@@ -27,7 +34,7 @@ export const useListDashboardReports = (projectUUID: UUID) => {
 
   return useQuery({
     queryKey: ['aa.dashboard.listReports', projectUUID],
-    queryFn: async (): Promise<DashboardReportSummary[]> => {
+    queryFn: async (): Promise<DashboardReportCatalog> => {
       const response = await q.mutateAsync({
         uuid: projectUUID,
         data: {
@@ -36,15 +43,19 @@ export const useListDashboardReports = (projectUUID: UUID) => {
         },
       });
       const reports = response?.data?.reports;
-      return Array.isArray(reports) ? reports : [];
+      const labels = response?.data?.labels;
+      return {
+        reports: Array.isArray(reports) ? reports : [],
+        labels: Array.isArray(labels) ? labels : [],
+      };
     },
   });
 };
 
 /**
- * Ask the AA microservice to build a dashboard report file. The backend is the
- * source of truth: it derives the rows from stats, the caller only picks the
- * report and format.
+ * Ask the AA microservice to build one dashboard report file. The backend is
+ * the source of truth: it derives the rows from stats, the caller only picks
+ * the reports, format and language of the generated file.
  */
 export const useExportDashboardReport = () => {
   const q = useProjectAction();
@@ -52,18 +63,22 @@ export const useExportDashboardReport = () => {
   return useMutation({
     mutationFn: async ({
       projectUUID,
-      reportId,
+      reportIds,
       format,
+      locale,
+      translations,
     }: {
       projectUUID: UUID;
-      reportId: string;
+      reportIds: string[];
       format: DashboardReportFormat;
+      locale?: DashboardReportLocale;
+      translations?: Record<string, string>;
     }) => {
       const mutate = await q.mutateAsync({
         uuid: projectUUID,
         data: {
           action: 'aa.jobs.dashboard.exportReport',
-          payload: { reportId, format },
+          payload: { reportIds, format, locale, translations },
         },
       });
       return mutate.data as DashboardReportFile;

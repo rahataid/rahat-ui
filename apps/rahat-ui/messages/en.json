@@ -288,6 +288,7 @@
     "GROUP": "Group",
     "WALLET": "Wallet",
     "VENDOR": "Vendor",
+    "PLATFORM_VENDOR": "Platform Vendor",
     "STAKEHOLDER": "Stakeholder",
     "ORGANIZATION": "Organization",
     "MUNICIPALITY": "Municipality",

@@ -151,7 +151,7 @@ export default function VendorsDetailSplitView({
     <div className="h-full border-l">
       <div className="flex justify-between items-center p-4 border-b">
         <div className="flex space-x-4">
-          <GlobalCan action={ACTIONS.DELETE} subject={SUBJECTS.VENDOR}>
+          <GlobalCan action={ACTIONS.DELETE} subject={SUBJECTS.VENDOR_PLATFORM}>
             <DeleteButton
               className={`border-none p-0 shadow-none ${
                 isVendorAssigned ? 'hidden' : ''
@@ -162,7 +162,7 @@ export default function VendorsDetailSplitView({
           </GlobalCan>
 
           {vendorsDetail?.projectName === 'N/A' && (
-            <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.VENDOR}>
+            <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.VENDOR_PLATFORM}>
               <TooltipComponent
                 handleOnClick={assignVoucher}
                 Icon={FolderPlus}

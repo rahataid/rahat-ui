@@ -57,6 +57,7 @@ import {
   SUBJECTS,
 } from 'apps/rahat-ui/src/constants/ability.constants';
 import BulkAssignToProjectModal from './bulkAssignToProjectModal';
+import { useNumberFormat } from '../../utils/i18n';
 
 export type IVendor = {
   id: string;
@@ -121,6 +122,8 @@ export default function VendorsTable({
     projectList?.data?.data
       ?.map((project: Project) => project.name)
       .filter((name): name is string => Boolean(name)) ?? [];
+  const formatNum = useNumberFormat();
+
   const activeFilters = [
     {
       key: 'name',
@@ -177,7 +180,7 @@ export default function VendorsTable({
               onClick={() => bulkAssignModal.setValue(true)}
               disabled={isBulkAssigning}
             >
-              {g('ASSIGN_TO_PROJECT')} ({selectedVendorCount})
+              {g('ASSIGN_TO_PROJECT')} ({formatNum(selectedVendorCount)})
             </Button>
           </GlobalCan>
         )}

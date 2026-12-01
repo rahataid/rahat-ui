@@ -30,6 +30,7 @@ import { UUID } from 'crypto';
 import { ChevronDown, InfoIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
+import { useNumberFormat } from '../../utils/i18n';
 
 type Props = {
   open: boolean;
@@ -51,6 +52,7 @@ export default function BulkAssignToProjectModal({
   const [selectedProjects, setSelectedProjects] = useState<UUID[]>([]);
   const [projectDropdownOpen, setProjectDropdownOpen] = useState(false);
   const projectsList = useProjectList({ page: 1, perPage: 1000 });
+  const formatNum = useNumberFormat();
 
   useEffect(() => {
     if (!open) {
@@ -78,7 +80,7 @@ export default function BulkAssignToProjectModal({
           <DialogTitle>{g('ASSIGN_PROJECT')}</DialogTitle>
           <DialogDescription>
             {t('SELECT_A_PROJECT_TO_ASSIGN_SELECTED_VENDORS', {
-              count: selectedVendorCount,
+              count: formatNum(selectedVendorCount),
             })}
           </DialogDescription>
         </DialogHeader>
@@ -103,7 +105,9 @@ export default function BulkAssignToProjectModal({
               disabled={isAssigning}
             >
               {selectedProjects.length > 0
-                ? t('PROJECTS_SELECTED', { count: selectedProjects.length })
+                ? t('PROJECTS_SELECTED', {
+                    count: formatNum(selectedProjects.length),
+                  })
                 : t('SELECT_PROJECTS')}
               <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>

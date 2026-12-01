@@ -13,7 +13,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Can } from 'apps/rahat-ui/src/components/can';
-import { ACTIONS, SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import { Badge } from '@rahat-ui/shadcn/src/components/ui/badge';
 import {
@@ -338,38 +341,34 @@ export default function GctDetail() {
                 {t('BANK_DETAILS')}
               </CardTitle>
               <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        size="sm"
-                        className="gap-1.5 rounded-sm"
-                        onClick={handleValidateBankAccount}
-                        disabled={
-                          validateBank.isPending ||
-                          !bankDetails?.accountNumber ||
-                          !!extras?.isBankValidated
-                        }
-                      >
-                        {validateBank.isPending ? (
-                          <>
-                            <Loader2 size={12} className="animate-spin" />
-                            {t('VALIDATING')}
-                          </>
-                        ) : extras?.isBankValidated ? (
-                          <>{t('BANK_VALIDATED')}</>
-                        ) : (
-                          t('VALIDATE_BANK_DETAILS')
-                        )}
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  {extras?.isBankValidated && (
-                    <TooltipContent>
-                      {t('BANK_ACCOUNT_ALREADY_VALIDATED')}
-                    </TooltipContent>
-                  )}
-                </Tooltip>
+                <Can
+                  action={ACTIONS.UPDATE}
+                  subject={SUBJECTS.GROUP_CASH_TRANSFER}
+                >
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span>
+                        <Button
+                          size="sm"
+                          className="gap-1.5 rounded-sm"
+                          onClick={handleValidateBankAccount}
+                          disabled={validateBank.isPending || !bankDetails?.accountNumber || !!extras?.isBankValidated}
+                        >
+                          {validateBank.isPending ? (
+                            <><Loader2 size={12} className="animate-spin" />{t('VALIDATING')}</>
+                          ) : extras?.isBankValidated ? (
+                            <>{t('BANK_VALIDATED')}</>
+                          ) : (
+                            t('VALIDATE_BANK_DETAILS')
+                          )}
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    {extras?.isBankValidated && (
+                      <TooltipContent>{t('BANK_ACCOUNT_ALREADY_VALIDATED')}</TooltipContent>
+                    )}
+                  </Tooltip>
+                </Can>
               </TooltipProvider>
             </div>
           </CardHeader>

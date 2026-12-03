@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useProjectAction, useProjectSettingsStore } from '../../projects';
 import { useActivitiesStore } from './activities.store';
 import { ACTIVITY_QUERY_KEYS } from './activities.constants';
+import { PHASE_QUERY_KEYS } from '../trigger-statements/trigger-statements.constants';
 import { UUID } from 'crypto';
 import { PROJECT_SETTINGS_KEYS } from 'libs/query/src/config';
 import { useTranslations } from 'next-intl';
@@ -131,6 +132,7 @@ export const useActivities = (uuid: UUID, payload: any) => {
     completedAt: d?.completedAt,
     activityDocuments: d?.activityDocuments || null,
     activityCommunication: d?.activityCommunication || null,
+    hasTriggerCallback: d?.hasTriggerCallback,
     createdAt: d?.createdAt,
     notes: d?.notes,
     timeDifference: d?.differenceInTriggerAndActivityCompletion,
@@ -189,12 +191,14 @@ export const useActivitiesHavingComms = (uuid: UUID, payload: any) => {
 export const useSingleActivity = (
   uuid: UUID,
   activityId: string | string[],
+  enabled: boolean = true,
 ) => {
   const t = useTranslations('AA_PROJECT');
   const q = useProjectAction();
 
   const query = useQuery({
     queryKey: [ACTIVITY_QUERY_KEYS.ACTIVITY, uuid, activityId],
+    enabled: enabled && !!activityId,
     queryFn: async () => {
       try {
         const mutate = await q.mutateAsync({
@@ -459,6 +463,8 @@ export const useDeleteActivities = () => {
       qc.invalidateQueries({
         queryKey: [ACTIVITY_QUERY_KEYS.ACTIVITIES_HAVING_COMMS],
       });
+      // Deleting an activity also removes its trigger callbacks, so linked triggers change too
+      qc.invalidateQueries({ queryKey: [PHASE_QUERY_KEYS.TRIGGER_STATEMENT] });
       toast.success(t('ACTIVITY_REMOVED_SUCCESSFULLY'));
     },
     onError: (error: any) => {

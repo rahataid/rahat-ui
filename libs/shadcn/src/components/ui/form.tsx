@@ -7,14 +7,25 @@ import {
   FieldPath,
   FieldValues,
   FormProvider,
+  FormProviderProps,
   useFormContext,
+  useFormState,
 } from 'react-hook-form';
 
 import { cn } from '../../utils';
 
 import { Label } from './label';
 
-const Form = FormProvider;
+const Form = <
+  TFieldValues extends FieldValues,
+  TContext = any,
+  TTransformedValues = TFieldValues,
+>(
+  props: FormProviderProps<TFieldValues, TContext, TTransformedValues>,
+) => {
+  void useFormState({ control: props.control }).isDirty;
+  return <FormProvider {...props} />;
+};
 
 type FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,

@@ -17,6 +17,17 @@ const ACTION_ITEMS = [
   ACTIONS.DELETE,
 ];
 
+// Actions shown on the role detail view, in display order.
+export const PERMISSIONS = [
+  { id: ACTIONS.READ, label: 'Read' },
+  { id: ACTIONS.CREATE, label: 'Create' },
+  { id: ACTIONS.UPDATE, label: 'Update' },
+  { id: ACTIONS.DELETE, label: 'Delete' },
+  { id: ACTIONS.MANAGE, label: 'Access All' },
+  { id: ACTIONS.DISBURSE, label: 'Disburse' },
+  { id: ACTIONS.DISBURSE_ALL, label: 'Disburse All' },
+];
+
 export const SUBJECT_ACTIONS = {
   all: ACTION_ITEMS,
   beneficiary: ACTION_ITEMS,

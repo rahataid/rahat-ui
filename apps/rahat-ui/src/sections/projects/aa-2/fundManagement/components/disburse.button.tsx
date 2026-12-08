@@ -20,6 +20,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/tooltip';
+import { useCan } from 'apps/rahat-ui/src/components/can';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
 
 type DisburseButtonProps = {
   groupUuid?: string;
@@ -34,10 +39,27 @@ export default function DisburseButton({
   const projectId = id as UUID;
   const project = useProjectStore((state) => state.singleProject) as Project;
   const disburse = useDisburseChain(projectId);
+  const { can: canDisburseOne } = useCan(
+    ACTIONS.DISBURSE,
+    SUBJECTS.FUND_MANAGEMENT,
+    true,
+  );
+  const { can: canDisburseAll } = useCan(
+    ACTIONS.DISBURSE_ALL,
+    SUBJECTS.FUND_MANAGEMENT,
+    true,
+  );
+  // Single fund: 'disburse' or 'disburse all'. All funds: 'disburse all' only.
+  const canDisburse = groupUuid
+    ? canDisburseOne || canDisburseAll
+    : canDisburseAll;
 
   if (project?.type !== 'cva') return null;
+  if (!canDisburse) return null;
 
   const isDisbursed = status === 'DISBURSED';
+  // Individual fund: hide once it has been disbursed
+  if (groupUuid && isDisbursed) return null;
 
   const handleDisburse = () => {
     disburse.mutate({

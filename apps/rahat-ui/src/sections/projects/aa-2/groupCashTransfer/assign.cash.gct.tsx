@@ -37,6 +37,7 @@ import {
   HeaderWithBack,
   UnsavedChangesDialog,
 } from 'apps/rahat-ui/src/common';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import {
@@ -123,6 +124,15 @@ export default function AssignCashGct() {
       clearSaved();
     },
   });
+  const [showClearDialog, setShowClearDialog] = useState(false);
+
+  const handleClearForm = () => {
+    clearSaved();
+    form.reset(DEFAULT_VALUES);
+    setSelectedGroupName('');
+    setGroupSearch('');
+    setShowClearDialog(false);
+  };
 
   const handleSubmit = (values: AssignCashValues) => {
     setPendingValues(values);
@@ -276,12 +286,7 @@ export default function AssignCashGct() {
                 type="button"
                 variant="secondary"
                 className="px-8"
-                onClick={() => {
-                  clearSaved();
-                  form.reset(DEFAULT_VALUES);
-                  setSelectedGroupName('');
-                  setGroupSearch('');
-                }}
+                onClick={() => setShowClearDialog(true)}
                 disabled={assignFund.isPending}
               >
                 {t('CLEAR')}
@@ -345,6 +350,14 @@ export default function AssignCashGct() {
         cancelText={tGlobal('CANCEL_TEXT')}
         discardText={tGlobal('DISCARD_TEXT')}
         confirmText={tGlobal('CONFIRM_TEXT')}
+      />
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={handleClearForm}
+        dialogTitle={tGlobal('CLEAR_FORM')}
+        dialogMessage={tGlobal('FORM_CLEAR_ALERT')}
+        confirmLabel={tGlobal('CLEAR_ALL')}
       />
     </div>
   );

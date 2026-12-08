@@ -11,6 +11,7 @@ import {
 } from '@rahat-ui/query';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { HeaderWithBack, UnsavedChangesDialog } from 'apps/rahat-ui/src/common';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import { UUID } from 'crypto';
@@ -34,6 +35,7 @@ export default function AddDailyMonitoring() {
   const params = useParams();
   const projectId = params.id as UUID;
   const router = useRouter();
+  const [showClearDialog, setShowClearDialog] = React.useState(false);
 
   const { data: sources } = useSources(projectId, {});
   const { data: projectInfo } = useProjectInfo(projectId);
@@ -436,6 +438,12 @@ export default function AddDailyMonitoring() {
     }
   };
 
+  const handleClearForm = () => {
+    form.reset();
+    // router.push(dailyMonitoringListPath);
+    setShowClearDialog(false);
+  };
+
   React.useEffect(() => {
     if (createDailyMonitoring.isSuccess) {
       clearSaved();
@@ -508,11 +516,7 @@ export default function AddDailyMonitoring() {
               type="button"
               variant="secondary"
               className="bg-red-100 text-red-600 w-36"
-              onClick={() => {
-                clearSaved();
-                form.reset();
-                // router.push(dailyMonitoringListPath);
-              }}
+              onClick={() => setShowClearDialog(true)}
             >
               {t('CLEAR')}
             </Button>
@@ -533,6 +537,14 @@ export default function AddDailyMonitoring() {
         cancelText={g('CANCEL_TEXT')}
         discardText={g('DISCARD_TEXT')}
         confirmText={g('CONFIRM_TEXT')}
+      />
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={handleClearForm}
+        dialogTitle={g('CLEAR_FORM')}
+        dialogMessage={g('FORM_CLEAR_ALERT')}
+        confirmLabel={g('CLEAR_ALL')}
       />
     </div>
   );

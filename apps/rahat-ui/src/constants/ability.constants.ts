@@ -8,6 +8,8 @@ export const ACTIONS = {
   ACTIVATE: 'activate',
   REVERT: 'revert',
   TRIGGER: 'trigger',
+  DISBURSE: 'disburse',
+  DISBURSE_ALL: 'disburse all',
 };
 
 export const SUBJECTS = {

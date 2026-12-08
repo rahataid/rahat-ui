@@ -12,7 +12,11 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import { AARoles, RoleAuth } from '@rahat-ui/auth';
+import { Can } from 'apps/rahat-ui/src/components/can';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import { Badge } from '@rahat-ui/shadcn/src/components/ui/badge';
 import {
@@ -246,11 +250,8 @@ export default function GctDetail() {
           badgeClassName="shrink-0 bg-green-100 text-green-700 hover:bg-green-100 ml-2"
         />
 
-        <RoleAuth
-          roles={[AARoles.ADMIN, AARoles.Municipality]}
-          hasContent={false}
-        >
-          <div className="flex items-center gap-2 ">
+        <div className="flex items-center gap-2">
+          <Can action={ACTIONS.UPDATE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
             <Button
               variant="outline"
               size="sm"
@@ -264,6 +265,8 @@ export default function GctDetail() {
               <Pencil size={14} />
               {tGlobal('EDIT')}
             </Button>
+          </Can>
+          <Can action={ACTIONS.DELETE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
             <Button
               variant="outline"
               size="sm"
@@ -274,8 +277,8 @@ export default function GctDetail() {
               <Trash2 size={14} />
               {tGlobal('DELETE')}
             </Button>
-          </div>
-        </RoleAuth>
+          </Can>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -338,38 +341,34 @@ export default function GctDetail() {
                 {t('BANK_DETAILS')}
               </CardTitle>
               <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        size="sm"
-                        className="gap-1.5 rounded-sm"
-                        onClick={handleValidateBankAccount}
-                        disabled={
-                          validateBank.isPending ||
-                          !bankDetails?.accountNumber ||
-                          !!extras?.isBankValidated
-                        }
-                      >
-                        {validateBank.isPending ? (
-                          <>
-                            <Loader2 size={12} className="animate-spin" />
-                            {t('VALIDATING')}
-                          </>
-                        ) : extras?.isBankValidated ? (
-                          <>{t('BANK_VALIDATED')}</>
-                        ) : (
-                          t('VALIDATE_BANK_DETAILS')
-                        )}
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  {extras?.isBankValidated && (
-                    <TooltipContent>
-                      {t('BANK_ACCOUNT_ALREADY_VALIDATED')}
-                    </TooltipContent>
-                  )}
-                </Tooltip>
+                <Can
+                  action={ACTIONS.UPDATE}
+                  subject={SUBJECTS.GROUP_CASH_TRANSFER}
+                >
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span>
+                        <Button
+                          size="sm"
+                          className="gap-1.5 rounded-sm"
+                          onClick={handleValidateBankAccount}
+                          disabled={validateBank.isPending || !bankDetails?.accountNumber || !!extras?.isBankValidated}
+                        >
+                          {validateBank.isPending ? (
+                            <><Loader2 size={12} className="animate-spin" />{t('VALIDATING')}</>
+                          ) : extras?.isBankValidated ? (
+                            <>{t('BANK_VALIDATED')}</>
+                          ) : (
+                            t('VALIDATE_BANK_DETAILS')
+                          )}
+                        </Button>
+                      </span>
+                    </TooltipTrigger>
+                    {extras?.isBankValidated && (
+                      <TooltipContent>{t('BANK_ACCOUNT_ALREADY_VALIDATED')}</TooltipContent>
+                    )}
+                  </Tooltip>
+                </Can>
               </TooltipProvider>
             </div>
           </CardHeader>

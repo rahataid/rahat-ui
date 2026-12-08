@@ -203,7 +203,10 @@ export const useTableColumns = (handleAssignClick: any) => {
               Icon={Eye}
               tip={g('VIEW')}
             />
-            <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.VENDOR}>
+            <GlobalCan
+              action={ACTIONS.UPDATE}
+              subject={SUBJECTS.VENDOR_PLATFORM}
+            >
               <TooltipComponent
                 handleOnClick={() => handleAssign(row.original)}
                 Icon={FolderPlus}

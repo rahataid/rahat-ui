@@ -5,6 +5,11 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { UUID } from 'crypto';
 import { Pencil } from 'lucide-react';
+import { Can } from 'apps/rahat-ui/src/components/can';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import {
   Tooltip,
@@ -111,35 +116,39 @@ export default function GctRecordDetail() {
           subtitle={t('GROUP_CASH_TRANSFER_FUND_RECORD_DETAILS')}
         />
         <div className="flex items-center gap-2">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 mt-1"
-                    disabled={!canEdit}
-                    onClick={() => router.push(editPath)}
-                  >
-                    <Pencil className="h-4 w-4" />
-                    {tGlobal('EDIT')}
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              {!canEdit && (
-                <TooltipContent>
-                  {t('CANNOT_EDIT_AFTER_DISBURSEMENT')}
-                </TooltipContent>
-              )}
-            </Tooltip>
-          </TooltipProvider>
-          <DisburseButton
-            projectUUID={projectUUID}
-            disabled={!canDisburse}
-            disabledReason={disabledReason}
-            onClick={handleDisburseClick}
-          />
+          <Can action={ACTIONS.UPDATE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 mt-1"
+                      disabled={!canEdit}
+                      onClick={() => router.push(editPath)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                      {tGlobal('EDIT')}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                {!canEdit && (
+                  <TooltipContent>
+                    {t('CANNOT_EDIT_AFTER_DISBURSEMENT')}
+                  </TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
+          </Can>
+          <Can action={ACTIONS.UPDATE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
+            <DisburseButton
+              projectUUID={projectUUID}
+              disabled={!canDisburse}
+              disabledReason={disabledReason}
+              onClick={handleDisburseClick}
+            />
+          </Can>
         </div>
       </div>
 

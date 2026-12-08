@@ -9,7 +9,10 @@ import { VendorsEditView } from 'apps/rahat-ui/src/sections/vendors';
 
 const Page = () => {
   return (
-    <GlobalPermissionGuard action={ACTIONS.UPDATE} subject={SUBJECTS.VENDOR}>
+    <GlobalPermissionGuard
+      action={ACTIONS.UPDATE}
+      subject={SUBJECTS.VENDOR_PLATFORM}
+    >
       <VendorsEditView />
     </GlobalPermissionGuard>
   );

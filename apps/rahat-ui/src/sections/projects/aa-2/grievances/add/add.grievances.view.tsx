@@ -52,6 +52,7 @@ import {
   Heading,
   UnsavedChangesDialog,
 } from 'apps/rahat-ui/src/common';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import { validateFile } from 'apps/rahat-ui/src/utils/file.validation';
@@ -77,6 +78,7 @@ export default function AddGrievances() {
   const { id: projectID } = useParams();
   const router = useRouter();
   const [formKey, setFormKey] = React.useState(0);
+  const [showClearDialog, setShowClearDialog] = React.useState(false);
   const forceRerender = () => setFormKey((prev) => prev + 1);
   const grievancesListPath = `/projects/aa/${projectID}/grievances`;
   const addGrievance = useGrievanceAdd();
@@ -227,6 +229,7 @@ export default function AddGrievances() {
     setUnsavedTag('');
     setActiveTagIndex(null);
     forceRerender();
+    setShowClearDialog(false);
   };
 
   const handleFileChange = async (
@@ -754,7 +757,7 @@ export default function AddGrievances() {
                 type="button"
                 variant="outline"
                 className="w-36"
-                onClick={handleResetForm}
+                onClick={() => setShowClearDialog(true)}
               >
                 {t('CLEAR')}
               </Button>
@@ -776,6 +779,14 @@ export default function AddGrievances() {
         cancelText={tg('CANCEL_TEXT')}
         discardText={tg('DISCARD_TEXT')}
         confirmText={tg('CONFIRM_TEXT')}
+      />
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={handleResetForm}
+        dialogTitle={t('CLEAR_FORM')}
+        dialogMessage={t('FORM_CLEAR_ALERT')}
+        confirmLabel={t('CLEAR_ALL')}
       />
     </Form>
   );

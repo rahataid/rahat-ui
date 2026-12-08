@@ -21,7 +21,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/dropdown-menu';
-import { TooltipProvider } from '@rahat-ui/shadcn/src/components/ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@rahat-ui/shadcn/src/components/ui/tooltip';
 import * as XLSX from 'xlsx';
 import {
   ChevronDown,
@@ -41,7 +46,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/collapsible';
-import { AARoles, RoleAuth } from '@rahat-ui/auth';
+import { Can } from 'apps/rahat-ui/src/components/can';
+import { ACTIONS, SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
 import {
   DemoTable,
   SearchInput,
@@ -167,6 +173,12 @@ export default function GctManagementList() {
             perPage: 10000,
             sort: 'createdAt',
             order: 'desc',
+            ...(debouncedFilters.title.trim()
+              ? { search: debouncedFilters.title.trim() }
+              : {}),
+            ...(debouncedFilters.group.trim()
+              ? { groupCashTransferName: debouncedFilters.group.trim() }
+              : {}),
             ...(statusFilter ? { status: statusFilter } : {}),
           },
         },
@@ -200,23 +212,26 @@ export default function GctManagementList() {
 
   const rows = useMemo<GctFundRecord[]>(() => data?.data ?? [], [data]);
   const meta = data?.meta ?? data?.response?.meta;
+  const hasData = rows.length > 0;
 
   const columns: ColumnDef<GctFundRecord>[] = useMemo(
     () => [
       {
         id: 'title',
         header: t('GCT_FUND_TITLE'),
+        meta: { className: 'w-[25%]' },
         cell: ({ row }) => (
-          <TruncatedCell text={row.original.title || '—'} maxLength={20} />
+          <TruncatedCell text={row.original.title || '—'} truncateByWidth />
         ),
       },
       {
         id: 'groupName',
         header: t('GCT_GROUP_NAME_COL'),
+        meta: { className: 'w-[20%]' },
         cell: ({ row }) => (
           <TruncatedCell
             text={row.original.groupCashTransfer?.name || '—'}
-            maxLength={20}
+            truncateByWidth
           />
         ),
       },
@@ -255,6 +270,7 @@ export default function GctManagementList() {
       {
         id: 'actions',
         header: t('ACTION_COL'),
+        meta: { className: 'w-[12%]' },
         cell: ({ row }) => {
           const s = row.original.status;
           const isFailed = s === 'FAILED';
@@ -339,24 +355,32 @@ export default function GctManagementList() {
           description={t('LIST_OF_ALL_THE_RECORDS')}
         />
         <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            className="rounded-sm gap-1.5"
-            onClick={handleDownload}
-            disabled={downloading}
-          >
-            {downloading ? (
-              <Loader2 size={14} className="animate-spin" />
-            ) : (
-              <Download size={14} />
-            )}
-            {t('DOWNLOAD_LOGS')}
-          </Button>
-          <RoleAuth
-            roles={[AARoles.ADMIN, AARoles.Municipality]}
-            hasContent={false}
-          >
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-sm gap-1.5"
+                    onClick={handleDownload}
+                    disabled={downloading || isLoading || !hasData}
+                  >
+                    {downloading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <Download size={14} />
+                    )}
+                    {t('DOWNLOAD_LOGS')}
+                  </Button>
+                </span>
+              </TooltipTrigger>
+              {!hasData && !isLoading && (
+                <TooltipContent>{t('NO_LOGS_TO_DOWNLOAD')}</TooltipContent>
+              )}
+            </Tooltip>
+          </TooltipProvider>
+          <Can action={ACTIONS.CREATE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
             <Button
               size="sm"
               className="rounded-sm gap-1.5"
@@ -369,7 +393,7 @@ export default function GctManagementList() {
               <Plus size={14} />
               {t('ASSIGN_CASH')}
             </Button>
-          </RoleAuth>
+          </Can>
         </div>
       </div>
 

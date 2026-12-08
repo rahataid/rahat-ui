@@ -39,6 +39,11 @@ export default function DisburseButton({
   const projectId = id as UUID;
   const project = useProjectStore((state) => state.singleProject) as Project;
   const disburse = useDisburseChain(projectId);
+  const { can: canManage } = useCan(
+    ACTIONS.MANAGE,
+    SUBJECTS.FUND_MANAGEMENT,
+    true,
+  );
   const { can: canDisburseOne } = useCan(
     ACTIONS.DISBURSE,
     SUBJECTS.FUND_MANAGEMENT,
@@ -49,10 +54,10 @@ export default function DisburseButton({
     SUBJECTS.FUND_MANAGEMENT,
     true,
   );
-  // Single fund: 'disburse' or 'disburse all'. All funds: 'disburse all' only.
-  const canDisburse = groupUuid
-    ? canDisburseOne || canDisburseAll
-    : canDisburseAll;
+  // 'manage' on Fund Management allows both buttons.
+  // Single fund button: 'disburse'. Disburse All button: 'disburse all'.
+  const canDisburse =
+    canManage || (groupUuid ? canDisburseOne : canDisburseAll);
 
   if (project?.type !== 'cva') return null;
   if (!canDisburse) return null;

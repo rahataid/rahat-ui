@@ -1,8 +1,15 @@
 import { useProjectAbility } from '../providers/project-ability-provider';
 
-export const useCan = (action: string, subject: string) => {
+export const useCan = (action: string, subject: string, exact = false) => {
   const { ability, isLoading } = useProjectAbility();
-  return { can: ability.can(action, subject), isLoading };
+
+  //checking  explicitly for exact match of action and subject
+  const can = exact
+    ? ability.rules.some(
+        (r) => !r.inverted && r.action === action && r.subject === subject,
+      )
+    : ability.can(action, subject);
+  return { can, isLoading };
 };
 
 type CanProps = {

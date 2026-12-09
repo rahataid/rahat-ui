@@ -1543,7 +1543,9 @@
     "PERM_READ": "Read",
     "PERM_UPDATE": "Update",
     "PERM_DELETE": "Delete",
-    "PERM_ACTIVATE": "Activate"
+    "PERM_ACTIVATE": "Activate",
+    "PERM_DISBURSE": "Disburse",
+    "PERM_DISBURSE_ALL": "Disburse All"
   },
   "USERS_SPLIT_VIEW": {
     "ARCHIVE_USER": "Archive User",

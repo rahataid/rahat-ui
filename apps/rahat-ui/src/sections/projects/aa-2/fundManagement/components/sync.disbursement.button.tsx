@@ -17,6 +17,7 @@ import {
 } from '@rahat-ui/shadcn/src/components/ui/alert-dialog';
 import { UUID } from 'crypto';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 type SyncDisbursementButtonProps = {
   groupUuid?: string;
@@ -29,18 +30,17 @@ export default function SyncDisbursementButton({
 }: SyncDisbursementButtonProps) {
   const { id } = useParams();
   const projectId = id as UUID;
+  const t = useTranslations('AA_PROJECT');
+  const tg = useTranslations('GLOBAL');
 
   const { settings } = useProjectSettingsStore((s) => ({ settings: s.settings }));
   const chainType =
     settings?.[projectId]?.[PROJECT_SETTINGS_KEYS.CHAIN_SETTINGS]?.type;
 
-  const isStellar = String(chainType ?? '').toLowerCase() === 'stellar';
-  const isFailed = status === 'FAILED';
-  const isDisbursed = status === 'DISBURSED';
-
   const sync = useSyncDisbursement(projectId);
 
-  // if (!isStellar) return null;
+  if (String(chainType ?? '').toLowerCase() !== 'stellar') return null;
+  if (status !== 'FAILED') return null;
 
   const handleSync = () => {
     if (!groupUuid) return;
@@ -51,21 +51,20 @@ export default function SyncDisbursementButton({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="outline" disabled={sync.isPending}>
-          {sync.isPending ? 'Syncing...' : 'Sync Disbursement'}
+          {sync.isPending ? t('SYNCING_DISBURSEMENT') : t('SYNC_DISBURSEMENT')}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Sync Disbursement?</AlertDialogTitle>
+          <AlertDialogTitle>{t('SYNC_DISBURSEMENT_CONFIRM_TITLE')}</AlertDialogTitle>
           <AlertDialogDescription>
-            This will re-sync the failed disbursement. Are you sure you want to
-            proceed?
+            {t('SYNC_DISBURSEMENT_CONFIRM_DESC')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{tg('CANCEL')}</AlertDialogCancel>
           <AlertDialogAction onClick={handleSync} disabled={sync.isPending}>
-            Confirm
+            {tg('CONFIRM')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -17,7 +17,7 @@ export const SUBJECTS = {
   USER: 'user',
   BENEFICIARY: 'beneficiary',
   VENDOR: 'vendor',
-  BENEFICIARY_GROUP: 'Beneficiary Group',
+  VENDOR_PLATFORM: 'platform_vendor',
   STAKEHOLDER: 'Stakeholder',
   // daily monitoring
   ACTIVITY: 'Activity',
@@ -29,4 +29,5 @@ export const SUBJECTS = {
   COMMUNICATION_LOG: 'Communication Log',
   GRIEVANCE: 'Grievance',
   GROUP_CASH_TRANSFER: 'Group Cash Transfer',
+  SETTINGS: 'settings',
 };

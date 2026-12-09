@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { usePhoneCountrySelectProps } from 'apps/rahat-ui/src/utils/i18n/phone';
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
@@ -51,6 +52,7 @@ import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormSto
 export default function AddUser() {
   const t = useTranslations('USERS_ADD');
   const tg = useTranslations('GLOBAL');
+  const [showClearDialog, setShowClearDialog] = React.useState(false);
   const tb = useTranslations();
   const phoneCountrySelectProps = usePhoneCountrySelectProps();
 
@@ -371,11 +373,7 @@ export default function AddUser() {
             className="px-14"
             type="button"
             variant="secondary"
-            onClick={() => {
-              clearSaved();
-              form.reset(DEFAULT_FORM_VALUES);
-              // router.push('/users')
-            }}
+            onClick={() => setShowClearDialog(true)}
           >
             {tg('CLEAR')}
           </Button>
@@ -395,6 +393,18 @@ export default function AddUser() {
         cancelText={tg('CANCEL_TEXT')}
         discardText={tg('DISCARD_TEXT')}
         confirmText={tg('CONFIRM_TEXT')}
+      />
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={() => {
+          clearSaved();
+          form.reset(DEFAULT_FORM_VALUES);
+          setShowClearDialog(false);
+        }}
+        dialogTitle={tg('CLEAR_FORM')}
+        dialogMessage={tg('FORM_CLEAR_ALERT')}
+        confirmLabel={tg('CLEAR_ALL')}
       />
     </Form>
   );

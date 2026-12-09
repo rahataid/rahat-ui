@@ -35,7 +35,7 @@ export const SUBJECT_ACTIONS = {
   settings: ACTION_ITEMS,
   user: ACTION_ITEMS,
   project: ACTION_ITEMS,
-  vendor: ACTION_ITEMS,
+  platform_vendor: ACTION_ITEMS,
 };
 
 // Subjects listed here get extra actions on top of ACTION_ITEMS.
@@ -79,7 +79,8 @@ const PROJECT_EXCLUDED_SUBJECTS = new Set([
   SUBJECTS.ALL,
   SUBJECTS.USER,
   SUBJECTS.BENEFICIARY,
-  SUBJECTS.VENDOR,
+  SUBJECTS.SETTINGS,
+  SUBJECTS.VENDOR_PLATFORM,
 ]);
 
 export const PROJECT_SUBJECT_ACTIONS: Record<string, string[]> =

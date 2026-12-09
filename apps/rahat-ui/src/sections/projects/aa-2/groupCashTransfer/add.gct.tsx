@@ -10,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 import { Form } from '@rahat-ui/shadcn/src/components/ui/form';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import { HeaderWithBack, UnsavedChangesDialog } from 'apps/rahat-ui/src/common';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import { useCreateGroupCashTransfer, useValidateBankAccount } from '@rahat-ui/query';
@@ -53,6 +54,14 @@ export default function AddGct() {
     resolver: zodResolver(GctGroupSchema),
     defaultValues: DEFAULT_VALUES,
   });
+  const [showClearDialog, setShowClearDialog] = useState(false);
+
+  const handleClearForm = () => {
+    clearSaved();
+    form.reset(DEFAULT_VALUES);
+    setClearKey((k) => k + 1);
+    setShowClearDialog(false);
+  };
 
   const { loadSaved, saveData, clearSaved } = useSessionFormStorage<GctGroupValues>({
     key: 'gct_group_draft',
@@ -176,7 +185,7 @@ export default function AddGct() {
               type="button"
               variant="secondary"
               className="px-8"
-              onClick={() => { clearSaved(); form.reset(DEFAULT_VALUES); setClearKey((k) => k + 1); }}
+              onClick={() => setShowClearDialog(true)}
               disabled={isPending}
             >
               {t('CLEAR')}
@@ -214,6 +223,14 @@ export default function AddGct() {
         cancelText={tGlobal('CANCEL_TEXT')}
         discardText={tGlobal('DISCARD_TEXT')}
         confirmText={tGlobal('CONFIRM_TEXT')}
+      />
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={handleClearForm}
+        dialogTitle={tGlobal('CLEAR_FORM')}
+        dialogMessage={tGlobal('FORM_CLEAR_ALERT')}
+        confirmLabel={tGlobal('CLEAR_ALL')}
       />
     </div>
   );

@@ -89,7 +89,10 @@ export default function VendorDetail() {
           path="/vendors"
         />
         <div className="flex space-x-2">
-          <GlobalCan action={ACTIONS.DELETE} subject={SUBJECTS.VENDOR}>
+          <GlobalCan
+            action={ACTIONS.DELETE}
+            subject={SUBJECTS.VENDOR_PLATFORM}
+          >
             <AlertDialog>
               <AlertDialogTrigger asChild className="flex items-center">
                 <Button

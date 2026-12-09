@@ -28,13 +28,13 @@ import {
   Select,
   SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from '@rahat-ui/shadcn/src/components/ui/select';
 import { useUserList } from '@rumsan/react-query';
 import {
   Back,
   FormInput,
+  FormSelectTrigger,
   FormTextarea,
   Heading,
   UnsavedChangesDialog,
@@ -293,7 +293,9 @@ export default function AddActivities() {
           mediaURL: '', // Will be updated after upload completes
           originalFileName: file.name, // Store original name for duplicate detection
         };
-        form.setValue('activityDocuments', [...currentFiles, tempFile]);
+        form.setValue('activityDocuments', [...currentFiles, tempFile], {
+          shouldDirty: true,
+        });
         setUploadingFileName(file.name);
 
         try {
@@ -316,13 +318,16 @@ export default function AddActivities() {
 
           if (fileIndex !== -1) {
             updatedFiles[fileIndex] = uploadedFileWithOriginal;
-            form.setValue('activityDocuments', updatedFiles);
+            form.setValue('activityDocuments', updatedFiles, {
+              shouldDirty: true,
+            });
           } else {
             // Fallback: just add it if we can't find the temp entry
-            form.setValue('activityDocuments', [
-              ...currentFiles,
-              uploadedFileWithOriginal,
-            ]);
+            form.setValue(
+              'activityDocuments',
+              [...currentFiles, uploadedFileWithOriginal],
+              { shouldDirty: true },
+            );
           }
         } catch (error) {
           // Remove temporary file entry on error
@@ -330,7 +335,9 @@ export default function AddActivities() {
           const filteredFiles = updatedFiles.filter(
             (f) => !(f.fileName === file.name && f.mediaURL === ''),
           );
-          form.setValue('activityDocuments', filteredFiles);
+          form.setValue('activityDocuments', filteredFiles, {
+            shouldDirty: true,
+          });
           toast.error(t('FAILED_TO_UPLOAD', { name: file.name }));
         } finally {
           setUploadingFileName(null);
@@ -902,9 +909,12 @@ export default function AddActivities() {
                                 }}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="rounded-l-none">
+                                  <FormSelectTrigger
+                                    value={lead ? unit : ''}
+                                    className="rounded-l-none"
+                                  >
                                     <SelectValue />
-                                  </SelectTrigger>
+                                  </FormSelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                   {DurationData.map((item) => (

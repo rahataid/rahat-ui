@@ -14,16 +14,17 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from '@rahat-ui/shadcn/src/components/ui/form';
-import { Input } from '@rahat-ui/shadcn/src/components/ui/input';
-import { Label } from '@rahat-ui/shadcn/src/components/ui/label';
+import { FormInput } from 'apps/rahat-ui/src/common';
 import { ListBeneficiaryGroup } from '@rahat-ui/types';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useTranslations } from 'next-intl';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 
 type EditDialogProps = {
   open: boolean;
@@ -38,6 +39,7 @@ export default function GroupNameEditModal({
 }: EditDialogProps) {
   const updateBeneficiaryGroup = useUpdateBeneficiaryGroup();
   const t = useTranslations('GLOBAL');
+  const [showResetDialog, setShowResetDialog] = React.useState(false);
 
   const FormSchema = z.object({
     name: z
@@ -100,10 +102,9 @@ export default function GroupNameEditModal({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <Label htmlFor="group-name">{t('BENEFICIARY_GROUP_NAME')}</Label>
+                  <FormLabel required>{t('BENEFICIARY_GROUP_NAME')}</FormLabel>
                   <FormControl>
-                    <Input
-                      id="group-name"
+                    <FormInput
                       placeholder={t('ENTER_BENEFICIARY_GROUP_NAME')}
                       {...field}
                     />
@@ -114,7 +115,7 @@ export default function GroupNameEditModal({
             />
 
             <DialogFooter className="sm:justify-end">
-              <Button type="button" variant="outline" onClick={() => reset()}>
+              <Button type="button" variant="outline" onClick={() => setShowResetDialog(true)}>
                 {t('RESET')}
               </Button>
               <Button type="submit" disabled={updateBeneficiaryGroup.isPending}>
@@ -123,6 +124,17 @@ export default function GroupNameEditModal({
             </DialogFooter>
           </form>
         </Form>
+        <ConfirmationDialog
+          isConfirmationDialogOpen={showResetDialog}
+          onCancel={() => setShowResetDialog(false)}
+          onConfirm={() => {
+            reset();
+            setShowResetDialog(false);
+          }}
+          dialogTitle={t('RESET_FORM')}
+          dialogMessage={t('RESET_FORM_ALERT')}
+          confirmLabel={t('RESET')}
+        />
       </DialogContent>
     </Dialog>
   );

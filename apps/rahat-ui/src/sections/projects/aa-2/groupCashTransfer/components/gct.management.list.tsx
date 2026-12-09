@@ -46,7 +46,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/collapsible';
-import { AARoles, RoleAuth } from '@rahat-ui/auth';
+import { Can } from 'apps/rahat-ui/src/components/can';
+import { ACTIONS, SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
 import {
   DemoTable,
   SearchInput,
@@ -218,17 +219,19 @@ export default function GctManagementList() {
       {
         id: 'title',
         header: t('GCT_FUND_TITLE'),
+        meta: { className: 'w-[25%]' },
         cell: ({ row }) => (
-          <TruncatedCell text={row.original.title || '—'} maxLength={20} />
+          <TruncatedCell text={row.original.title || '—'} truncateByWidth />
         ),
       },
       {
         id: 'groupName',
         header: t('GCT_GROUP_NAME_COL'),
+        meta: { className: 'w-[20%]' },
         cell: ({ row }) => (
           <TruncatedCell
             text={row.original.groupCashTransfer?.name || '—'}
-            maxLength={20}
+            truncateByWidth
           />
         ),
       },
@@ -267,6 +270,7 @@ export default function GctManagementList() {
       {
         id: 'actions',
         header: t('ACTION_COL'),
+        meta: { className: 'w-[12%]' },
         cell: ({ row }) => {
           const s = row.original.status;
           const isFailed = s === 'FAILED';
@@ -376,10 +380,7 @@ export default function GctManagementList() {
               )}
             </Tooltip>
           </TooltipProvider>
-          <RoleAuth
-            roles={[AARoles.ADMIN, AARoles.Municipality]}
-            hasContent={false}
-          >
+          <Can action={ACTIONS.CREATE} subject={SUBJECTS.GROUP_CASH_TRANSFER}>
             <Button
               size="sm"
               className="rounded-sm gap-1.5"
@@ -392,7 +393,7 @@ export default function GctManagementList() {
               <Plus size={14} />
               {t('ASSIGN_CASH')}
             </Button>
-          </RoleAuth>
+          </Can>
         </div>
       </div>
 

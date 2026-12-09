@@ -44,7 +44,7 @@ export function TargetAudienceSelector({
     const newVal = exists
       ? selectedBeneficiaries.filter((p: any) => p.id !== option.id)
       : [...selectedBeneficiaries, option];
-    setValue('beneficiaries', newVal, { shouldValidate: true });
+    setValue('beneficiaries', newVal, { shouldValidate: true, shouldDirty: true });
     trigger();
   }, [selectedBeneficiaries, setValue, trigger]);
 
@@ -53,7 +53,7 @@ export function TargetAudienceSelector({
     const newVal = exists
       ? selectedStakeholders.filter((p: any) => p.id !== option.id)
       : [...selectedStakeholders, option];
-    setValue('stakeholders', newVal, { shouldValidate: true });
+    setValue('stakeholders', newVal, { shouldValidate: true, shouldDirty: true });
     trigger();
   }, [selectedStakeholders, setValue, trigger]);
 
@@ -64,12 +64,12 @@ export function TargetAudienceSelector({
   }, [selectedBeneficiaries, selectedStakeholders]);
 
   const removeBeneficiary = useCallback((id: string) => {
-    setValue('beneficiaries', selectedBeneficiaries.filter((p: any) => p.id !== id), { shouldValidate: true });
+    setValue('beneficiaries', selectedBeneficiaries.filter((p: any) => p.id !== id), { shouldValidate: true, shouldDirty: true });
     trigger();
   }, [selectedBeneficiaries, setValue, trigger]);
 
   const removeStakeholder = useCallback((id: string) => {
-    setValue('stakeholders', selectedStakeholders.filter((p: any) => p.id !== id), { shouldValidate: true });
+    setValue('stakeholders', selectedStakeholders.filter((p: any) => p.id !== id), { shouldValidate: true, shouldDirty: true });
     trigger();
   }, [selectedStakeholders, setValue, trigger]);
 

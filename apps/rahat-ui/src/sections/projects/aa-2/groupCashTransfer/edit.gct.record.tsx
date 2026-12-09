@@ -13,10 +13,9 @@ import {
   FormControl,
   FormField,
   FormItem,
+  FormLabel,
   FormMessage,
 } from '@rahat-ui/shadcn/src/components/ui/form';
-import { Input } from '@rahat-ui/shadcn/src/components/ui/input';
-import { Label } from '@rahat-ui/shadcn/src/components/ui/label';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import {
   AlertDialog,
@@ -28,7 +27,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@rahat-ui/shadcn/src/components/ui/alert-dialog';
-import { HeaderWithBack } from 'apps/rahat-ui/src/common';
+import { FormInput, HeaderWithBack } from 'apps/rahat-ui/src/common';
+import ConfirmationDialog from 'apps/rahat-ui/src/common/confirmationDialog';
 import { useGetOneGctRecord, useUpdateGctRecord } from '@rahat-ui/query';
 import SpinnerLoader from 'apps/rahat-ui/src/sections/projects/components/spinner.loader';
 import { normalizeNumeralsPreprocessor } from 'apps/rahat-ui/src/utils/i18n/numeral';
@@ -71,6 +71,15 @@ export default function EditGctRecord() {
     resolver: zodResolver(EditGctRecordSchema),
     defaultValues: { title: '', amount: '' },
   });
+  const [showClearDialog, setShowClearDialog] = useState(false);
+
+  const handleClearForm = () => {
+    form.reset({
+      title: record?.title ?? '',
+      amount: String(record?.amount ?? ''),
+    });
+    setShowClearDialog(false);
+  };
 
   useEffect(() => {
     if (!record) return;
@@ -121,11 +130,9 @@ export default function EditGctRecord() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>
-                      {t('FUND_TITLE')} <span className="text-destructive">*</span>
-                    </Label>
+                    <FormLabel required>{t('FUND_TITLE')}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t('ENTER_FUND_TITLE')} {...field} />
+                      <FormInput placeholder={t('ENTER_FUND_TITLE')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -136,11 +143,9 @@ export default function EditGctRecord() {
                 name="amount"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>
-                      {t('AMOUNT')} <span className="text-destructive">*</span>
-                    </Label>
+                    <FormLabel required>{t('AMOUNT')}</FormLabel>
                     <FormControl>
-                      <Input type="number" min={1} placeholder={t('ENTER_AMOUNT')} {...field} />
+                      <FormInput type="number" min={1} placeholder={t('ENTER_AMOUNT')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -153,7 +158,7 @@ export default function EditGctRecord() {
                 type="button"
                 variant="secondary"
                 className="px-8"
-                onClick={() => form.reset({ title: record?.title ?? '', amount: String(record?.amount ?? '') })}
+                onClick={() => setShowClearDialog(true)}
                 disabled={updateRecord.isPending}
               >
                 {t('CLEAR')}
@@ -203,6 +208,14 @@ export default function EditGctRecord() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ConfirmationDialog
+        isConfirmationDialogOpen={showClearDialog}
+        onCancel={() => setShowClearDialog(false)}
+        onConfirm={handleClearForm}
+        dialogTitle={tGlobal('CLEAR_FORM')}
+        dialogMessage={tGlobal('FORM_CLEAR_ALERT')}
+        confirmLabel={tGlobal('CLEAR_ALL')}
+      />
     </div>
   );
 }

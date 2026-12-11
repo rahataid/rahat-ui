@@ -52,6 +52,7 @@ type LogRow = {
   txHash: string | null;
   redeemedAt?: string;
   otpExemptionReason: string | null;
+  evidence?: { mediaUrl: string; filename?: string }[] | null;
 };
 
 function deriveStatus(
@@ -89,6 +90,7 @@ function formatLogs(raw: any[]): LogRow[] {
     txHash: r.txHash ?? null,
     redeemedAt: r.redeemedAt ?? r.createdAt,
     otpExemptionReason: r.otpExemptionReason ?? null,
+    evidence: r.evidence ?? null,
   }));
 }
 
@@ -181,19 +183,26 @@ export default function InkindAllocationDetail() {
       'beneficiary walletAddress',
       'beneficiary phone',
       'vendor name',
+      'evidence',
     ];
 
     const sheet1Data = [
       sheet1Headers,
-      ...raw.map((r: any) => [
-        String(r.quantity ?? r.quantityDisbursed ?? 0),
-        r.redeemedAt ?? r.createdAt ?? 'N/A',
-        r.txHash ?? 'N/A',
-        r.beneficiary?.name ?? 'N/A',
-        r.beneficiary?.walletAddress ?? r.walletAddress ?? 'N/A',
-        r.beneficiary?.phone ?? 'N/A',
-        r.vendor?.name ?? 'N/A',
-      ]),
+      ...raw.map((r: any) => {
+        const evidence = Array.isArray(r.evidence)
+          ? r.evidence.map((e: any) => e.mediaUrl).join(', ')
+          : 'N/A';
+        return [
+          String(r.quantity ?? r.quantityDisbursed ?? 0),
+          r.redeemedAt ?? r.createdAt ?? 'N/A',
+          r.txHash ?? 'N/A',
+          r.beneficiary?.name ?? 'N/A',
+          r.beneficiary?.walletAddress ?? r.walletAddress ?? 'N/A',
+          r.beneficiary?.phone ?? 'N/A',
+          r.vendor?.name ?? 'N/A',
+          evidence,
+        ];
+      }),
     ];
 
     const sheet2Headers = [
@@ -353,6 +362,9 @@ export default function InkindAllocationDetail() {
           inkindType,
           inkindAvailableStock: String(inkindAvailableStock),
         });
+        if (r.evidence?.length) {
+          params.set('evidence', JSON.stringify(r.evidence));
+        }
         return (
           <TooltipComponent
             Icon={Eye}

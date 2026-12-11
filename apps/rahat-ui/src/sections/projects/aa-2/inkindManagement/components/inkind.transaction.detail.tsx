@@ -6,6 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@rahat-ui/shadcn/src/components/ui/card';
 import { DataCard, HeaderWithBack } from 'apps/rahat-ui/src/common';
+import { EvidenceGallery } from 'apps/rahat-ui/src/common/evidence.gallery';
 import { formatDate } from '../inkind.helpers';
 import InfoItem from 'apps/rahat-ui/src/sections/projects/aa-2/payout/benefTransactionDetails/infoItem';
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
@@ -34,6 +35,16 @@ export default function InkindTransactionDetail() {
   const inkindType = sp.get('inkindType') ?? '';
   const inkindAvailableStock = sp.get('inkindAvailableStock') ?? '0';
   const otpExemptionReason = sp.get('otpExemptionReason') || '';
+  const evidenceParam = sp.get('evidence') || '';
+  let evidence: { mediaUrl: string; filename?: string }[] = [];
+  if (evidenceParam) {
+    try {
+      const parsed = JSON.parse(evidenceParam);
+      if (Array.isArray(parsed)) evidence = parsed;
+    } catch {
+      evidence = [];
+    }
+  }
 
   const formatOtpReason = (reason: string): string => {
     if (!reason) return 'N/A';
@@ -121,6 +132,11 @@ export default function InkindTransactionDetail() {
                 label={tv('OTP_EXEMPTION_REASON')}
                 value={formatOtpReason(otpExemptionReason)}
               />
+            )}
+            {evidence.length > 0 && (
+              <InfoItem label={tg('PROOF_OF_DISTRIBUTION')}>
+                <EvidenceGallery items={evidence} />
+              </InfoItem>
             )}
           </div>
         </CardContent>

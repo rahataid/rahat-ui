@@ -1,4 +1,4 @@
-import { PERMISSIONS } from 'apps/community-tool-ui/src/constants/app.const';
+import { PERMISSIONS } from 'apps/rahat-ui/src/constants/user.const';
 import { capitalizeFirstLetter } from 'apps/community-tool-ui/src/utils';
 import { ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';

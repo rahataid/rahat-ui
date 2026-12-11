@@ -31,6 +31,8 @@ import ProjectPermissionsCard from './ProjectPermissionsCard';
 import {
   SUBJECT_ACTIONS,
   PROJECT_SUBJECT_ACTIONS,
+  toggleProjectAction,
+  withRequiredRead,
 } from 'apps/rahat-ui/src/constants/user.const';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { useUserRoleEdit } from '@rumsan/react-query';
@@ -46,7 +48,8 @@ const splitPermsBySubjectGroup = (perms: any) => {
   if (perms) {
     Object.keys(perms).forEach((subject) => {
       if (subject in PROJECT_SUBJECT_ACTIONS) {
-        projectRoles[subject] = perms[subject];
+        // Older roles may have e.g. 'disburse all' without 'read'
+        projectRoles[subject] = withRequiredRead(subject, perms[subject]);
       } else {
         roles[subject] = perms[subject];
       }
@@ -167,9 +170,11 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         prevPermissions && prevPermissions[subject]
           ? prevPermissions[subject]
           : [];
-      const updatedActions = currentActions.includes(action)
-        ? currentActions.filter((a: string) => a !== action)
-        : [...currentActions, action];
+      const updatedActions = toggleProjectAction(
+        subject,
+        currentActions,
+        action,
+      );
 
       return { ...prevPermissions, [subject]: updatedActions };
     });
@@ -197,7 +202,9 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         className="flex flex-col flex-1 min-h-0"
       >
         <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-          <h1 className="text-lg font-semibold">{t('EDIT_ROLE_PERMISSIONS')}</h1>
+          <h1 className="text-lg font-semibold">
+            {t('EDIT_ROLE_PERMISSIONS')}
+          </h1>
 
           <FormField
             control={form.control}
@@ -206,7 +213,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
               <FormItem>
                 <FormLabel required>{t('ROLE_NAME')}</FormLabel>
                 <FormControl>
-                    <FormInput placeholder={t('ROLE_NAME')} {...field} />
+                  <FormInput placeholder={t('ROLE_NAME')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -260,9 +267,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
                   >
                     <ChevronDown
                       className={`h-4 w-4 transition-transform duration-200 ${
-                        openRolesSections.includes('roles')
-                          ? 'rotate-180'
-                          : ''
+                        openRolesSections.includes('roles') ? 'rotate-180' : ''
                       }`}
                     />
                   </button>

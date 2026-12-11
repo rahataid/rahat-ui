@@ -4485,7 +4485,9 @@
     "PERM_READ": "पढ्नुहोस्",
     "PERM_UPDATE": "अधावाधिक गर्नुहोस्",
     "PERM_DELETE": "डिलिट",
-    "PERM_ACTIVATE": "सक्रिय गर्नुहोस्"
+    "PERM_ACTIVATE": "सक्रिय गर्नुहोस्",
+    "PERM_DISBURSE": "वितरण गर्नुहोस्",
+    "PERM_DISBURSE_ALL": "सबै वितरण गर्नुहोस्"
   },
   "USERS_SPLIT_VIEW": {
     "ARCHIVE_USER": "अभिलेख प्रयोगकर्ता",

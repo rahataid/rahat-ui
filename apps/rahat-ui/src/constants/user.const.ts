@@ -17,6 +17,17 @@ const ACTION_ITEMS = [
   ACTIONS.DELETE,
 ];
 
+// Actions shown on the role detail view, in display order.
+export const PERMISSIONS = [
+  { id: ACTIONS.READ, label: 'Read' },
+  { id: ACTIONS.CREATE, label: 'Create' },
+  { id: ACTIONS.UPDATE, label: 'Update' },
+  { id: ACTIONS.DELETE, label: 'Delete' },
+  { id: ACTIONS.MANAGE, label: 'Access All' },
+  { id: ACTIONS.DISBURSE, label: 'Disburse' },
+  { id: ACTIONS.DISBURSE_ALL, label: 'Disburse All' },
+];
+
 export const SUBJECT_ACTIONS = {
   all: ACTION_ITEMS,
   beneficiary: ACTION_ITEMS,
@@ -46,7 +57,13 @@ const PROJECT_SUBJECT_ACTION_OVERRIDES: Partial<Record<string, string[]>> = {
     ACTIONS.UPDATE,
     ACTIONS.DELETE,
   ],
-  [SUBJECTS.FUND_MANAGEMENT]: [ACTIONS.MANAGE, ACTIONS.CREATE, ACTIONS.READ],
+  [SUBJECTS.FUND_MANAGEMENT]: [
+    ACTIONS.MANAGE,
+    ACTIONS.CREATE,
+    ACTIONS.READ,
+    ACTIONS.DISBURSE,
+    ACTIONS.DISBURSE_ALL,
+  ],
   [SUBJECTS.PAYOUT]: [
     ACTIONS.MANAGE,
     ACTIONS.CREATE,
@@ -75,3 +92,41 @@ export const PROJECT_SUBJECT_ACTIONS: Record<string, string[]> =
         PROJECT_SUBJECT_ACTION_OVERRIDES[subject] ?? ACTION_ITEMS,
       ]),
   );
+
+// Project actions that need 'read' on the same subject (so the user can open
+// the page). Ticking one auto-ticks Read, and Read stays ticked while any is on.
+export const READ_REQUIRED_BY: Partial<Record<string, string[]>> = {
+  [SUBJECTS.FUND_MANAGEMENT]: [
+    ACTIONS.CREATE,
+    ACTIONS.DISBURSE,
+    ACTIONS.DISBURSE_ALL,
+  ],
+};
+
+const needsRead = (subject: string, actions: string[]) =>
+  actions.some((a) => READ_REQUIRED_BY[subject]?.includes(a));
+
+/** True when Read can't be unticked because a dependent action is ticked. */
+export const isReadLocked = (subject: string, actions: string[]) =>
+  needsRead(subject, actions);
+
+/** Adds Read if a dependent action is ticked but Read is missing. */
+export const withRequiredRead = (subject: string, actions: string[]) =>
+  needsRead(subject, actions) && !actions.includes(ACTIONS.READ)
+    ? [...actions, ACTIONS.READ]
+    : actions;
+
+/** Ticks or unticks a project action, applying the Read rule above. */
+export const toggleProjectAction = (
+  subject: string,
+  actions: string[],
+  action: string,
+): string[] => {
+  if (actions.includes(action)) {
+    if (action === ACTIONS.READ && isReadLocked(subject, actions)) {
+      return actions;
+    }
+    return actions.filter((a) => a !== action);
+  }
+  return withRequiredRead(subject, [...actions, action]);
+};

@@ -1,6 +1,8 @@
 import { capitalizeFirstLetter } from 'apps/community-tool-ui/src/utils';
 import { useTranslations } from 'next-intl';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
+import { ACTIONS } from 'apps/rahat-ui/src/constants/ability.constants';
+import { isReadLocked } from 'apps/rahat-ui/src/constants/user.const';
 
 type ProjectPermissionsCardProps = {
   subject: string;
@@ -41,7 +43,11 @@ export default function ProjectPermissionsCard({
               type="checkbox"
               checked={existingActions.includes(d)}
               onChange={() => onUpdate(subject, d)}
-              className="mr-2"
+              // Read stays on while Create/Disburse/Disburse All is ticked
+              disabled={
+                d === ACTIONS.READ && isReadLocked(subject, existingActions)
+              }
+              className="mr-2 disabled:opacity-60"
             />
             <label>{actionLabel(d)}</label>
           </div>

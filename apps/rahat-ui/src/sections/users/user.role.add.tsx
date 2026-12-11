@@ -28,6 +28,7 @@ import { ChevronDown } from 'lucide-react';
 import {
   SUBJECT_ACTIONS,
   PROJECT_SUBJECT_ACTIONS,
+  toggleProjectAction,
 } from '../../constants/user.const';
 import PermissionsCard from './rolesandPermission/PermissionsCard';
 import ProjectPermissionsCard from './rolesandPermission/ProjectPermissionsCard';
@@ -70,9 +71,7 @@ export default function UserAddRoleView() {
           });
         }, 220);
       }
-      return isOpening
-        ? [...prev, section]
-        : prev.filter((s) => s !== section);
+      return isOpening ? [...prev, section] : prev.filter((s) => s !== section);
     });
   };
 
@@ -123,9 +122,7 @@ export default function UserAddRoleView() {
         prevPermissions && prevPermissions[subject]
           ? prevPermissions[subject]
           : [];
-      const updatedActions = currentPerms.includes(action)
-        ? currentPerms.filter((perm: string) => perm !== action)
-        : [...currentPerms, action];
+      const updatedActions = toggleProjectAction(subject, currentPerms, action);
 
       return {
         ...prevPermissions,
@@ -171,8 +168,7 @@ export default function UserAddRoleView() {
       setRoleSearch('');
       setProjectRoleSearch('');
     } catch (e: any) {
-      const errorMsg =
-        e?.response?.data?.message || t('SOMETHING_WENT_WRONG');
+      const errorMsg = e?.response?.data?.message || t('SOMETHING_WENT_WRONG');
       Swal.fire(t('ERROR'), errorMsg, 'error');
     }
   };
@@ -197,7 +193,10 @@ export default function UserAddRoleView() {
                       <FormItem>
                         <FormLabel required>{t('ROLE_NAME')}</FormLabel>
                         <FormControl>
-                          <FormInput placeholder={t('ENTER_ROLE_NAME')} {...field} />
+                          <FormInput
+                            placeholder={t('ENTER_ROLE_NAME')}
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -228,145 +227,147 @@ export default function UserAddRoleView() {
                 </SystemUserAuth>
               </div>
               <ScrollArea className="h-[calc(100vh-253px)] pr-3">
-              <div className="flex flex-col space-y-4">
-                <div className="border p-4 rounded-md">
-                  <Accordion
-                    type="multiple"
-                    value={openSections}
-                    onValueChange={setOpenSections}
-                  >
-                    <AccordionItem value="roles" ref={rolesSectionRef}>
-                      <div className="flex items-center justify-between mb-4 mr-2">
-                        <div>
-                          <h1 className="font-medium text-lg">
-                            {t('SELECT_ROLES')}
-                          </h1>
-                          <p className="text-muted-foreground text-sm">
-                            {t('SELECT_ROLES_BELOW_TO_ASSIGN_TO')}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleSection('roles')}
-                          className="shrink-0 p-1"
-                          aria-label={t('TOGGLE_SELECT_ROLES_SECTION')}
-                        >
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform duration-200 ${
-                              openSections.includes('roles')
-                                ? 'rotate-180'
-                                : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
-                      <AccordionContent className="pb-0">
-                        <Input
-                          placeholder={t('SEARCH_ROLES')}
-                          value={roleSearch}
-                          onChange={(e) => setRoleSearch(e.target.value)}
-                          className="mb-4"
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                        <ScrollArea className="h-64 pr-3">
-                          {filteredSubjects.length === 0 ? (
-                            <p className="text-muted-foreground text-sm py-2">
-                              No roles found
-                            </p>
-                          ) : (
-                            filteredSubjects.map((subject) => (
-                              <PermissionsCard
-                                key={subject}
-                                subject={subject}
-                                existingActions={
-                                  selectedSubjectActions &&
-                                  selectedSubjectActions[subject]
-                                    ? selectedSubjectActions[subject]
-                                    : []
-                                }
-                                onUpdate={handlePermissionUpdate}
-                              />
-                            ))
-                          )}
-                        </ScrollArea>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                </div>
-
-                <div className="border p-4 rounded-md">
-                  <Accordion
-                    type="multiple"
-                    value={openSections}
-                    onValueChange={setOpenSections}
-                  >
-                    <AccordionItem
-                      value="project-roles"
-                      ref={projectRolesSectionRef}
+                <div className="flex flex-col space-y-4">
+                  <div className="border p-4 rounded-md">
+                    <Accordion
+                      type="multiple"
+                      value={openSections}
+                      onValueChange={setOpenSections}
                     >
-                      <div className="flex items-center justify-between mb-4 mr-2">
-                        <div>
-                          <h1 className="font-medium text-lg">
-                            {t('SELECT_PROJECT_ROLES')}
-                          </h1>
-                          <p className="text-muted-foreground text-sm">
-                            {t('SELECT_PROJECT_ROLES_BELOW_TO_ASSIGN_TO')}
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => toggleSection('project-roles')}
-                          className="shrink-0 p-1"
-                          aria-label={t('TOGGLE_SELECT_PROJECT_ROLES_SECTION')}
-                        >
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform duration-200 ${
-                              openSections.includes('project-roles')
-                                ? 'rotate-180'
-                                : ''
-                            }`}
-                          />
-                        </button>
-                      </div>
-                      <AccordionContent className="pb-0">
-                        <Input
-                          placeholder={t('SEARCH_PROJECT_ROLES')}
-                          value={projectRoleSearch}
-                          onChange={(e) =>
-                            setProjectRoleSearch(e.target.value)
-                          }
-                          className="mb-4"
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                        <ScrollArea className="h-64 pr-3">
-                          {filteredProjectSubjects.length === 0 ? (
-                            <p className="text-muted-foreground text-sm py-2">
-                              No project roles found
+                      <AccordionItem value="roles" ref={rolesSectionRef}>
+                        <div className="flex items-center justify-between mb-4 mr-2">
+                          <div>
+                            <h1 className="font-medium text-lg">
+                              {t('SELECT_ROLES')}
+                            </h1>
+                            <p className="text-muted-foreground text-sm">
+                              {t('SELECT_ROLES_BELOW_TO_ASSIGN_TO')}
                             </p>
-                          ) : (
-                            filteredProjectSubjects.map((subject) => (
-                              <ProjectPermissionsCard
-                                key={subject}
-                                subject={subject}
-                                actions={
-                                  (PROJECT_SUBJECT_ACTIONS as any)[subject]
-                                }
-                                existingActions={
-                                  selectedProjectSubjectActions &&
-                                  selectedProjectSubjectActions[subject]
-                                    ? selectedProjectSubjectActions[subject]
-                                    : []
-                                }
-                                onUpdate={handleProjectPermissionUpdate}
-                              />
-                            ))
-                          )}
-                        </ScrollArea>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleSection('roles')}
+                            className="shrink-0 p-1"
+                            aria-label={t('TOGGLE_SELECT_ROLES_SECTION')}
+                          >
+                            <ChevronDown
+                              className={`h-4 w-4 transition-transform duration-200 ${
+                                openSections.includes('roles')
+                                  ? 'rotate-180'
+                                  : ''
+                              }`}
+                            />
+                          </button>
+                        </div>
+                        <AccordionContent className="pb-0">
+                          <Input
+                            placeholder={t('SEARCH_ROLES')}
+                            value={roleSearch}
+                            onChange={(e) => setRoleSearch(e.target.value)}
+                            className="mb-4"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <ScrollArea className="h-64 pr-3">
+                            {filteredSubjects.length === 0 ? (
+                              <p className="text-muted-foreground text-sm py-2">
+                                No roles found
+                              </p>
+                            ) : (
+                              filteredSubjects.map((subject) => (
+                                <PermissionsCard
+                                  key={subject}
+                                  subject={subject}
+                                  existingActions={
+                                    selectedSubjectActions &&
+                                    selectedSubjectActions[subject]
+                                      ? selectedSubjectActions[subject]
+                                      : []
+                                  }
+                                  onUpdate={handlePermissionUpdate}
+                                />
+                              ))
+                            )}
+                          </ScrollArea>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </div>
+
+                  <div className="border p-4 rounded-md">
+                    <Accordion
+                      type="multiple"
+                      value={openSections}
+                      onValueChange={setOpenSections}
+                    >
+                      <AccordionItem
+                        value="project-roles"
+                        ref={projectRolesSectionRef}
+                      >
+                        <div className="flex items-center justify-between mb-4 mr-2">
+                          <div>
+                            <h1 className="font-medium text-lg">
+                              {t('SELECT_PROJECT_ROLES')}
+                            </h1>
+                            <p className="text-muted-foreground text-sm">
+                              {t('SELECT_PROJECT_ROLES_BELOW_TO_ASSIGN_TO')}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleSection('project-roles')}
+                            className="shrink-0 p-1"
+                            aria-label={t(
+                              'TOGGLE_SELECT_PROJECT_ROLES_SECTION',
+                            )}
+                          >
+                            <ChevronDown
+                              className={`h-4 w-4 transition-transform duration-200 ${
+                                openSections.includes('project-roles')
+                                  ? 'rotate-180'
+                                  : ''
+                              }`}
+                            />
+                          </button>
+                        </div>
+                        <AccordionContent className="pb-0">
+                          <Input
+                            placeholder={t('SEARCH_PROJECT_ROLES')}
+                            value={projectRoleSearch}
+                            onChange={(e) =>
+                              setProjectRoleSearch(e.target.value)
+                            }
+                            className="mb-4"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                          <ScrollArea className="h-64 pr-3">
+                            {filteredProjectSubjects.length === 0 ? (
+                              <p className="text-muted-foreground text-sm py-2">
+                                No project roles found
+                              </p>
+                            ) : (
+                              filteredProjectSubjects.map((subject) => (
+                                <ProjectPermissionsCard
+                                  key={subject}
+                                  subject={subject}
+                                  actions={
+                                    (PROJECT_SUBJECT_ACTIONS as any)[subject]
+                                  }
+                                  existingActions={
+                                    selectedProjectSubjectActions &&
+                                    selectedProjectSubjectActions[subject]
+                                      ? selectedProjectSubjectActions[subject]
+                                      : []
+                                  }
+                                  onUpdate={handleProjectPermissionUpdate}
+                                />
+                              ))
+                            )}
+                          </ScrollArea>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  </div>
                 </div>
-              </div>
               </ScrollArea>
             </div>
           </div>

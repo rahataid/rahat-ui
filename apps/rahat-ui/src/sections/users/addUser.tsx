@@ -375,20 +375,6 @@ export default function AddUser() {
               />
               <FormField
                 control={form.control}
-                name="projects"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{td('PROJECT_OPTIONAL')}</FormLabel>
-                    <ProjectCheckboxList
-                      value={field.value ?? []}
-                      onChange={field.onChange}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="wallet"
                 render={({ field }) => {
                   return (
@@ -411,6 +397,20 @@ export default function AddUser() {
                     </FormItem>
                   );
                 }}
+              />
+              <FormField
+                control={form.control}
+                name="projects"
+                render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>{td('PROJECT_OPTIONAL')}</FormLabel>
+                    <ProjectCheckboxList
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </>
           </div>

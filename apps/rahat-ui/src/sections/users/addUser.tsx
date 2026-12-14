@@ -32,7 +32,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { PhoneInput } from '@rahat-ui/shadcn/src/components/ui/phone-input';
 import HeaderWithBack from '../projects/components/header.with.back';
-import { Wallet } from 'lucide-react';
+// import { Wallet } from 'lucide-react'; // used by the hidden wallet field
 import {
   RadioGroup,
   RadioGroupItem,
@@ -373,6 +373,7 @@ export default function AddUser() {
                   );
                 }}
               />
+              {/* Wallet address hidden for now (projects field takes its place)
               <FormField
                 control={form.control}
                 name="wallet"
@@ -398,11 +399,12 @@ export default function AddUser() {
                   );
                 }}
               />
+              */}
               <FormField
                 control={form.control}
                 name="projects"
                 render={({ field }) => (
-                  <FormItem className="col-span-2">
+                  <FormItem>
                     <FormLabel>{td('PROJECT_OPTIONAL')}</FormLabel>
                     <ProjectCheckboxList
                       value={field.value ?? []}

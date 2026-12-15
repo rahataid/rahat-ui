@@ -29,7 +29,7 @@ export const useUserGlobalAbilities = (): {
         (a.Role?.Permission ?? []).map((p) => ({
           action: p.action,
           subject: p.subject,
-        }))
+        })),
       );
     return createMongoAbility(rules);
   }, [data]);

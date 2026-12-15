@@ -17,7 +17,7 @@ export const SUBJECTS = {
   USER: 'user',
   BENEFICIARY: 'beneficiary',
   VENDOR: 'vendor',
-  VENDOR_PLATFORM: 'platform_vendor',
+  BENEFICIARY_GROUP: 'Beneficiary Group',
   STAKEHOLDER: 'Stakeholder',
   // daily monitoring
   ACTIVITY: 'Activity',

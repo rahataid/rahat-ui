@@ -21,10 +21,8 @@ import {
   SelectValue,
 } from '@rahat-ui/shadcn/src/components/ui/select';
 import { FormSelectTrigger } from 'apps/rahat-ui/src/common';
-import { Checkbox } from '@rahat-ui/shadcn/src/components/ui/checkbox';
 
 import { useRoleList } from '@rumsan/react-query';
-import { useProjectList } from '@rahat-ui/query';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import CoreBtnComponent from '../../components/core.btn';
 import { Plus } from 'lucide-react';
@@ -50,6 +48,7 @@ import {
 } from './use.user.add.project.role';
 import { ActiveUserRole, useUserActiveRoles } from './use.user.active.roles';
 import { toast } from 'react-toastify';
+import ProjectCheckboxList from './project.checkbox.list';
 
 type IProps = {
   userDetails: User;
@@ -63,7 +62,6 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
   const roleSync = useSettingsStore((state) => state.roleOnChainSync);
 
   const { data: roleList } = useRoleList({ page: 1, perPage: 100 });
-  const { data: projectList } = useProjectList();
   const { data: activeRoles } = useUserActiveRoles(userDetails?.uuid as UUID);
 
   const addManager = useAddManager();
@@ -247,42 +245,10 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                     return (
                       <FormItem>
                         <FormLabel>{t('PROJECT_OPTIONAL')}</FormLabel>
-                        <div className="max-h-48 space-y-2 overflow-y-auto rounded-md border p-3">
-                          {Array.isArray(projectList?.data) &&
-                            projectList.data.map((project) => {
-                              const projectId = project.uuid as string;
-                              const checked = field.value.includes(projectId);
-
-                              return (
-                                <div
-                                  className="flex items-center gap-2"
-                                  key={project.uuid}
-                                >
-                                  <FormControl>
-                                    <Checkbox
-                                      id={projectId}
-                                      checked={checked}
-                                      onCheckedChange={(isChecked) =>
-                                        field.onChange(
-                                          isChecked === true
-                                            ? [...field.value, projectId]
-                                            : field.value.filter(
-                                                (id) => id !== projectId,
-                                              ),
-                                        )
-                                      }
-                                    />
-                                  </FormControl>
-                                  <FormLabel
-                                    htmlFor={projectId}
-                                    className="mb-0 font-normal"
-                                  >
-                                    {project.name}
-                                  </FormLabel>
-                                </div>
-                              );
-                            })}
-                        </div>
+                        <ProjectCheckboxList
+                          value={field.value}
+                          onChange={field.onChange}
+                        />
                         <FormMessage />
                       </FormItem>
                     );

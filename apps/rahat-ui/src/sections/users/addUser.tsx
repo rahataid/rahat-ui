@@ -32,7 +32,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { PhoneInput } from '@rahat-ui/shadcn/src/components/ui/phone-input';
 import HeaderWithBack from '../projects/components/header.with.back';
-import { Wallet } from 'lucide-react';
+// import { Wallet } from 'lucide-react'; // used by the hidden wallet field
 import {
   RadioGroup,
   RadioGroupItem,
@@ -48,10 +48,14 @@ import {
 } from 'apps/rahat-ui/src/common';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
+import { UUID } from 'crypto';
+import ProjectCheckboxList from './project.checkbox.list';
+import { useAssigToMultipleProjects } from './use.user.add.project.role';
 
 export default function AddUser() {
   const t = useTranslations('USERS_ADD');
   const tg = useTranslations('GLOBAL');
+  const td = useTranslations('USERS_DETAIL');
   const [showClearDialog, setShowClearDialog] = React.useState(false);
   const tb = useTranslations();
   const phoneCountrySelectProps = usePhoneCountrySelectProps();
@@ -61,6 +65,8 @@ export default function AddUser() {
     email: z.string().email({ message: t('INVALID_EMAIL_ADDRESS') }),
     gender: z.string().min(1, { message: t('PLEASE_SELECT_GENDER') }),
     roles: z.array(z.string()).length(1, { message: t('PLEASE_SELECT_ROLE') }),
+    // Optional: assign the role in these projects instead of globally
+    projects: z.array(z.string()),
     phone: z.string(),
     wallet: z
       .string()
@@ -79,6 +85,7 @@ export default function AddUser() {
     email: '',
     phone: '',
     roles: [],
+    projects: [],
     wallet: '',
   };
 
@@ -91,16 +98,25 @@ export default function AddUser() {
   const isRestored = useRef(false);
   const isSubmittingRef = useRef(false);
 
-  const { loadSaved, saveData, clearSaved } = useSessionFormStorage<FormValues>({
-    key: 'user_draft',
-    projectId: 'core',
-    defaultValue: DEFAULT_FORM_VALUES,
-  });
+  const { loadSaved, saveData, clearSaved } = useSessionFormStorage<FormValues>(
+    {
+      key: 'user_draft',
+      projectId: 'core',
+      defaultValue: DEFAULT_FORM_VALUES,
+    },
+  );
 
   useEffect(() => {
     if (isRestored.current) return;
     const saved = loadSaved();
-    if (saved && (saved.name || saved.email || saved.phone || saved.wallet || saved.roles?.length)) {
+    if (
+      saved &&
+      (saved.name ||
+        saved.email ||
+        saved.phone ||
+        saved.wallet ||
+        saved.roles?.length)
+    ) {
       form.reset({ ...DEFAULT_FORM_VALUES, ...saved });
     }
     isRestored.current = true;
@@ -131,13 +147,37 @@ export default function AddUser() {
   const route = useRouter();
 
   const userCreate = useUserCreate();
+  const assignToProjects = useAssigToMultipleProjects();
   const addManager = useAddManager();
   const addAdmin = useAddAdmin();
 
-  const handleAddUser = async (data: any) => {
+  const onUserCreated = () => {
+    Swal.fire(t('USER_CREATED_SUCCESSFULLY'), '', 'success');
+    clearSaved();
+    form.reset(DEFAULT_FORM_VALUES);
+    route.push('/users');
+  };
+
+  const handleAddUser = async (formData: any) => {
     isSubmittingRef.current = true;
+    // `projects` is not part of the create-user API
+    const { projects = [], ...data } = formData;
     try {
-      if (roleSync === true) {
+      if (projects.length > 0) {
+        // Same as "+ Assign Role" with projects: the role is given only in
+        // the selected projects, not globally (and no on-chain role sync).
+        const created = await userCreate.mutateAsync({ ...data, roles: [] });
+        await assignToProjects.mutateAsync({
+          uuid: created?.data?.uuid as UUID,
+          data: {
+            roles: projects.map((xrefId: string) => ({
+              name: data.roles[0],
+              xrefId,
+            })),
+          },
+        });
+        onUserCreated();
+      } else if (roleSync === true) {
         if (data.roles.includes('Manager')) {
           await addManager.mutateAsync({
             data: data,
@@ -154,9 +194,11 @@ export default function AddUser() {
           isSubmittingRef.current = false;
         } else {
           await userCreate.mutateAsync(data);
+          onUserCreated();
         }
       } else {
         await userCreate.mutateAsync(data);
+        onUserCreated();
       }
     } catch (error: unknown) {
       isSubmittingRef.current = false;
@@ -189,15 +231,6 @@ export default function AddUser() {
       Swal.fire(t('USER_CREATION_FAILED'), errorMessage, 'error');
     }
   };
-
-  useEffect(() => {
-    if (userCreate.isSuccess) {
-      Swal.fire(t('USER_CREATED_SUCCESSFULLY'), '', 'success');
-      clearSaved();
-      form.reset(DEFAULT_FORM_VALUES);
-      route.push('/users');
-    }
-  }, [form, route, userCreate.isSuccess]);
 
   return (
     <Form {...form}>
@@ -340,6 +373,7 @@ export default function AddUser() {
                   );
                 }}
               />
+              {/* Wallet address hidden for now (projects field takes its place)
               <FormField
                 control={form.control}
                 name="wallet"
@@ -364,6 +398,21 @@ export default function AddUser() {
                     </FormItem>
                   );
                 }}
+              />
+              */}
+              <FormField
+                control={form.control}
+                name="projects"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{td('PROJECT_OPTIONAL')}</FormLabel>
+                    <ProjectCheckboxList
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </>
           </div>

@@ -4,11 +4,12 @@ import { ApprovalFlowLayer, ApprovalFlowSettings } from './types';
 type Raw = Record<string, unknown> | undefined;
 
 // AA's settings list lowercases every key, so read either spelling.
-const pick = (obj: Raw, key: string) =>
-  obj?.[key] ?? obj?.[key.toLowerCase()];
+const pick = (obj: Raw, key: string) => obj?.[key] ?? obj?.[key.toLowerCase()];
 
 const asObject = (value: unknown): Raw =>
-  value && typeof value === 'object' ? (value as Record<string, unknown>) : undefined;
+  value && typeof value === 'object'
+    ? (value as Record<string, unknown>)
+    : undefined;
 
 export const parseApprovalFlowSettings = (
   raw: unknown,
@@ -26,8 +27,8 @@ export const parseApprovalFlowSettings = (
           const item = asObject(layer);
           const emails = pick(item, 'notifyEmails');
           return {
-            label: String(item?.label ?? ''),
-            role: String(item?.role ?? ''),
+            label: String(item?.['label'] ?? ''),
+            role: String(item?.['role'] ?? ''),
             notifyEmails: Array.isArray(emails) ? emails : [],
           };
         })

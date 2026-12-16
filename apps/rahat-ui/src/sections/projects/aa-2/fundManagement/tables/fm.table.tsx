@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
-import { useGroupsReservedFunds, usePagination } from '@rahat-ui/query';
+import {
+  useApprovalFlowSettings,
+  useGroupsReservedFunds,
+  useLatestApprovals,
+  usePagination,
+} from '@rahat-ui/query';
 import {
   ColumnFiltersState,
   getCoreRowModel,
@@ -52,7 +57,19 @@ export default function FundManagementList() {
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
 
-  const columns = useFundManagementTableColumns();
+  const rows = groupsFundsData?.response?.data;
+  const approvalFlow = useApprovalFlowSettings(projectId);
+  const approvals = useLatestApprovals(
+    projectId,
+    'DISBURSEMENT',
+    (rows ?? []).map((row: { uuid: string }) => row.uuid),
+  );
+  const showApproval =
+    approvalFlow.isEnabledFor('DISBURSEMENT') || approvals.byEntity.size > 0;
+  const columns = useFundManagementTableColumns({
+    approvals: approvals.byEntity,
+    showApproval,
+  });
 
   const metaData = useMemo(() => {
     const meta = groupsFundsData?.response?.meta;

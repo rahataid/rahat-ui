@@ -1,7 +1,10 @@
 import React from 'react';
 import FundManagementDetailTable from './tables/fm.detail.table';
 import { useParams } from 'next/navigation';
-import { useSingleGroupReservedFunds } from '@rahat-ui/query';
+import {
+  useLatestApprovals,
+  useSingleGroupReservedFunds,
+} from '@rahat-ui/query';
 import { UUID } from 'crypto';
 import { DataCard, HeaderWithBack } from 'apps/rahat-ui/src/common';
 import { ONE_TOKEN_VALUE } from 'apps/rahat-ui/src/constants/aa.constants';
@@ -13,8 +16,10 @@ import {
 } from '@rahat-ui/shadcn/src/components/ui/card';
 import { useTranslations } from 'next-intl';
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
-import DisburseButton from './components/disburse.button';
+import DisbursementActions from './components/disbursement-actions';
 import SyncDisbursementButton from './components/sync.disbursement.button';
+import { ApprovalPanel } from '../approvals';
+import { SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
 
 export default function FundManagementDetail() {
   const { id: projectID, fundId } = useParams();
@@ -39,6 +44,10 @@ export default function FundManagementDetail() {
   );
 
   const formatNum = useNumberFormat();
+  const approvals = useLatestApprovals(projectID as UUID, 'DISBURSEMENT', [
+    data?.uuid,
+  ]);
+  const approval = data?.uuid ? approvals.byEntity.get(data.uuid) : undefined;
 
   const FMTokensData = [
     {
@@ -80,7 +89,12 @@ export default function FundManagementDetail() {
         {!isLoading && (
           <div className="flex gap-2">
             <SyncDisbursementButton groupUuid={data?.groupId} status={data?.status} />
-            <DisburseButton groupUuid={data?.groupId} status={data?.status} />
+            <DisbursementActions
+              groupUuid={data?.groupId}
+              status={data?.status}
+              approval={approval}
+              loading={approvals.isLoading}
+            />
           </div>
         )}
       </div>
@@ -100,6 +114,16 @@ export default function FundManagementDetail() {
               />
             ))}
       </div>
+
+      {!isLoading && data?.uuid && (
+        <ApprovalPanel
+          projectUUID={projectID as UUID}
+          entityType="DISBURSEMENT"
+          subject={SUBJECTS.FUND_MANAGEMENT}
+          latest={approval}
+          loading={approvals.isLoading}
+        />
+      )}
 
       <FundManagementDetailTable
         title={data?.name}

@@ -31,3 +31,5 @@ export const SUBJECTS = {
   GROUP_CASH_TRANSFER: 'Group Cash Transfer',
   SETTINGS: 'settings',
 };
+
+export const approvalAction = (level: number) => `approve_level_${level}`;

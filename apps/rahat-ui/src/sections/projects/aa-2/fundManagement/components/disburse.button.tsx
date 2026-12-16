@@ -1,4 +1,5 @@
 import { useDisburseChain, useProjectStore } from '@rahat-ui/query';
+import { useTranslations } from 'next-intl';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import {
   AlertDialog,
@@ -26,15 +27,20 @@ import {
   SUBJECTS,
 } from 'apps/rahat-ui/src/constants/ability.constants';
 
+export type DisburseButtonMode = 'disburse' | 'request' | 'request-again';
+
 type DisburseButtonProps = {
   groupUuid?: string;
   status?: string;
+  mode?: DisburseButtonMode;
 };
 
 export default function DisburseButton({
   groupUuid,
   status,
+  mode = 'disburse',
 }: DisburseButtonProps) {
+  const ta = useTranslations('APPROVALS');
   const { id } = useParams();
   const projectId = id as UUID;
   const project = useProjectStore((state) => state.singleProject) as Project;
@@ -45,14 +51,23 @@ export default function DisburseButton({
   // Individual fund: hide once it has been disbursed
   if (groupUuid && isDisbursed) return null;
 
+  const requesting = mode !== 'disburse';
+
   const handleDisburse = () => {
     disburse.mutate({
       dName: `disburse-${new Date().toISOString()}`,
       groups: groupUuid ? [groupUuid] : [],
+      ...(requesting ? { requestApproval: true } : {}),
     });
   };
 
-  const buttonLabel = disburse.isPending
+  const requestLabel =
+    mode === 'request-again'
+      ? ta('SEND_FOR_APPROVAL_AGAIN')
+      : ta('SEND_FOR_APPROVAL');
+  const buttonLabel = requesting
+    ? requestLabel
+    : disburse.isPending
     ? 'Disbursing...'
     : groupUuid
     ? 'Disburse'
@@ -84,18 +99,24 @@ export default function DisburseButton({
         </TooltipProvider>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Disburse fund?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {requesting ? ta('SEND_FOR_APPROVAL_TITLE') : 'Disburse fund?'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Fund will be disbursed. Are you sure you want to proceed?
+              {requesting
+                ? ta('SEND_FOR_APPROVAL_DESCRIPTION')
+                : 'Fund will be disbursed. Are you sure you want to proceed?'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>
+              {requesting ? ta('CANCEL') : 'Cancel'}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDisburse}
               disabled={disburse.isPending}
             >
-              Confirm
+              {requesting ? requestLabel : 'Confirm'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

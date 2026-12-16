@@ -17,6 +17,8 @@ import {
   CollapsibleTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/collapsible';
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
+import { ApprovalRequest } from '@rahat-ui/query';
+import { ApprovalBadge } from '../../approvals';
 
 export enum FundStatus {
   NOT_DISBURSED = 'NOT_DISBURSED',
@@ -26,10 +28,19 @@ export enum FundStatus {
   ERROR = 'ERROR',
 }
 
-export const useFundManagementTableColumns = () => {
+type FundManagementColumnOptions = {
+  approvals?: Map<string, ApprovalRequest>;
+  showApproval?: boolean;
+};
+
+export const useFundManagementTableColumns = ({
+  approvals,
+  showApproval = false,
+}: FundManagementColumnOptions = {}) => {
   const { id } = useParams();
   const router = useRouter();
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
   const tv = useTranslations('AA_PROJECT_WITH_CASH_TRACKER');
   const tg = useTranslations('GLOBAL');
   const formatNum = useNumberFormat();
@@ -130,6 +141,18 @@ export const useFundManagementTableColumns = () => {
         );
       },
     },
+    ...(showApproval
+      ? [
+          {
+            id: 'approval',
+            header: ta('COLUMN_APPROVAL'),
+            meta: { className: 'w-[12%]' },
+            cell: ({ row }) => (
+              <ApprovalBadge request={approvals?.get(row.original.uuid)} />
+            ),
+          } as ColumnDef<any>,
+        ]
+      : []),
     {
       id: 'actions',
       header: tg('ACTIONS'),

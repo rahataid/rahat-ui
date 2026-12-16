@@ -6,7 +6,6 @@ import {
   useProjectStore,
 } from '@rahat-ui/query';
 import { Project } from '@rahataid/sdk/project/project.types';
-import { SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
 import { ApprovalSignButtons, isCleared } from '../../approvals';
 import DisburseButton from './disburse.button';
 
@@ -47,7 +46,6 @@ export default function DisbursementActions({
       <ApprovalSignButtons
         projectUUID={projectUUID}
         request={approval}
-        subject={SUBJECTS.FUND_MANAGEMENT}
       />
     );
   }

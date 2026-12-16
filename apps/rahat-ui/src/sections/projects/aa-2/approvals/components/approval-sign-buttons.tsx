@@ -14,12 +14,11 @@ import { useApprovalSigning } from './use-approval-signing';
 type Props = {
   projectUUID: UUID;
   request: ApprovalRequest;
-  subject: string;
 };
 
-export function ApprovalSignButtons({ projectUUID, request, subject }: Props) {
+export function ApprovalSignButtons({ projectUUID, request }: Props) {
   const t = useTranslations('APPROVALS');
-  const signing = useApprovalSigning(projectUUID, request, subject);
+  const signing = useApprovalSigning(projectUUID, request);
   const approve = useApproveRequest(projectUUID);
   const reject = useRejectRequest(projectUUID);
   const [verdict, setVerdict] = useState<'approve' | 'reject' | null>(null);
@@ -27,10 +26,15 @@ export function ApprovalSignButtons({ projectUUID, request, subject }: Props) {
   if (signing.isLoading) return null;
 
   const label = signing.waitingLayer?.label;
+  const role = signing.waitingLayer?.role;
   if (!signing.canSign) {
     return (
       <Button variant="outline" disabled>
-        {label ? t('WAITING_FOR', { label }) : t('STATE_WAITING')}
+        {label && role
+          ? t('WAITING_FOR_ROLE', { label, role })
+          : label
+            ? t('WAITING_FOR', { label })
+            : t('STATE_WAITING')}
       </Button>
     );
   }

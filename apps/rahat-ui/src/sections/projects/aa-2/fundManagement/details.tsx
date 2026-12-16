@@ -19,7 +19,6 @@ import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import DisbursementActions from './components/disbursement-actions';
 import SyncDisbursementButton from './components/sync.disbursement.button';
 import { ApprovalPanel } from '../approvals';
-import { SUBJECTS } from 'apps/rahat-ui/src/constants/ability.constants';
 
 export default function FundManagementDetail() {
   const { id: projectID, fundId } = useParams();
@@ -119,7 +118,6 @@ export default function FundManagementDetail() {
         <ApprovalPanel
           projectUUID={projectID as UUID}
           entityType="DISBURSEMENT"
-          subject={SUBJECTS.FUND_MANAGEMENT}
           latest={approval}
           loading={approvals.isLoading}
         />

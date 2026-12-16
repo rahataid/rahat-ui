@@ -15,6 +15,7 @@ export interface ApprovalDecision {
 export interface ApprovalLayerRef {
   level: number;
   label: string;
+  role?: string;
 }
 
 export interface ApprovalRequest {
@@ -32,10 +33,12 @@ export interface ApprovalRequest {
   layerCount?: number;
   layers?: ApprovalLayerRef[];
   entitySummary?: Record<string, unknown> | null;
+  viewer?: { canSign: boolean; isLayerApprover: boolean };
 }
 
 export interface ApprovalFlowLayer {
   label: string;
+  role: string;
   notifyEmails: string[];
 }
 

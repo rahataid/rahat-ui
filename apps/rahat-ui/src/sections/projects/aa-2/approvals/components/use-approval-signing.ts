@@ -6,15 +6,11 @@ import {
   useApproval,
   useApprovalFlowSettings,
 } from '@rahat-ui/query';
-import { useProjectAbility } from 'apps/rahat-ui/src/providers/project-ability-provider';
-import { approvalAction } from 'apps/rahat-ui/src/constants/ability.constants';
 
 export function useApprovalSigning(
   projectUUID: UUID,
   latest: ApprovalRequest | undefined,
-  subject: string,
 ) {
-  const { ability } = useProjectAbility();
   const user = useUserStore((state) => state.user);
   const flow = useApprovalFlowSettings(projectUUID);
   const detail = useApproval(
@@ -23,12 +19,16 @@ export function useApprovalSigning(
   );
 
   const request = detail.data ?? latest;
-  const layers: ApprovalLayerRef[] =
+  const baseLayers: ApprovalLayerRef[] =
     detail.data?.layers ??
     flow.settings.layers.map((layer, index) => ({
       level: index + 1,
       label: layer.label,
     }));
+  const layers: ApprovalLayerRef[] = baseLayers.map((layer) => ({
+    ...layer,
+    role: layer.role || flow.settings.layers[layer.level - 1]?.role,
+  }));
   const decisions = detail.data?.decisions ?? [];
   const waitingLevel = (request?.approvedLevels ?? 0) + 1;
   const waitingLayer = layers.find((layer) => layer.level === waitingLevel);
@@ -37,9 +37,9 @@ export function useApprovalSigning(
     userId !== undefined && request?.requestedById === userId;
   const alreadySigned =
     userId !== undefined && decisions.some((d) => d.decidedById === userId);
-  const permitted = ability.can(approvalAction(waitingLevel), subject);
   const isOpen = request?.status === 'PENDING' && !!waitingLayer;
-  const canSign = isOpen && permitted && !isRequester && !alreadySigned;
+  const isLayerApprover = isOpen && !!detail.data?.viewer?.isLayerApprover;
+  const canSign = isOpen && !!detail.data?.viewer?.canSign;
 
   return {
     request,
@@ -48,7 +48,7 @@ export function useApprovalSigning(
     layers,
     decisions,
     waitingLayer,
-    permitted,
+    isLayerApprover,
     isRequester,
     alreadySigned,
     isOpen,

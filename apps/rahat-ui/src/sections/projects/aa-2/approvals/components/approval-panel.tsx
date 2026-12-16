@@ -20,7 +20,6 @@ import { useApprovalSigning } from './use-approval-signing';
 type Props = {
   projectUUID: UUID;
   entityType: ApprovalEntityType;
-  subject: string;
   latest?: ApprovalRequest;
   loading?: boolean;
 };
@@ -37,7 +36,6 @@ const STEP_ICON_STYLES: Record<StepState, string> = {
 export function ApprovalPanel({
   projectUUID,
   entityType,
-  subject,
   latest,
   loading,
 }: Props) {
@@ -49,11 +47,11 @@ export function ApprovalPanel({
     isLoading,
     layers,
     decisions,
-    permitted,
+    isLayerApprover,
     isRequester,
     alreadySigned,
     isOpen,
-  } = useApprovalSigning(projectUUID, latest, subject);
+  } = useApprovalSigning(projectUUID, latest);
 
   if (loading || isLoading) return <ApprovalPanelSkeleton />;
   if (!request && !flow.isEnabledFor(entityType)) return null;
@@ -92,7 +90,7 @@ export function ApprovalPanel({
         </div>
       </CardHeader>
       <CardContent className="p-4 pt-2 space-y-3">
-        {isOpen && permitted && (isRequester || alreadySigned) && (
+        {isOpen && isLayerApprover && (isRequester || alreadySigned) && (
           <p className="text-sm text-muted-foreground">
             {isRequester ? t('YOU_REQUESTED') : t('YOU_ALREADY_SIGNED')}
           </p>
@@ -105,7 +103,15 @@ export function ApprovalPanel({
               <li key={layer.level} className="flex items-start gap-3">
                 <StepIcon state={state} level={layer.level} />
                 <div className="text-sm">
-                  <p className="font-medium">{layer.label}</p>
+                  <p className="font-medium">
+                    {layer.label}
+                    {layer.role && (
+                      <span className="font-normal text-muted-foreground">
+                        {' · '}
+                        {layer.role}
+                      </span>
+                    )}
+                  </p>
                   <p className="text-muted-foreground">
                     {decision
                       ? t(

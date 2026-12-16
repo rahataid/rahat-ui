@@ -10,6 +10,7 @@ export const ACTIONS = {
   TRIGGER: 'trigger',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  APPROVE: 'approve',
 };
 
 export const SUBJECTS = {
@@ -32,4 +33,3 @@ export const SUBJECTS = {
   SETTINGS: 'settings',
 };
 
-export const approvalAction = (level: number) => `approve_level_${level}`;

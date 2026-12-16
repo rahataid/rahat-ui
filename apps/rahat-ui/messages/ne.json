@@ -3263,6 +3263,7 @@
     "NO_TRANSACTIONS_MADE": "कुनै लेनदेन गरिएको छैन"
   },
   "GLOBAL": {
+    "REJECTED": "अस्वीकार गरियो",
     "LOCKED": "लक गरिएको",
     "PEAK": "उच्चतम",
     "TXNS": "कारोबारहरू",
@@ -4635,7 +4636,11 @@
     "ISSUE_INVALID_EMAIL": "तह {level} मा अमान्य इमेल छ: {email}",
     "ISSUE_TOO_MANY_LAYERS": "बढीमा {max} तह राख्नुहोस्",
     "FIX_APPROVAL_FLOW": "सेभ गर्नुअघि स्वीकृति प्रक्रियाका सेटिङ सच्याउनुहोस्",
-    "WAITING_FOR_ROLE": "{label} ({role}) को प्रतीक्षामा"
+    "WAITING_FOR_ROLE": "{label} ({role}) को प्रतीक्षामा",
+    "PAYOUT_WAITING_HINT": "स्वीकृतिको प्रतीक्षामा। अन्तिम तहले स्वीकृत गरेपछि मात्र अगाडि बढ्छ।",
+    "PAYOUT_REJECTED_HINT": "यो भुक्तानी स्वीकृतिका क्रममा अस्वीकृत भयो",
+    "PAYOUT_CREATED_FOR_APPROVAL": "भुक्तानी बनाइयो र स्वीकृतिका लागि पठाइयो",
+    "PAYOUT_NEEDS_APPROVAL": "{count, plural, one {सुरु हुनुअघि यो भुक्तानीलाई # तहको स्वीकृति चाहिन्छ।} other {सुरु हुनुअघि यो भुक्तानीलाई # तहको स्वीकृति चाहिन्छ।}} अन्तिम स्वीकृतिपछि भेन्डर र म्यानुअल बैंक ट्रान्सफर भुक्तानी आफैँ सुरु हुन्छन्; अन्य भुक्तानी प्रदायकलाई ट्रिगर गर्नुपर्छ।"
   },
   "BACKEND": {
     "APPROVALS": {
@@ -4861,6 +4866,8 @@
       "ERROR_REDEEMING_INKIND": "वस्तुगत सहायता रिडिम गर्दा त्रुटि: {message}"
     },
     "FUND_MANAGEMENT_PAYOUT": {
+      "PAYOUT_ERR_APPROVAL_PENDING": "यो भुक्तानी स्वीकृतिको प्रतीक्षामा छ",
+      "PAYOUT_ERR_APPROVAL_REJECTED": "यो भुक्तानी स्वीकृतिका क्रममा अस्वीकृत भयो",
       "PAYOUT_ERR_GROUP_TOKENS_NOT_FOUND": "UUID '{groupId}' भएको लाभग्राही समूहको टोकनहरु फेला परेन",
       "PAYOUT_ERR_GROUP_PAYOUT_EXISTS": "{groupId}' समूहका लागि भुक्तानी पहिले नै भइसकेको छ।",
       "PAYOUT_ERR_PROCESSOR_ID_REQUIRED_FSP": "वित्तीय सेवा प्रदायक (FSP) भुक्तानीका लागि भुक्तानी प्रक्रिया नम्बर (Payout Processor ID) आवश्यक छ।",

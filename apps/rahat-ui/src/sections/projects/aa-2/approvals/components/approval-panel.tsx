@@ -54,7 +54,9 @@ export function ApprovalPanel({
   } = useApprovalSigning(projectUUID, latest);
 
   if (loading || isLoading) return <ApprovalPanelSkeleton />;
-  if (!request && !flow.isEnabledFor(entityType)) return null;
+  if (!request && (entityType === 'PAYOUT' || !flow.isEnabledFor(entityType))) {
+    return null;
+  }
 
   const byLevel = new Map(decisions.map((d) => [d.level, d]));
   const earlier = decisions.filter((d) => d.level > layers.length);

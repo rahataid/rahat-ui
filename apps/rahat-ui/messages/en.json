@@ -1,5 +1,6 @@
 {
   "GLOBAL": {
+    "REJECTED": "Rejected",
     "PEAK": "Peak",
     "TXNS": "txns",
     "VENDOR_UPDATED_SUCCESSFULLY": "Vendor updated successfully.",
@@ -4643,7 +4644,11 @@
     "ISSUE_INVALID_EMAIL": "Layer {level} has an invalid email: {email}",
     "ISSUE_TOO_MANY_LAYERS": "Use at most {max} layers",
     "FIX_APPROVAL_FLOW": "Fix the approval flow settings before saving",
-    "WAITING_FOR_ROLE": "Waiting for {label} ({role})"
+    "WAITING_FOR_ROLE": "Waiting for {label} ({role})",
+    "PAYOUT_WAITING_HINT": "Waiting for approval. This can go ahead once the last layer approves.",
+    "PAYOUT_REJECTED_HINT": "This payout was rejected during approval",
+    "PAYOUT_CREATED_FOR_APPROVAL": "Payout created and sent for approval",
+    "PAYOUT_NEEDS_APPROVAL": "{count, plural, one {This payout needs # approval before it starts.} other {This payout needs # approvals before it starts.}} After the last approval, vendor and manual bank-transfer payouts start on their own; other payment providers still need Trigger."
   },
   "BACKEND": {
     "APPROVALS": {
@@ -4869,6 +4874,8 @@
       "ERROR_REDEEMING_INKIND": "Error redeeming in-kind: {message}"
     },
     "FUND_MANAGEMENT_PAYOUT": {
+      "PAYOUT_ERR_APPROVAL_PENDING": "This payout is waiting for approval",
+      "PAYOUT_ERR_APPROVAL_REJECTED": "This payout was rejected during approval",
       "PAYOUT_ERR_GROUP_TOKENS_NOT_FOUND": "Beneficiary group tokens with UUID '{groupId}' not found",
       "PAYOUT_ERR_GROUP_PAYOUT_EXISTS": "Payout with groupId '{groupId}' already exists",
       "PAYOUT_ERR_PROCESSOR_ID_REQUIRED_FSP": "Payout processor ID is required for FSP payout",

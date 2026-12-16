@@ -25,3 +25,14 @@ export const APPROVAL_STATE_KEYS: Record<ApprovalState, string> = {
 export const isCleared = (request: ApprovalRequest, layerCount: number) =>
   request.status === 'APPROVED' &&
   (!!request.executedAt || request.approvedLevels >= layerCount);
+
+export type ApprovalGate = 'NO_APPROVAL' | 'WAITING' | 'REJECTED' | 'CLEARED';
+
+export const approvalGate = (
+  request: ApprovalRequest | undefined,
+  layerCount: number,
+): ApprovalGate => {
+  if (!request) return 'NO_APPROVAL';
+  if (request.status === 'REJECTED') return 'REJECTED';
+  return isCleared(request, layerCount) ? 'CLEARED' : 'WAITING';
+};

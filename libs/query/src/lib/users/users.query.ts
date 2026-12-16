@@ -286,6 +286,39 @@ export const useBulkProjectAssign = () => {
   );
 };
 
+/**
+ * The logged-in user's own ability rules, from GET /users/me/abilities
+ * (shared-auth). Without projectId: global roles only. With projectId: global +
+ * that project's roles. Needs no 'read user' permission.
+ * `uuid` is only part of the cache key, so a different login never reuses it.
+ */
+export const useMyAbilities = (
+  uuid?: string,
+  projectId?: string,
+): UseQueryResult<{ rules: any[] }, Error> => {
+  const { queryClient, rumsanService } = useRSQuery();
+  return useQuery(
+    {
+      // Starts with 'get_user_active_roles' so the assign/remove role flows,
+      // which invalidate that key, refresh these rules too.
+      queryKey: [
+        'get_user_active_roles',
+        'me_abilities',
+        uuid,
+        projectId ?? 'global',
+      ],
+      enabled: !!uuid,
+      queryFn: async () => {
+        const res = await rumsanService.client.get('/users/me/abilities', {
+          params: projectId ? { projectId } : {},
+        });
+        return res.data?.data;
+      },
+    },
+    queryClient,
+  );
+};
+
 export const useListActiveRoles = (uuid?: UUID): UseQueryResult<any, Error> => {
   const { queryClient, rumsanService } = useRSQuery();
   const userClient = getUserClient(rumsanService.client);

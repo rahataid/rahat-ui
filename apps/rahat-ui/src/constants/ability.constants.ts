@@ -30,4 +30,5 @@ export const SUBJECTS = {
   GRIEVANCE: 'Grievance',
   GROUP_CASH_TRANSFER: 'Group Cash Transfer',
   SETTINGS: 'settings',
+  AUDIT_LOG: 'Audit Log',
 };

@@ -10,6 +10,7 @@ export const ACTIONS = {
   TRIGGER: 'trigger',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  VIEW: 'view',
 };
 
 export const SUBJECTS = {

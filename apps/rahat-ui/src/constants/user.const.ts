@@ -63,6 +63,7 @@ const PROJECT_SUBJECT_ACTION_OVERRIDES: Partial<Record<string, string[]>> = {
     ACTIONS.READ,
     ACTIONS.DISBURSE,
     ACTIONS.DISBURSE_ALL,
+    ACTIONS.APPROVE,
   ],
   [SUBJECTS.PAYOUT]: [
     ACTIONS.MANAGE,
@@ -70,6 +71,7 @@ const PROJECT_SUBJECT_ACTION_OVERRIDES: Partial<Record<string, string[]>> = {
     ACTIONS.UPDATE,
     ACTIONS.READ,
     ACTIONS.ACTIVATE,
+    ACTIONS.APPROVE,
   ],
 };
 
@@ -100,7 +102,9 @@ export const READ_REQUIRED_BY: Partial<Record<string, string[]>> = {
     ACTIONS.CREATE,
     ACTIONS.DISBURSE,
     ACTIONS.DISBURSE_ALL,
+    ACTIONS.APPROVE,
   ],
+  [SUBJECTS.PAYOUT]: [ACTIONS.APPROVE],
 };
 
 const needsRead = (subject: string, actions: string[]) =>

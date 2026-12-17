@@ -1,8 +1,10 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import {
+  useApprovalFlowSettings,
   useCompletePayout,
   useGetPayoutLogs,
+  useLatestApprovals,
   usePagination,
   usePayoutExportLogs,
   usePayoutExportPdfFile,
@@ -53,6 +55,7 @@ import {
   TabsTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/tabs';
 import PayoutConfirmationDialog from './payoutTriggerConfirmationModel';
+import { ApprovalPanel, ApprovalSignButtons, approvalGate } from '../../approvals';
 import OtpConfirmDialog from './otpConfirmDialog';
 import useBeneficiaryGroupDetailsLogColumns from './useBeneficiaryGroupDetailsLogColumns';
 import PayoutTimeline from './payout.timeline';
@@ -104,6 +107,11 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const { data: payout, isLoading } = useSinglePayout(projectId, {
     uuid: payoutId,
   });
+  const ta = useTranslations('APPROVALS');
+  const approvalFlow = useApprovalFlowSettings(projectId);
+  const approvals = useLatestApprovals(projectId, 'PAYOUT', [payoutId]);
+  const approval = approvals.byEntity.get(payoutId);
+  const gate = approvalGate(approval, approvalFlow.layerCount('PAYOUT'));
   const debounsSearch = useDebounce(filters, 500);
   const { data: payoutlogs, isLoading: payoutLogsLoading } = useGetPayoutLogs(
     projectId,
@@ -367,10 +375,15 @@ export default function BeneficiaryGroupTransactionDetailsList() {
           </div>
           {
             <div className="flex gap-2">
+              {gate === 'WAITING' && approval && (
+                <ApprovalSignButtons projectUUID={projectId} request={approval} />
+              )}
               <Can action={ACTIONS.UPDATE} subject={SUBJECTS.PAYOUT}>
                 <TooltipWrapper
                   tip={`${
-                    payout?.status === 'COMPLETED'
+                    payout?.status === 'REJECTED'
+                      ? ta('PAYOUT_REJECTED_HINT')
+                      : payout?.status === 'COMPLETED'
                       ? t('PAYOUT_ALREADY_COMPLETED')
                       : !payout?.beneficiaryGroupToken?.isDisbursed
                       ? t('CANNOT_MARK_AS_COMPLETE_AS_FUND_IS_NOT_DISBURSED')
@@ -383,6 +396,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                     disabled={
                       cancelPayout.isPending ||
                       payout?.status === 'COMPLETED' ||
+                      payout?.status === 'REJECTED' ||
                       !payout?.beneficiaryGroupToken?.isDisbursed
                     }
                     variant={'default'}
@@ -397,6 +411,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                 projectId={projectId}
                 onConfirm={handleTriggerPayout}
                 payoutData={payout}
+                approvalGate={gate}
               />
               <OtpConfirmDialog
                 projectId={projectId}
@@ -461,13 +476,21 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               )}
 
               {payout?.type === 'FSP' &&
+                gate !== 'REJECTED' &&
                 (payout?.extras?.paymentProviderName ===
                   'Manual Bank Transfer' ||
                   payout?.extras?.paymentProviderName === 'Manual') && (
                   <Can action={ACTIONS.UPDATE} subject={SUBJECTS.PAYOUT}>
                     <TooltipWrapper
-                      tip={tv('PAYOUT_CANNOT_BE_VERIFIED')}
-                      disable={payout?.beneficiaryGroupToken?.isDisbursed}
+                      tip={
+                        gate === 'WAITING'
+                          ? ta('PAYOUT_WAITING_HINT')
+                          : tv('PAYOUT_CANNOT_BE_VERIFIED')
+                      }
+                      disable={
+                        payout?.beneficiaryGroupToken?.isDisbursed &&
+                        gate !== 'WAITING'
+                      }
                     >
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -476,7 +499,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                               } `}
                             disabled={
                               !payout?.beneficiaryGroupToken?.isDisbursed ||
-                              payout?.status === 'COMPLETED'
+                              payout?.status === 'COMPLETED' ||
+                              gate === 'WAITING'
                             }
                             variant={'outline'}
                           >
@@ -541,6 +565,15 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               </Button>
             </div>
           }
+        </div>
+
+        <div className="mt-4">
+          <ApprovalPanel
+            projectUUID={projectId}
+            entityType="PAYOUT"
+            latest={approval}
+            loading={approvals.isLoading}
+          />
         </div>
 
         <div

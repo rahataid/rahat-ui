@@ -4,6 +4,7 @@ import { Loader2, UserRound } from 'lucide-react';
 import { NoResult } from 'apps/rahat-ui/src/common';
 import { useTranslations } from 'next-intl';
 import {
+  useApprovalFlowSettings,
   useFundAssignmentStore,
   useGetBeneficiaryGroup,
   useReserveTokenForGroups,
@@ -29,6 +30,7 @@ export default function Confirmation({
   onComplete?: () => void;
 }) {
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
   const tg = useTranslations('GLOBAL');
   // State goes here
   const errorModule = useBoolean();
@@ -50,6 +52,10 @@ export default function Confirmation({
   );
 
   const reserveTokenForGroups = useReserveTokenForGroups();
+  const approvalFlow = useApprovalFlowSettings(projectUUID);
+  const approvalLayers = approvalFlow.disbursesOnCreate
+    ? 0
+    : approvalFlow.layerCount('DISBURSEMENT');
   const formatNum = useNumberFormat();
 
   // Handlers goes here
@@ -135,6 +141,11 @@ export default function Confirmation({
           {t('PREVIOUS_PAYOUT_WILL_BE_CANCELLED', {
             count: assignedFundData?.cancelWallets?.length ?? 0,
           })}
+        </div>
+      )}
+      {approvalLayers > 0 && (
+        <div className="mb-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
+          {ta('DISBURSEMENT_NEEDS_APPROVAL', { count: approvalLayers })}
         </div>
       )}
       <div className="flex gap-3 mb-3">

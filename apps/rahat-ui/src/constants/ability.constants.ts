@@ -10,6 +10,7 @@ export const ACTIONS = {
   TRIGGER: 'trigger',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  APPROVE: 'approve',
 };
 
 export const SUBJECTS = {
@@ -32,3 +33,4 @@ export const SUBJECTS = {
   SETTINGS: 'settings',
   AUDIT_LOG: 'Audit Log',
 };
+

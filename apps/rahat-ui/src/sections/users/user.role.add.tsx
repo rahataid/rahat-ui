@@ -28,11 +28,14 @@ import { ChevronDown } from 'lucide-react';
 import {
   SUBJECT_ACTIONS,
   PROJECT_SUBJECT_ACTIONS,
+  lockedCoreActions,
+  toggleCoreAction,
   toggleProjectAction,
+  syncCorePermissions,
 } from '../../constants/user.const';
 import PermissionsCard from './rolesandPermission/PermissionsCard';
 import ProjectPermissionsCard from './rolesandPermission/ProjectPermissionsCard';
-import React from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import Swal from 'sweetalert2';
 import { useUserRoleCreate } from '@rumsan/react-query';
 import { toRoleName } from '../../utils/role.name';
@@ -106,9 +109,12 @@ export default function UserAddRoleView() {
         prevPermissions && prevPermissions[subject]
           ? prevPermissions[subject]
           : [];
-      const updatedActions = currentPerms.includes(action)
-        ? currentPerms.filter((perm: string) => perm !== action)
-        : [...currentPerms, action];
+      const updatedActions = toggleCoreAction(
+        subject,
+        currentPerms,
+        action,
+        lockedCore[subject],
+      );
 
       return {
         ...prevPermissions,
@@ -116,6 +122,25 @@ export default function UserAddRoleView() {
       };
     });
   };
+
+  // Core actions required by the ticked project actions (e.g. Fund Management
+  // disburse -> core beneficiary read): kept ticked and locked.
+  const lockedCore = useMemo(
+    () => lockedCoreActions(selectedProjectSubjectActions),
+    [selectedProjectSubjectActions],
+  );
+  // Keep core permissions in step with project ones: e.g. Fund Management
+  // disburse adds core beneficiary read, removing both disburse actions
+  // removes it again (unless View on beneficiary is ticked).
+  const prevProjectPerms = useRef<any>(selectedProjectSubjectActions);
+  useEffect(() => {
+    const before = prevProjectPerms.current;
+    const after = selectedProjectSubjectActions;
+    prevProjectPerms.current = after;
+    setSeletedSubjectActions((prev: any) =>
+      syncCorePermissions(prev, before, after),
+    );
+  }, [selectedProjectSubjectActions]);
 
   const handleProjectPermissionUpdate = (subject: string, action: string) => {
     setSelectedProjectSubjectActions((prevPermissions: any) => {
@@ -286,6 +311,7 @@ export default function UserAddRoleView() {
                                       : []
                                   }
                                   onUpdate={handlePermissionUpdate}
+                                  lockedActions={lockedCore[subject] ?? []}
                                 />
                               ))
                             )}

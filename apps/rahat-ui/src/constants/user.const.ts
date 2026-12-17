@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 import { ACTIONS, SUBJECTS } from './ability.constants';
+import { CORE_PERMISSION_RULES } from './core-permission-rules';
 
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 export const USER_NAV_ROUTE = {
@@ -135,10 +136,7 @@ export const toggleProjectAction = (
   return withRequiredRead(subject, [...actions, action]);
 };
 
-// Core subjects that get checkboxes beyond the standard ones in the role editor.
-// Core permission checkboxes in the role form, in display order. View takes
-// Read's place: Read isn't shown, but it is still saved with View (core APIs
-// and most pages check 'read'), see toggleCoreAction.
+// Core checkboxes in the role form. Read is hidden; it's saved with View.
 export const CORE_FORM_ACTIONS = [
   { id: ACTIONS.VIEW, label: 'View' },
   { id: ACTIONS.CREATE, label: 'Create' },
@@ -147,46 +145,26 @@ export const CORE_FORM_ACTIONS = [
   { id: ACTIONS.MANAGE, label: 'Access All' },
 ];
 
-// Project actions that also need a core permission (the data they work on).
-// Ticking one adds that core permission, and it stays ticked while any is on.
+// Rules from core-permission-rules.ts, one entry per core permission.
 export const CORE_PERMISSIONS_REQUIRED_BY: {
   projectSubject: string;
   projectActions: string[];
   coreSubject: string;
   coreAction: string;
-}[] = [
-  // Fund Management: disburse, disburse all, create, manage
-  //   -> core beneficiary read + core user read
-  ...[SUBJECTS.BENEFICIARY].map((coreSubject) => ({
-    projectSubject: SUBJECTS.FUND_MANAGEMENT,
-    projectActions: [
-      ACTIONS.DISBURSE,
-      ACTIONS.DISBURSE_ALL,
-      ACTIONS.CREATE,
-      ACTIONS.MANAGE,
-    ],
-    coreSubject,
-    coreAction: ACTIONS.READ,
-  })),
-  // Inkind: create, manage -> core beneficiary read
-  {
-    projectSubject: SUBJECTS.INKIND,
-    projectActions: [ACTIONS.CREATE, ACTIONS.MANAGE],
-    coreSubject: SUBJECTS.BENEFICIARY,
-    coreAction: ACTIONS.READ,
-  },
-  // Payout: create, manage -> core beneficiary read
-  {
-    projectSubject: SUBJECTS.PAYOUT,
-    projectActions: [ACTIONS.CREATE, ACTIONS.MANAGE],
-    coreSubject: SUBJECTS.BENEFICIARY,
-    coreAction: ACTIONS.READ,
-  },
-];
+}[] = CORE_PERMISSION_RULES.flatMap((rule) =>
+  Object.entries(rule.requires).flatMap(([coreSubject, coreActions = []]) =>
+    coreActions.map((coreAction) => ({
+      projectSubject: rule.project,
+      projectActions: rule.actions,
+      coreSubject,
+      coreAction,
+    })),
+  ),
+);
 
 type PermissionMap = Record<string, string[]> | null | undefined;
 
-/** Core actions that must stay ticked (by core subject) for these project permissions. */
+/** Core actions required by the ticked project actions. */
 export const lockedCoreActions = (
   projectPerms: PermissionMap,
 ): Record<string, string[]> => {
@@ -206,10 +184,7 @@ export const lockedCoreActions = (
   return locked;
 };
 
-/**
- * Adds the core actions the project permissions require. Returns the same
- * object when nothing is missing, so it is safe to call from an effect.
- */
+/** Adds missing required core actions (same object if none). */
 export const withRequiredCorePermissions = (
   corePerms: PermissionMap,
   projectPerms: PermissionMap,
@@ -227,13 +202,7 @@ export const withRequiredCorePermissions = (
   return next;
 };
 
-/**
- * Keeps core permissions in step with a change in the project permissions:
- * adds what the new project permissions require, and removes what only the
- * old ones required (e.g. unticking both Fund Management disburse actions
- * removes core beneficiary read), except Read that View on the same subject
- * still needs. Returns the same object when nothing changes.
- */
+/** Adds newly required core actions, removes released ones (Read stays if View is on). */
 export const syncCorePermissions = (
   corePerms: PermissionMap,
   projectBefore: PermissionMap,
@@ -258,19 +227,13 @@ export const syncCorePermissions = (
   return next;
 };
 
-/** Adds core Read when View is ticked but Read is missing. */
+/** View needs Read: adds Read if missing. */
 export const withRequiredCoreRead = (_subject: string, actions: string[]) =>
   actions.includes(ACTIONS.VIEW) && !actions.includes(ACTIONS.READ)
     ? [...actions, ACTIONS.READ]
     : actions;
 
-/**
- * Ticks or unticks a core action in the role form.
- * - View brings Read with it; unticking View also removes Read, unless Read is
- *   in `locked` (required by a ticked project action, e.g. Fund Management
- *   disburse -> core beneficiary read).
- * - Other `locked` actions can't be unticked.
- */
+/** Core checkbox click: View adds/removes Read too; `locked` actions stay on. */
 export const toggleCoreAction = (
   subject: string,
   actions: string[],

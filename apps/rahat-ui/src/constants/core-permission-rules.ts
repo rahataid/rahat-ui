@@ -30,7 +30,6 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     ],
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
-      [SUBJECTS.USER]: [ACTIONS.READ],
     },
   },
   {

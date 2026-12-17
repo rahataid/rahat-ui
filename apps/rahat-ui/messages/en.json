@@ -4648,7 +4648,9 @@
     "PAYOUT_WAITING_HINT": "Waiting for approval. This can go ahead once the last layer approves.",
     "PAYOUT_REJECTED_HINT": "This payout was rejected during approval",
     "PAYOUT_CREATED_FOR_APPROVAL": "Payout created and sent for approval",
-    "PAYOUT_NEEDS_APPROVAL": "{count, plural, one {This payout needs # approval before it starts.} other {This payout needs # approvals before it starts.}} After the last approval, vendor and manual bank-transfer payouts start on their own; other payment providers still need Trigger."
+    "PAYOUT_NEEDS_APPROVAL": "{count, plural, one {This payout needs # approval before it starts.} other {This payout needs # approvals before it starts.}} After the last approval, vendor and manual bank-transfer payouts start on their own; other payment providers still need Trigger.",
+    "FUNDS_RESERVED_FOR_APPROVAL": "Funds reserved and sent for approval",
+    "DISBURSEMENT_NEEDS_APPROVAL": "{count, plural, one {This disbursement needs # approval.} other {This disbursement needs # approvals.}} It is sent for approval when you confirm. Tokens go out only when someone presses Disburse after the last approval."
   },
   "BACKEND": {
     "APPROVALS": {

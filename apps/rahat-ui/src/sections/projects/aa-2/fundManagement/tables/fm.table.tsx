@@ -101,7 +101,7 @@ export default function FundManagementList() {
 
   return (
     <div className="">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <Heading
           title={t('FUND_MANAGEMENT_LIST')}
           titleStyle="text-lg"
@@ -121,6 +121,7 @@ export default function FundManagementList() {
       <DemoTable
         table={table}
         tableHeight="h-[calc(100vh-420px)]"
+        tableClassName="min-w-[1000px]"
         loading={isLoading}
         message={t('NO_FUND_MANAGEMENT_LIST_AVAILABLE')}
       />

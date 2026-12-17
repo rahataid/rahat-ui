@@ -78,7 +78,7 @@ export const useFundManagementTableColumns = ({
       accessorKey: 'title',
       accessorFn: (row) => row?.title,
       header: tv('FUND_TITLE'),
-      meta: { className: 'w-[25%]' },
+      meta: { className: 'w-[17%]' },
       cell: ({ row }) => (
         <TruncatedCell
           text={row?.original?.title || tg('N_A')}
@@ -89,7 +89,7 @@ export const useFundManagementTableColumns = ({
     {
       accessorKey: 'beneficiaryGroup',
       header: tv('BENEFICIARY_GROUP'),
-      meta: { className: 'w-[17%]' },
+      meta: { className: 'w-[14%]' },
       cell: ({ row }) => {
         return (
           <TruncatedCell
@@ -102,11 +102,13 @@ export const useFundManagementTableColumns = ({
     {
       accessorKey: 'tokens',
       header: tv('TOTAL_TOKENS'),
+      meta: { className: 'w-[9%]' },
       cell: ({ row }) => <div>{formatNum(row?.original?.numberOfTokens)}</div>,
     },
     {
       accessorKey: 'tokensperBenef',
       header: t('TOKEN_PER_BENEFICIARY'),
+      meta: { className: 'w-[12%]' },
       cell: ({ row }) => (
         <div>
           {formatNum(
@@ -119,7 +121,7 @@ export const useFundManagementTableColumns = ({
     {
       accessorKey: 'createdBy',
       header: t('CREATED_BY'),
-      meta: { className: 'w-[15%]' },
+      meta: { className: 'w-[11%]' },
       cell: ({ row }) => (
         <TruncatedCell
           text={row.getValue('createdBy') || tg('N_A')}
@@ -130,12 +132,12 @@ export const useFundManagementTableColumns = ({
     {
       accessorKey: 'status',
       header: tg('STATUS'),
-      meta: { className: 'w-[15%]' },
+      meta: { className: 'w-[12%]' },
       cell: ({ row }) => {
         const status = row.getValue('status') as FundStatus;
 
         return (
-          <Badge className={renderBadgeStyle(status)}>
+          <Badge className={`whitespace-nowrap ${renderBadgeStyle(status)}`}>
             {fundStatusLabel(status) || tg('N_A')}
           </Badge>
         );
@@ -146,9 +148,11 @@ export const useFundManagementTableColumns = ({
           {
             id: 'approval',
             header: ta('COLUMN_APPROVAL'),
-            meta: { className: 'w-[12%]' },
+            meta: { className: 'w-[15%]' },
             cell: ({ row }) => (
-              <ApprovalBadge request={approvals?.get(row.original.uuid)} />
+              <div className="whitespace-nowrap">
+                <ApprovalBadge request={approvals?.get(row.original.uuid)} />
+              </div>
             ),
           } as ColumnDef<any>,
         ]

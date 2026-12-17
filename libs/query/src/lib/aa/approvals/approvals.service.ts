@@ -49,15 +49,20 @@ export const useApprovalFlowSettings = (projectUUID: UUID) => {
   const { data, isLoading } = useAAProjectSettingsList(projectUUID);
 
   return useMemo(() => {
-    const raw = (data as { name: string; value: unknown }[] | undefined)?.find(
+    const list = data as { name: string; value: unknown }[] | undefined;
+    const raw = list?.find(
       (setting) => setting.name === APPROVAL_FLOW_SETTINGS,
     )?.value;
+    // Disburse-on-create sends funds without a person, so AA opens no request for it.
+    const disbursesOnCreate =
+      list?.find((setting) => setting.name === 'DISBURSED_ON_CREATE')
+        ?.value === true;
     const settings = parseApprovalFlowSettings(raw);
     const isEnabledFor = (type: ApprovalEntityType) =>
       settings.enabledFor[type] === true;
     const layerCount = (type: ApprovalEntityType) =>
       isEnabledFor(type) ? settings.layers.length : 0;
-    return { settings, isLoading, isEnabledFor, layerCount };
+    return { settings, isLoading, isEnabledFor, layerCount, disbursesOnCreate };
   }, [data, isLoading]);
 };
 

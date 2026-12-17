@@ -107,7 +107,7 @@ export default function FundManagementList() {
           titleStyle="text-lg"
           description={t('LIST_OF_ALL_THE_FUNDS_CREATED')}
         />
-        <DisburseButton />
+        {/* <DisburseButton /> */}
       </div>
       <SearchInput
         className="w-full mb-2"

@@ -1,5 +1,6 @@
 // This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
 import { ACTIONS, SUBJECTS } from './ability.constants';
+import { CORE_PERMISSION_RULES } from './core-permission-rules';
 
 // If a copy of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 export const USER_NAV_ROUTE = {
@@ -26,16 +27,20 @@ export const PERMISSIONS = [
   { id: ACTIONS.MANAGE, label: 'Access All' },
   { id: ACTIONS.DISBURSE, label: 'Disburse' },
   { id: ACTIONS.DISBURSE_ALL, label: 'Disburse All' },
+  { id: ACTIONS.VIEW, label: 'View' },
 ];
 
+// Core subjects all have View (see CORE_FORM_ACTIONS below).
+const CORE_ACTION_ITEMS = [...ACTION_ITEMS, ACTIONS.VIEW];
+
 export const SUBJECT_ACTIONS = {
-  all: ACTION_ITEMS,
-  beneficiary: ACTION_ITEMS,
-  role: ACTION_ITEMS,
-  settings: ACTION_ITEMS,
-  user: ACTION_ITEMS,
-  project: ACTION_ITEMS,
-  platform_vendor: ACTION_ITEMS,
+  all: CORE_ACTION_ITEMS,
+  beneficiary: CORE_ACTION_ITEMS,
+  role: CORE_ACTION_ITEMS,
+  settings: CORE_ACTION_ITEMS,
+  user: CORE_ACTION_ITEMS,
+  project: CORE_ACTION_ITEMS,
+  platform_vendor: CORE_ACTION_ITEMS,
 };
 
 // Subjects listed here get extra actions on top of ACTION_ITEMS.
@@ -129,4 +134,125 @@ export const toggleProjectAction = (
     return actions.filter((a) => a !== action);
   }
   return withRequiredRead(subject, [...actions, action]);
+};
+
+// Core checkboxes in the role form. Read is hidden; it's saved with View.
+export const CORE_FORM_ACTIONS = [
+  { id: ACTIONS.VIEW, label: 'View' },
+  { id: ACTIONS.CREATE, label: 'Create' },
+  { id: ACTIONS.UPDATE, label: 'Update' },
+  { id: ACTIONS.DELETE, label: 'Delete' },
+  { id: ACTIONS.MANAGE, label: 'Access All' },
+];
+
+// Rules from core-permission-rules.ts, one entry per core permission.
+export const CORE_PERMISSIONS_REQUIRED_BY: {
+  projectSubject: string;
+  projectActions: string[];
+  coreSubject: string;
+  coreAction: string;
+}[] = CORE_PERMISSION_RULES.flatMap((rule) =>
+  Object.entries(rule.requires).flatMap(([coreSubject, coreActions = []]) =>
+    coreActions.map((coreAction) => ({
+      projectSubject: rule.project,
+      projectActions: rule.actions,
+      coreSubject,
+      coreAction,
+    })),
+  ),
+);
+
+type PermissionMap = Record<string, string[]> | null | undefined;
+
+/** Core actions required by the ticked project actions. */
+export const lockedCoreActions = (
+  projectPerms: PermissionMap,
+): Record<string, string[]> => {
+  const locked: Record<string, string[]> = {};
+  for (const rule of CORE_PERMISSIONS_REQUIRED_BY) {
+    const actions = projectPerms?.[rule.projectSubject] ?? [];
+    if (
+      actions.some((a) => rule.projectActions.includes(a)) &&
+      !locked[rule.coreSubject]?.includes(rule.coreAction)
+    ) {
+      locked[rule.coreSubject] = [
+        ...(locked[rule.coreSubject] ?? []),
+        rule.coreAction,
+      ];
+    }
+  }
+  return locked;
+};
+
+/** Adds missing required core actions (same object if none). */
+export const withRequiredCorePermissions = (
+  corePerms: PermissionMap,
+  projectPerms: PermissionMap,
+): PermissionMap => {
+  let next = corePerms;
+  for (const [subject, actions] of Object.entries(
+    lockedCoreActions(projectPerms),
+  )) {
+    const current = next?.[subject] ?? [];
+    const missing = actions.filter((a) => !current.includes(a));
+    if (missing.length) {
+      next = { ...(next ?? {}), [subject]: [...current, ...missing] };
+    }
+  }
+  return next;
+};
+
+/** Adds newly required core actions, removes released ones (Read stays if View is on). */
+export const syncCorePermissions = (
+  corePerms: PermissionMap,
+  projectBefore: PermissionMap,
+  projectAfter: PermissionMap,
+): PermissionMap => {
+  let next = withRequiredCorePermissions(corePerms, projectAfter);
+  const lockedAfter = lockedCoreActions(projectAfter);
+  for (const [subject, actions] of Object.entries(
+    lockedCoreActions(projectBefore),
+  )) {
+    for (const action of actions) {
+      if (lockedAfter[subject]?.includes(action)) continue;
+      const current = next?.[subject] ?? [];
+      if (!current.includes(action)) continue;
+      if (action === ACTIONS.READ && current.includes(ACTIONS.VIEW)) continue;
+      next = {
+        ...(next ?? {}),
+        [subject]: current.filter((a) => a !== action),
+      };
+    }
+  }
+  return next;
+};
+
+/** View needs Read: adds Read if missing. */
+export const withRequiredCoreRead = (_subject: string, actions: string[]) =>
+  actions.includes(ACTIONS.VIEW) && !actions.includes(ACTIONS.READ)
+    ? [...actions, ACTIONS.READ]
+    : actions;
+
+/** Core checkbox click: View adds/removes Read too; `locked` actions stay on. */
+export const toggleCoreAction = (
+  subject: string,
+  actions: string[],
+  action: string,
+  locked: string[] = [],
+): string[] => {
+  if (action === ACTIONS.VIEW) {
+    if (actions.includes(ACTIONS.VIEW)) {
+      return actions.filter(
+        (a) =>
+          a !== ACTIONS.VIEW &&
+          (a !== ACTIONS.READ || locked.includes(ACTIONS.READ)),
+      );
+    }
+    return withRequiredCoreRead(subject, [...actions, ACTIONS.VIEW]);
+  }
+  if (actions.includes(action)) {
+    if (locked.includes(action)) return actions;
+    return actions.filter((a) => a !== action);
+  }
+  return [...actions, action];
 };

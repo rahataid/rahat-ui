@@ -10,16 +10,18 @@ export const ACTIONS = {
   TRIGGER: 'trigger',
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
+  VIEW: 'view',
 };
 
 export const SUBJECTS = {
   ALL: 'all',
   USER: 'user',
   BENEFICIARY: 'beneficiary',
-  VENDOR: 'vendor',
+  VENDOR_PLATFORM: 'platform_vendor',
   BENEFICIARY_GROUP: 'Beneficiary Group',
   STAKEHOLDER: 'Stakeholder',
   // daily monitoring
+  VENDOR: 'vendor',
   ACTIVITY: 'Activity',
   TRIGGER: 'Trigger',
   PHASE: 'Phase',

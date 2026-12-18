@@ -16,6 +16,9 @@ type Props = {
   request: ApprovalRequest;
 };
 
+// Rejecting is hidden for now; set to true to bring the button back.
+const SHOW_REJECT = false;
+
 export function ApprovalSignButtons({ projectUUID, request }: Props) {
   const t = useTranslations('APPROVALS');
   const signing = useApprovalSigning(projectUUID, request);
@@ -51,14 +54,16 @@ export function ApprovalSignButtons({ projectUUID, request }: Props) {
 
   return (
     <>
-      <Button
-        variant="outline"
-        className="text-red-600"
-        disabled={deciding}
-        onClick={() => setVerdict('reject')}
-      >
-        {t('REJECT')}
-      </Button>
+      {SHOW_REJECT && (
+        <Button
+          variant="outline"
+          className="text-red-600"
+          disabled={deciding}
+          onClick={() => setVerdict('reject')}
+        >
+          {t('REJECT')}
+        </Button>
+      )}
       <Button disabled={deciding} onClick={() => setVerdict('approve')}>
         {t('APPROVE_AS', { label: label ?? '' })}
       </Button>

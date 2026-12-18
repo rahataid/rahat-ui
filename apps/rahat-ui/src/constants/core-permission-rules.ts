@@ -30,6 +30,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     ],
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.USER]: [ACTIONS.READ],
     },
   },
   {
@@ -37,6 +38,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     actions: [ACTIONS.CREATE, ACTIONS.MANAGE],
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.USER]: [ACTIONS.READ],
     },
   },
   {
@@ -44,6 +46,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     actions: [ACTIONS.CREATE, ACTIONS.MANAGE],
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.USER]: [ACTIONS.READ],
     },
   },
 ];

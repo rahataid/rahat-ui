@@ -208,7 +208,7 @@ export default function ApprovalFlowEditor({ submitRef }: IProps) {
             <span>#</span>
             <span>{t('LAYER_NAME')}</span>
             <span>{t('LAYER_ROLE')}</span>
-            <span>{t('LAYER_NOTIFY_EMAILS')}</span>
+            {/* <span>{t('LAYER_NOTIFY_EMAILS')}</span> */}
             <span />
           </div>
         )}
@@ -241,15 +241,15 @@ export default function ApprovalFlowEditor({ submitRef }: IProps) {
                 ))}
               </SelectContent>
             </Select>
-            <Input
+            {/* <Input
               value={layer.emails}
               placeholder={t('LAYER_NOTIFY_EMAILS_PLACEHOLDER')}
               onChange={(event) =>
                 updateLayer(layer.key, { emails: event.target.value })
               }
-            />
+            /> */}
             <div className="flex items-center">
-              <Button
+              {/* <Button
                 type="button"
                 variant="ghost"
                 size="icon"
@@ -268,7 +268,7 @@ export default function ApprovalFlowEditor({ submitRef }: IProps) {
                 onClick={() => moveLayer(index, 1)}
               >
                 <ArrowDown size={16} />
-              </Button>
+              </Button> */}
               <Button
                 type="button"
                 variant="ghost"

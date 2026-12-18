@@ -1546,7 +1546,8 @@
     "PERM_DELETE": "Delete",
     "PERM_ACTIVATE": "Activate",
     "PERM_DISBURSE": "Disburse",
-    "PERM_DISBURSE_ALL": "Disburse All"
+    "PERM_DISBURSE_ALL": "Disburse All",
+    "PERM_VIEW": "View"
   },
   "USERS_SPLIT_VIEW": {
     "ARCHIVE_USER": "Archive User",

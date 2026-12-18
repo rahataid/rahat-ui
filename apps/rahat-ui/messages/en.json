@@ -1446,6 +1446,8 @@
     "ENTER_USER_NAME": "Enter user name",
     "USER_ROLE": "User Role",
     "SELECT_USER_ROLE": "Select user role",
+    "SEARCH_USER_ROLE": "Search user role...",
+    "NO_USER_ROLE_FOUND": "No role found",
     "USER_CREATION_FAILED": "User Creation Failed",
     "USER_CREATED_SUCCESSFULLY": "User Created Successfully",
     "AN_UNEXPECTED_ERROR_OCCURRED": "An unexpected error occurred.",

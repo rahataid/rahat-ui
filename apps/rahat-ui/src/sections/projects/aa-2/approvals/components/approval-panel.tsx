@@ -1,7 +1,12 @@
 'use client';
 import { UUID } from 'crypto';
 import { useTranslations } from 'next-intl';
-import { ApprovalEntityType, ApprovalRequest } from '@rahat-ui/query';
+import {
+  ApprovalDecision,
+  ApprovalEntityType,
+  ApprovalLayerRef,
+  ApprovalRequest,
+} from '@rahat-ui/query';
 import { Badge } from '@rahat-ui/shadcn/src/components/ui/badge';
 import {
   Card,
@@ -19,6 +24,7 @@ import {
   stepState,
 } from './approval-history';
 import { APPROVAL_BADGE_STYLES } from './approval-status';
+import { stepsPerRow, useElementWidth } from './approval-stepper';
 import { useApprovalSigning } from './use-approval-signing';
 
 type Props = {
@@ -62,8 +68,6 @@ export function ApprovalPanel({
   latest,
   loading,
 }: Props) {
-  const t = useTranslations('APPROVALS');
-  const formatDate = useDateFormat();
   const {
     request,
     flow,
@@ -81,14 +85,50 @@ export function ApprovalPanel({
     return null;
   }
 
+  return (
+    <ApprovalPanelView
+      request={request}
+      layers={layers}
+      decisions={decisions}
+      isLayerApprover={isLayerApprover}
+      isRequester={isRequester}
+      alreadySigned={alreadySigned}
+      isOpen={isOpen}
+    />
+  );
+}
+
+type ViewProps = {
+  request?: ApprovalRequest;
+  layers: ApprovalLayerRef[];
+  decisions: ApprovalDecision[];
+  isLayerApprover: boolean;
+  isRequester: boolean;
+  alreadySigned: boolean;
+  isOpen: boolean;
+};
+
+export function ApprovalPanelView({
+  request,
+  layers,
+  decisions,
+  isLayerApprover,
+  isRequester,
+  alreadySigned,
+  isOpen,
+}: ViewProps) {
+  const t = useTranslations('APPROVALS');
+  const formatDate = useDateFormat();
   const history = approvalHistory(request, layers, decisions);
   const requestedBy = request?.requestedByName || t('UNKNOWN_USER');
+  const [stepsRef, stepsWidth] = useElementWidth<HTMLDivElement>();
+  const perRow = stepsPerRow(stepsWidth, layers.length);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
-      <Card className="rounded-md lg:col-span-2">
-        <CardHeader className="p-4 pb-2">
-          <div className="flex items-center gap-2">
+    <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Card className="flex flex-col rounded-md lg:col-span-2">
+        <CardHeader className="space-y-1 p-4 pb-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-semibold">{t('TITLE')}</h3>
             {request && <ApprovalBadge request={request} />}
           </div>
@@ -101,91 +141,146 @@ export function ApprovalPanel({
               : t('NOT_REQUESTED', { count: layers.length })}
           </p>
         </CardHeader>
-        <CardContent className="p-4 pt-2 space-y-3">
+        <CardContent className="flex flex-1 flex-col justify-center gap-3 p-4 pt-2">
           {isOpen && isLayerApprover && (isRequester || alreadySigned) && (
             <p className="text-sm text-muted-foreground">
               {isRequester ? t('YOU_REQUESTED') : t('YOU_ALREADY_SIGNED')}
             </p>
           )}
-          <div className="overflow-x-auto">
-            <ol className="flex py-2">
-              {layers.map((layer, index) => {
-                const state = stepState(request, decisions, layer.level);
-                return (
-                  <li
-                    key={layer.level}
-                    className="relative flex min-w-[9rem] flex-1 flex-col items-center px-2 text-center"
-                  >
-                    {index < layers.length - 1 && (
-                      <span
-                        aria-hidden
-                        className={`absolute left-1/2 top-5 h-0.5 w-full ${
-                          state === 'APPROVED' ? 'bg-green-500' : 'bg-gray-200'
-                        }`}
-                      />
-                    )}
-                    <StepIcon state={state} level={layer.level} />
-                    <p className="mt-2 text-sm">
-                      <span className="font-semibold">{layer.label}</span>
-                      {layer.role && (
-                        <span className="text-muted-foreground">
-                          {' · '}
-                          {layer.role}
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {t(STEP_TEXT[state] as never)}
-                    </p>
-                  </li>
-                );
-              })}
+          <div ref={stepsRef}>
+            <ol className={perRow ? 'flex flex-wrap gap-y-4' : 'flex flex-col'}>
+              {layers.map((layer, index) => (
+                <Step
+                  key={layer.level}
+                  layer={layer}
+                  state={stepState(request, decisions, layer.level)}
+                  linked={
+                    index < layers.length - 1 &&
+                    (!perRow || (index + 1) % perRow !== 0)
+                  }
+                  perRow={perRow}
+                />
+              ))}
             </ol>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="rounded-md">
+      <Card className="flex flex-col rounded-md">
         <CardHeader className="p-4 pb-2">
           <h3 className="text-base font-semibold">{t('HISTORY_TITLE')}</h3>
         </CardHeader>
-        <CardContent className="p-4 pt-2">
-          {history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              {t('HISTORY_EMPTY')}
-            </p>
-          ) : (
-            <ol className="space-y-4">
-              {history.map((entry) => (
-                <HistoryItem
-                  key={
-                    entry.kind === 'PENDING'
-                      ? 'pending'
-                      : `${entry.decision.level}-${entry.decision.createdAt}`
-                  }
-                  entry={entry}
-                  requestedBy={requestedBy}
-                />
-              ))}
-            </ol>
-          )}
+        <CardContent className="relative flex-1 p-0 lg:min-h-[10rem]">
+          <div className="px-4 pb-4 pt-2 lg:absolute lg:inset-0 lg:overflow-y-auto">
+            {history.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t('HISTORY_EMPTY')}
+              </p>
+            ) : (
+              <ol className="space-y-3">
+                {history.map((entry) => (
+                  <HistoryItem
+                    key={
+                      entry.kind === 'PENDING'
+                        ? 'pending'
+                        : `${entry.decision.level}-${entry.decision.createdAt}`
+                    }
+                    entry={entry}
+                    requestedBy={requestedBy}
+                  />
+                ))}
+              </ol>
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>
   );
 }
 
+function Step({
+  layer,
+  state,
+  linked,
+  perRow,
+}: {
+  layer: ApprovalLayerRef;
+  state: StepState;
+  linked: boolean;
+  perRow: number;
+}) {
+  const t = useTranslations('APPROVALS');
+  const line = state === 'APPROVED' ? 'bg-green-500' : 'bg-gray-200';
+  const stateText = t(STEP_TEXT[state] as never);
+
+  if (perRow) {
+    return (
+      <li
+        className="relative flex min-w-0 flex-col items-center px-1 text-center"
+        style={{ width: `${100 / perRow}%` }}
+      >
+        {linked && (
+          <span
+            aria-hidden
+            className={`absolute left-1/2 top-4 h-0.5 w-full ${line}`}
+          />
+        )}
+        <StepIcon state={state} level={layer.level} />
+        <p
+          className="mt-1.5 w-full truncate text-sm font-semibold"
+          title={layer.label}
+        >
+          {layer.label}
+        </p>
+        {layer.role && (
+          <p
+            className="w-full truncate text-xs text-muted-foreground"
+            title={layer.role}
+          >
+            {layer.role}
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">{stateText}</p>
+      </li>
+    );
+  }
+
+  return (
+    <li className="relative flex items-start gap-3 pb-3 last:pb-0">
+      {linked && (
+        <span
+          aria-hidden
+          className={`absolute left-[15px] top-8 h-[calc(100%-2rem)] w-0.5 ${line}`}
+        />
+      )}
+      <StepIcon state={state} level={layer.level} />
+      <p className="min-w-0 flex-1 break-words pt-1.5 text-sm">
+        <span className="font-semibold">{layer.label}</span>
+        {layer.role && (
+          <span className="text-muted-foreground">
+            {' · '}
+            {layer.role}
+          </span>
+        )}
+      </p>
+      <span className="shrink-0 pt-2 text-xs text-muted-foreground">
+        {stateText}
+      </span>
+    </li>
+  );
+}
+
 function StepIcon({ state, level }: { state: StepState; level: number }) {
   return (
     <span
-      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${STEP_STYLES[state]}`}
+      className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${STEP_STYLES[state]}`}
     >
       {state === 'APPROVED' ? (
-        <Check size={18} />
+        <Check size={16} />
       ) : state === 'REJECTED' ? (
-        <X size={18} />
+        <X size={16} />
       ) : state === 'WAITING' ? (
-        <Clock size={18} />
+        <Clock size={16} />
       ) : (
         level
       )}
@@ -231,21 +326,21 @@ function HistoryItem({
   return (
     <li className="flex gap-3">
       <span
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${HISTORY_ICON_STYLES[state]}`}
+        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${HISTORY_ICON_STYLES[state]}`}
       >
         {state === 'APPROVED' ? (
-          <Check size={16} />
+          <Check size={14} />
         ) : state === 'REJECTED' ? (
-          <X size={16} />
+          <X size={14} />
         ) : (
-          <Clock size={16} />
+          <Clock size={14} />
         )}
       </span>
       <div className="min-w-0 flex-1 text-sm">
-        <div className="flex items-start justify-between gap-2">
-          <p className="font-semibold">
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+          <p className="min-w-0 break-words font-semibold">
             {label}
-            {role && ` · ${role}`}
+            {/* {role && ` · ${role}`} */}
             {entry.kind === 'DECISION' && entry.removed && (
               <span className="font-normal text-muted-foreground">
                 {' · '}
@@ -257,13 +352,15 @@ function HistoryItem({
             {t(HISTORY_BADGE_TEXT[state] as never)}
           </Badge>
         </div>
-        <p className="mt-1">{text}</p>
+        <p>{text}</p>
         {note && (
-          <p className={state === 'REJECTED' ? 'text-red-600' : 'text-gray-600'}>
+          <p
+            className={state === 'REJECTED' ? 'text-red-600' : 'text-gray-600'}
+          >
             “{note}”
           </p>
         )}
-        <p className="mt-1 text-muted-foreground">{formatDate(date)}</p>
+        <p className="text-xs text-muted-foreground">{formatDate(date)}</p>
       </div>
     </li>
   );
@@ -271,15 +368,15 @@ function HistoryItem({
 
 function ApprovalPanelSkeleton() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+    <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="rounded-md lg:col-span-2">
-        <CardHeader className="p-4 pb-2">
+        <CardHeader className="space-y-2 p-4 pb-2">
           <Skeleton className="h-5 w-32" />
-          <Skeleton className="mt-2 h-4 w-56" />
+          <Skeleton className="h-4 w-56" />
         </CardHeader>
         <CardContent className="flex justify-around p-4 pt-2">
-          <Skeleton className="h-10 w-10 rounded-full" />
-          <Skeleton className="h-10 w-10 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-8 w-8 rounded-full" />
         </CardContent>
       </Card>
       <Card className="rounded-md">

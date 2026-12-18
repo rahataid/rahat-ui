@@ -4,6 +4,8 @@ import type {
   ApprovalRequest,
 } from '@rahat-ui/query';
 
+export type DisplayLayer = ApprovalLayerRef & { removed?: boolean };
+
 export type StepState = 'APPROVED' | 'REJECTED' | 'WAITING' | 'NOT_REACHED';
 
 export type ApprovalHistoryEntry =
@@ -35,7 +37,7 @@ export const stepState = (
 
 export const approvalHistory = (
   request: ApprovalRequest | undefined,
-  layers: ApprovalLayerRef[],
+  layers: DisplayLayer[],
   decisions: ApprovalDecision[],
 ): ApprovalHistoryEntry[] => {
   if (!request) return [];
@@ -46,7 +48,7 @@ export const approvalHistory = (
     kind: 'DECISION',
     decision,
     layer: layers.find((layer) => layer.level === decision.level),
-    removed: decision.level > layers.length,
+    removed: !!layers.find((layer) => layer.level === decision.level)?.removed,
   }));
 
   const waiting =

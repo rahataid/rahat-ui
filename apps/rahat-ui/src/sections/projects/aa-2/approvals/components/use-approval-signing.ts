@@ -1,11 +1,11 @@
 import { UUID } from 'crypto';
 import { useUserStore } from '@rumsan/react-query';
 import {
-  ApprovalLayerRef,
   ApprovalRequest,
   useApproval,
   useApprovalFlowSettings,
 } from '@rahat-ui/query';
+import type { DisplayLayer } from './approval-history';
 
 export function useApprovalSigning(
   projectUUID: UUID,
@@ -19,17 +19,39 @@ export function useApprovalSigning(
   );
 
   const request = detail.data ?? latest;
-  const baseLayers: ApprovalLayerRef[] =
+  const decisions = detail.data?.decisions ?? [];
+  const liveLayers: DisplayLayer[] =
     detail.data?.layers ??
     flow.settings.layers.map((layer, index) => ({
       level: index + 1,
       label: layer.label,
     }));
-  const layers: ApprovalLayerRef[] = baseLayers.map((layer) => ({
+  // The backend always returns today's settings as `layers`, but a rejected or
+  // already-run request is frozen: its flow is whatever was signed (decisions
+  // keep their level and label). Later settings edits must not change it.
+  const isFrozen =
+    request?.status === 'REJECTED' ||
+    (request?.status === 'APPROVED' && !!request.executedAt);
+  const signedLayers: DisplayLayer[] = decisions
+    .map(({ level, label }) => ({ level, label }))
+    .sort((a, b) => a.level - b.level);
+  // Open requests follow the live settings (so a newly added layer shows up),
+  // but never drop a layer that already has a decision.
+  const baseLayers: DisplayLayer[] =
+    isFrozen && signedLayers.length
+      ? signedLayers
+      : [
+          ...liveLayers,
+          ...signedLayers
+            .filter((s) => !liveLayers.some((l) => l.level === s.level))
+            .map((s) => ({ ...s, removed: true })),
+        ].sort((a, b) => a.level - b.level);
+  const layers: DisplayLayer[] = baseLayers.map((layer) => ({
     ...layer,
-    role: layer.role || flow.settings.layers[layer.level - 1]?.role,
+    role:
+      layer.role ||
+      (isFrozen ? undefined : flow.settings.layers[layer.level - 1]?.role),
   }));
-  const decisions = detail.data?.decisions ?? [];
   const waitingLevel = (request?.approvedLevels ?? 0) + 1;
   const waitingLayer = layers.find((layer) => layer.level === waitingLevel);
   const userId: number | undefined = user?.data?.id;

@@ -14,7 +14,7 @@ export async function generateMetadata() {
 export default function VendorsPage() {
   return (
     <GlobalPermissionGuard
-      action={ACTIONS.READ}
+      action={ACTIONS.VIEW}
       subject={SUBJECTS.VENDOR_PLATFORM}
     >
       <VendorsView />

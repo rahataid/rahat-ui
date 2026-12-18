@@ -10,6 +10,7 @@ import {
   PayoutType,
   PROJECT_SETTINGS_KEYS,
   useAAVendorsList,
+  useApprovalFlowSettings,
   useBeneficiariesGroups,
   useCreatePayout,
   usePaymentProviders,
@@ -133,6 +134,8 @@ export default function PaymentInitiation() {
   });
 
   const initiatePayout = useCreatePayout();
+  const approvalLayers =
+    useApprovalFlowSettings(projectID).layerCount('PAYOUT');
   const columns = useBeneficiariesGroupTableColumn();
 
   const { data: groupDetails, isLoading: isGroupDetailsLoading } =
@@ -190,7 +193,11 @@ export default function PaymentInitiation() {
       };
     }
 
-    await initiatePayout.mutateAsync({ projectUUID: projectID, payload });
+    await initiatePayout.mutateAsync({
+      projectUUID: projectID,
+      payload,
+      needsApproval: approvalLayers > 0,
+    });
     router.push(`/projects/aa/${projectID}/payout?tab=${navigation}`);
   };
 
@@ -376,6 +383,7 @@ export default function PaymentInitiation() {
                   formState={formState}
                   handleSubmit={handleSubmit}
                   shouldTriggerDialog={trigger}
+                  approvalLayers={approvalLayers}
                 />
               </div>
 

@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { UUID } from 'crypto';
 import { Save } from 'lucide-react';
+import { toast } from 'react-toastify';
 import {
   SettingNameValue,
   useAAProjectSettingsUpdateValues,
@@ -32,6 +33,7 @@ import FundManagementTabConfigEditor from './friendly/fundmanagement-tab-config.
 import ForecastTabConfigEditor from './friendly/forecast-tab-config.editor';
 import TriggerTabConfigEditor from './friendly/trigger-tab-config.editor';
 import DashboardTabConfigEditor from './friendly/dashboard-tab-config';
+import ApprovalFlowEditor from './friendly/approval-flow.editor';
 
 type SubmitFn = () => SettingNameValue | null;
 type SubmitRef = React.MutableRefObject<SubmitFn | null>;
@@ -51,6 +53,7 @@ export default function AASettingsView() {
   const forecastSubmitRef = useRef<SubmitFn | null>(null);
   const triggerTabSubmitRef = useRef<SubmitFn | null>(null);
   const dashboardSubmitRef = useRef<SubmitFn | null>(null);
+  const approvalFlowSubmitRef = useRef<SubmitFn | null>(null);
 
   const submitRefs: SubmitRef[] = [
     payoutSubmitRef,
@@ -60,6 +63,7 @@ export default function AASettingsView() {
     forecastSubmitRef,
     triggerTabSubmitRef,
     dashboardSubmitRef,
+    approvalFlowSubmitRef,
   ];
 
   const [pendingSettings, setPendingSettings] = useState<
@@ -67,9 +71,15 @@ export default function AASettingsView() {
   >(null);
 
   const handleUpdateClick = () => {
-    const settings = submitRefs
-      .map((ref) => ref.current?.())
-      .filter((setting): setting is SettingNameValue => Boolean(setting));
+    let settings: SettingNameValue[];
+    try {
+      settings = submitRefs
+        .map((ref) => ref.current?.())
+        .filter((setting): setting is SettingNameValue => Boolean(setting));
+    } catch (error) {
+      toast.error((error as Error).message);
+      return;
+    }
 
     if (!settings.length) return;
 
@@ -111,6 +121,7 @@ export default function AASettingsView() {
         <FundManagementTabConfigEditor submitRef={fundManagementSubmitRef} />
         <PayoutTypeConfigEditor submitRef={payoutSubmitRef} />
         <DashboardTabConfigEditor submitRef={dashboardSubmitRef} />
+        <ApprovalFlowEditor submitRef={approvalFlowSubmitRef} />
       </div>
 
       <AlertDialog

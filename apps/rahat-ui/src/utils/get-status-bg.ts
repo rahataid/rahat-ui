@@ -46,7 +46,7 @@ export const isCompleteBgStatus = (status: string) => {
   if (status === 'PARTIALLY_COMPLETED') {
     return 'text-green-400 bg-green-50';
   }
-  if (status === 'FAILED') {
+  if (status === 'FAILED' || status === 'REJECTED') {
     return 'text-red-500 bg-red-100';
   }
   if (status === 'PENDING') {

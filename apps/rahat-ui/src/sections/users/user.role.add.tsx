@@ -33,7 +33,7 @@ import {
   lockedProjectActions,
   toggleProjectAction,
   syncCorePermissions,
-  withRequiredProjectPermissions,
+  syncProjectPermissions,
 } from '../../constants/user.const';
 import PermissionsCard from './rolesandPermission/PermissionsCard';
 import ProjectPermissionsCard from './rolesandPermission/ProjectPermissionsCard';
@@ -157,8 +157,8 @@ export default function UserAddRoleView() {
         lockedProjectActions(prevPermissions)[subject],
       );
 
-      // Add project actions other ticked actions require (e.g. Stakeholder read)
-      return withRequiredProjectPermissions({
+      // Add newly required project actions, remove released ones
+      return syncProjectPermissions(prevPermissions, {
         ...prevPermissions,
         [subject]: updatedActions,
       });

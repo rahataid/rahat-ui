@@ -288,3 +288,30 @@ export const withRequiredProjectPermissions = (
   }
   return next;
 };
+
+/**
+ * After a project change: adds newly required project actions and removes
+ * ones only the old ticks required (e.g. unticking Communication Log create
+ * removes the auto-added Stakeholder read).
+ */
+export const syncProjectPermissions = (
+  before: PermissionMap,
+  after: PermissionMap,
+): PermissionMap => {
+  let next = withRequiredProjectPermissions(after);
+  const lockedAfter = lockedProjectActions(next);
+  for (const [subject, actions] of Object.entries(
+    lockedProjectActions(before),
+  )) {
+    for (const action of actions) {
+      if (lockedAfter[subject]?.includes(action)) continue;
+      const current = next?.[subject] ?? [];
+      if (!current.includes(action)) continue;
+      next = {
+        ...(next ?? {}),
+        [subject]: current.filter((a) => a !== action),
+      };
+    }
+  }
+  return next;
+};

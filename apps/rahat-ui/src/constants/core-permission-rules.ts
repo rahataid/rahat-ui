@@ -104,4 +104,26 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
       [SUBJECTS.TRIGGER]: [ACTIONS.READ],
     },
   },
+
+  {
+    project: SUBJECTS.GRIEVANCE,
+    actions: [ACTIONS.MANAGE, ACTIONS.CREATE, ACTIONS.UPDATE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+    requiresInProject: {
+      [SUBJECTS.GRIEVANCE]: [ACTIONS.READ],
+    },
+  },
+
+  {
+    project: SUBJECTS.GROUP_CASH_TRANSFER,
+    actions: [ACTIONS.MANAGE, ACTIONS.CREATE, ACTIONS.UPDATE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+    requiresInProject: {
+      [SUBJECTS.GROUP_CASH_TRANSFER]: [ACTIONS.READ],
+    },
+  },
 ];

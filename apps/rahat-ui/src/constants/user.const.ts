@@ -98,42 +98,18 @@ export const PROJECT_SUBJECT_ACTIONS: Record<string, string[]> =
       ]),
   );
 
-// Project actions that need 'read' on the same subject (so the user can open
-// the page). Ticking one auto-ticks Read, and Read stays ticked while any is on.
-export const READ_REQUIRED_BY: Partial<Record<string, string[]>> = {
-  [SUBJECTS.FUND_MANAGEMENT]: [
-    ACTIONS.CREATE,
-    ACTIONS.DISBURSE,
-    ACTIONS.DISBURSE_ALL,
-  ],
-};
-
-const needsRead = (subject: string, actions: string[]) =>
-  actions.some((a) => READ_REQUIRED_BY[subject]?.includes(a));
-
-/** True when Read can't be unticked because a dependent action is ticked. */
-export const isReadLocked = (subject: string, actions: string[]) =>
-  needsRead(subject, actions);
-
-/** Adds Read if a dependent action is ticked but Read is missing. */
-export const withRequiredRead = (subject: string, actions: string[]) =>
-  needsRead(subject, actions) && !actions.includes(ACTIONS.READ)
-    ? [...actions, ACTIONS.READ]
-    : actions;
-
-/** Ticks or unticks a project action, applying the Read rule above. */
+/** Project checkbox click; `locked` actions (required by rules) stay on. */
 export const toggleProjectAction = (
-  subject: string,
+  _subject: string,
   actions: string[],
   action: string,
+  locked: string[] = [],
 ): string[] => {
   if (actions.includes(action)) {
-    if (action === ACTIONS.READ && isReadLocked(subject, actions)) {
-      return actions;
-    }
+    if (locked.includes(action)) return actions;
     return actions.filter((a) => a !== action);
   }
-  return withRequiredRead(subject, [...actions, action]);
+  return [...actions, action];
 };
 
 // Core checkboxes in the role form. Read is hidden; it's saved with View.
@@ -152,13 +128,14 @@ export const CORE_PERMISSIONS_REQUIRED_BY: {
   coreSubject: string;
   coreAction: string;
 }[] = CORE_PERMISSION_RULES.flatMap((rule) =>
-  Object.entries(rule.requires).flatMap(([coreSubject, coreActions = []]) =>
-    coreActions.map((coreAction) => ({
-      projectSubject: rule.project,
-      projectActions: rule.actions,
-      coreSubject,
-      coreAction,
-    })),
+  Object.entries(rule.requires ?? {}).flatMap(
+    ([coreSubject, coreActions = []]) =>
+      coreActions.map((coreAction) => ({
+        projectSubject: rule.project,
+        projectActions: rule.actions,
+        coreSubject,
+        coreAction,
+      })),
   ),
 );
 
@@ -255,4 +232,59 @@ export const toggleCoreAction = (
     return actions.filter((a) => a !== action);
   }
   return [...actions, action];
+};
+
+type ProjectRequirement = {
+  projectSubject: string;
+  projectActions: string[];
+  subject: string;
+  action: string;
+};
+
+// Rules' requiresInProject, one entry per required project permission.
+const PROJECT_PERMISSIONS_REQUIRED_BY: ProjectRequirement[] =
+  CORE_PERMISSION_RULES.flatMap((rule) =>
+    Object.entries(rule.requiresInProject ?? {}).flatMap(
+      ([subject, actions = []]) =>
+        actions.map((action) => ({
+          projectSubject: rule.project,
+          projectActions: rule.actions,
+          subject,
+          action,
+        })),
+    ),
+  );
+
+/** Project actions required by other ticked project actions. */
+export const lockedProjectActions = (
+  projectPerms: PermissionMap,
+): Record<string, string[]> => {
+  const locked: Record<string, string[]> = {};
+  for (const rule of PROJECT_PERMISSIONS_REQUIRED_BY) {
+    const actions = projectPerms?.[rule.projectSubject] ?? [];
+    if (
+      actions.some((a) => rule.projectActions.includes(a)) &&
+      !locked[rule.subject]?.includes(rule.action)
+    ) {
+      locked[rule.subject] = [...(locked[rule.subject] ?? []), rule.action];
+    }
+  }
+  return locked;
+};
+
+/** Adds missing required project actions (same object if none). */
+export const withRequiredProjectPermissions = (
+  projectPerms: PermissionMap,
+): PermissionMap => {
+  let next = projectPerms;
+  for (const [subject, actions] of Object.entries(
+    lockedProjectActions(projectPerms),
+  )) {
+    const current = next?.[subject] ?? [];
+    const missing = actions.filter((a) => !current.includes(a));
+    if (missing.length) {
+      next = { ...(next ?? {}), [subject]: [...current, ...missing] };
+    }
+  }
+  return next;
 };

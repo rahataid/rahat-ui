@@ -30,8 +30,10 @@ import {
   PROJECT_SUBJECT_ACTIONS,
   lockedCoreActions,
   toggleCoreAction,
+  lockedProjectActions,
   toggleProjectAction,
   syncCorePermissions,
+  withRequiredProjectPermissions,
 } from '../../constants/user.const';
 import PermissionsCard from './rolesandPermission/PermissionsCard';
 import ProjectPermissionsCard from './rolesandPermission/ProjectPermissionsCard';
@@ -147,14 +149,26 @@ export default function UserAddRoleView() {
         prevPermissions && prevPermissions[subject]
           ? prevPermissions[subject]
           : [];
-      const updatedActions = toggleProjectAction(subject, currentPerms, action);
+      const updatedActions = toggleProjectAction(
+        subject,
+        currentPerms,
+        action,
+        lockedProjectActions(prevPermissions)[subject],
+      );
 
-      return {
+      // Add project actions other ticked actions require (e.g. Stakeholder read)
+      return withRequiredProjectPermissions({
         ...prevPermissions,
         [subject]: updatedActions,
-      };
+      });
     });
   };
+
+  // Project actions locked by other ticked project actions
+  const lockedProject = useMemo(
+    () => lockedProjectActions(selectedProjectSubjectActions),
+    [selectedProjectSubjectActions],
+  );
 
   const filteredSubjects = Object.keys(SUBJECT_ACTIONS).filter((subject) =>
     subject.toLowerCase().includes(roleSearch.toLowerCase().trim()),
@@ -385,6 +399,7 @@ export default function UserAddRoleView() {
                                       : []
                                   }
                                   onUpdate={handleProjectPermissionUpdate}
+                                  lockedActions={lockedProject[subject] ?? []}
                                 />
                               ))
                             )}

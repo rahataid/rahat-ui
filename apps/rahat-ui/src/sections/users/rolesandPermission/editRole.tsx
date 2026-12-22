@@ -33,10 +33,11 @@ import {
   PROJECT_SUBJECT_ACTIONS,
   lockedCoreActions,
   toggleCoreAction,
+  lockedProjectActions,
   toggleProjectAction,
   syncCorePermissions,
   withRequiredCoreRead,
-  withRequiredRead,
+  withRequiredProjectPermissions,
 } from 'apps/rahat-ui/src/constants/user.const';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { useUserRoleEdit } from '@rumsan/react-query';
@@ -53,8 +54,7 @@ const splitPermsBySubjectGroup = (perms: any) => {
   if (perms) {
     Object.keys(perms).forEach((subject) => {
       if (subject in PROJECT_SUBJECT_ACTIONS) {
-        // Older roles may have e.g. 'disburse all' without 'read'
-        projectRoles[subject] = withRequiredRead(subject, perms[subject]);
+        projectRoles[subject] = perms[subject];
       } else {
         // Older roles may have e.g. 'view' without 'read'
         roles[subject] = withRequiredCoreRead(subject, perms[subject]);
@@ -202,11 +202,22 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         subject,
         currentActions,
         action,
+        lockedProjectActions(prevPermissions)[subject],
       );
 
-      return { ...prevPermissions, [subject]: updatedActions };
+      // Add project actions other ticked actions require (e.g. Stakeholder read)
+      return withRequiredProjectPermissions({
+        ...prevPermissions,
+        [subject]: updatedActions,
+      });
     });
   };
+
+  // Project actions locked by other ticked project actions
+  const lockedProject = useMemo(
+    () => lockedProjectActions(selectedProjectSubjectActions),
+    [selectedProjectSubjectActions],
+  );
 
   const filteredSubjects = Object.keys(SUBJECT_ACTIONS).filter((subject) =>
     subject.toLowerCase().includes(roleSearch.toLowerCase().trim()),
@@ -220,7 +231,9 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
   useEffect(() => {
     const { roles, projectRoles } = splitPermsBySubjectGroup(currentPerms);
     setSeletedSubjectActions(roles);
-    setSelectedProjectSubjectActions(projectRoles);
+    setSelectedProjectSubjectActions(
+      withRequiredProjectPermissions(projectRoles),
+    );
   }, [roleDetail?.data?.role?.name, currentPerms]);
 
   return (
@@ -392,6 +405,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
                               : []
                           }
                           onUpdate={handleProjectPermissionUpdate}
+                          lockedActions={lockedProject[subject] ?? []}
                         />
                       ))
                     )}

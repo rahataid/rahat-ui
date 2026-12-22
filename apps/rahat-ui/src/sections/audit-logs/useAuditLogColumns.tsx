@@ -52,7 +52,8 @@ export function useAuditLogColumns(): ColumnDef<AuditLogListItem>[] {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span className="whitespace-nowrap text-muted-foreground">
-                    {formatDistanceToNowStrict(date, { addSuffix: true })}
+                    {format(date, EXACT_TIME_FORMAT)}
+                    {/* {formatDistanceToNowStrict(date, { addSuffix: true })} */}
                   </span>
                 </TooltipTrigger>
                 <TooltipContent>

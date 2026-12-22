@@ -141,7 +141,7 @@ export default function AuditLogsFilters({
         count={moreCount}
       />
 
-      <div className="flex items-center gap-2 px-1">
+      {/* <div className="flex items-center gap-2 px-1">
         <Switch
           id="audit-include-reads"
           checked={!!filters.includeReads}
@@ -152,7 +152,7 @@ export default function AuditLogsFilters({
         <Label htmlFor="audit-include-reads" className="text-sm font-normal">
           {t('SHOW_READS')}
         </Label>
-      </div>
+      </div> */}
 
       <Button
         variant="ghost"

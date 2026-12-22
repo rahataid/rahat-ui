@@ -69,6 +69,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requiresInProject: {
       [SUBJECTS.STAKEHOLDER]: [ACTIONS.READ],
       [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
+      [SUBJECTS.COMMUNICATION_LOG]: [ACTIONS.READ],
     },
   },
   {
@@ -79,6 +80,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.BENEFICIARY_GROUP]: [ACTIONS.READ],
+      [SUBJECTS.VENDOR]: [ACTIONS.READ],
     },
   },
   {
@@ -86,6 +88,9 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     actions: [ACTIONS.MANAGE, ACTIONS.CREATE],
     requires: {
       [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+    requiresInProject: {
+      [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
     },
   },
   {

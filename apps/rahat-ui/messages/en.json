@@ -1482,6 +1482,7 @@
     "ASSIGN_ROLE": "Assign Role",
     "ROLE_ASSIGNED_SUCCESSFULLY": "Role Assigned Successfully",
     "ROLE_ALREADY_ASSIGNED": "Role Already Assigned",
+    "ALREADY_ASSIGNED": "Already assigned",
     "ERROR_ASSIGNING_ROLE": "Error Assigning Role",
     "ROLE_REMOVED_SUCCESSFULLY": "Role Removed Successfully",
     "YOU_DO_NOT_HAVE_PERMISSION_TO": "You do not have permission to remove role",

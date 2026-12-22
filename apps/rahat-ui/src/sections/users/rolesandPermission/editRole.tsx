@@ -36,6 +36,7 @@ import {
   lockedProjectActions,
   toggleProjectAction,
   syncCorePermissions,
+  syncProjectPermissions,
   withRequiredCoreRead,
   withRequiredProjectPermissions,
 } from 'apps/rahat-ui/src/constants/user.const';
@@ -204,8 +205,8 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         lockedProjectActions(prevPermissions)[subject],
       );
 
-      // Add project actions other ticked actions require (e.g. Stakeholder read)
-      return withRequiredProjectPermissions({
+      // Add newly required project actions, remove released ones
+      return syncProjectPermissions(prevPermissions, {
         ...prevPermissions,
         [subject]: updatedActions,
       });

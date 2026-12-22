@@ -2,6 +2,7 @@ import { PERMISSIONS } from 'apps/community-tool-ui/src/constants/app.const';
 import { capitalizeFirstLetter } from 'apps/community-tool-ui/src/utils';
 import { useTranslations } from 'next-intl';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
+import { coreSubjectActions } from 'apps/rahat-ui/src/constants/user.const';
 
 export default function PermissionsCard({
   subject,
@@ -22,13 +23,16 @@ export default function PermissionsCard({
   const subjectLabel = (slug: string, fallback: string) =>
     translateValue(tg, String(slug).toUpperCase(), { fallback });
 
+  const allowed = coreSubjectActions(subject);
+  const actions = PERMISSIONS.filter((p) => allowed.includes(p.id));
+
   return (
     <div className={subject !== 'all' ? 'border-t pt-4' : ''}>
       <h3>
         <strong>{subjectLabel(subject, capitalizeFirstLetter(subject))}</strong>
       </h3>
       <div className="flex flex-wrap gap-x-6 gap-y-1">
-        {PERMISSIONS.map((d) => (
+        {actions.map((d) => (
           <div key={d.id} className="flex items-center">
             <input
               type="checkbox"

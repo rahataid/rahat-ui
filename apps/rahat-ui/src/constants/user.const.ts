@@ -26,6 +26,7 @@ export const PERMISSIONS = [
   { id: ACTIONS.MANAGE, label: 'Access All' },
   { id: ACTIONS.DISBURSE, label: 'Disburse' },
   { id: ACTIONS.DISBURSE_ALL, label: 'Disburse All' },
+  { id: ACTIONS.APPROVE, label: 'Approve' },
 ];
 
 export const SUBJECT_ACTIONS = {
@@ -36,7 +37,12 @@ export const SUBJECT_ACTIONS = {
   user: ACTION_ITEMS,
   project: ACTION_ITEMS,
   platform_vendor: ACTION_ITEMS,
+  [SUBJECTS.AUDIT_LOG]: [ACTIONS.READ],
 };
+
+/** Actions the core role card offers for a subject. */
+export const coreSubjectActions = (subject: string): string[] =>
+  (SUBJECT_ACTIONS as Record<string, string[]>)[subject] ?? ACTION_ITEMS;
 
 // Subjects listed here get extra actions on top of ACTION_ITEMS.
 // Any subject not listed falls back to ACTION_ITEMS by default.
@@ -83,6 +89,8 @@ const PROJECT_EXCLUDED_SUBJECTS = new Set([
   SUBJECTS.BENEFICIARY,
   SUBJECTS.SETTINGS,
   SUBJECTS.VENDOR_PLATFORM,
+  // Audit logs are a core permission for now; drop this line to list them under project roles again.
+  SUBJECTS.AUDIT_LOG,
 ]);
 
 export const PROJECT_SUBJECT_ACTIONS: Record<string, string[]> =

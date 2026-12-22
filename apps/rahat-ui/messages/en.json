@@ -1,6 +1,5 @@
 {
   "GLOBAL": {
-
     "AUDIT_LOGS": "Audit Logs",
     "REJECTED": "Rejected",
     "PEAK": "Peak",
@@ -11,7 +10,6 @@
     "ERROR_WHILE_REMOVING_VENDOR": "Error while removing vendor.",
     "VENDOR_ASSIGNED_SUCCESSFULLY": "Vendor Assigned Successfully",
     "VENDORS_ASSIGNED_SUCCESSFULLY": "Vendors Assigned Successfully",
-
     "BENEFICIARY_GROUP_UPDATED_SUCCESSFULLY": "Beneficiary Group updated successfully.",
     "ERROR_WHILE_UPDATING_BENEFICIARY_GROUP": "Error while updating beneficiary group.",
     "BENEFICIARY_UPDATED_SUCCESSFULLY": "Beneficiary Updated Successfully",
@@ -1549,7 +1547,8 @@
     "PERM_DELETE": "Delete",
     "PERM_ACTIVATE": "Activate",
     "PERM_DISBURSE": "Disburse",
-    "PERM_DISBURSE_ALL": "Disburse All"
+    "PERM_DISBURSE_ALL": "Disburse All",
+    "PERM_APPROVE": "Approve"
   },
   "USERS_SPLIT_VIEW": {
     "ARCHIVE_USER": "Archive User",

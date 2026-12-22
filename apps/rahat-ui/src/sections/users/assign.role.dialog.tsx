@@ -82,6 +82,17 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
     },
   });
 
+  // Projects where this role is already assigned to the user
+  const assignedProjectsOf = (roleName?: string): string[] =>
+    (activeRoles?.data || [])
+      .filter(
+        (activeRole: ActiveUserRole) =>
+          activeRole.Role?.name === roleName && activeRole.xrefId,
+      )
+      .map((activeRole: ActiveUserRole) => activeRole.xrefId as string);
+  const selectedRole = form.watch('roles')[0];
+  const assignedProjects = assignedProjectsOf(selectedRole);
+
   const isRoleAlreadyAssigned = (roleName: string, xrefId: string | null) => {
     return (activeRoles?.data || []).some(
       (activeRole: ActiveUserRole) =>
@@ -212,6 +223,14 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                         <Select
                           onValueChange={(value) => {
                             field.onChange([value]);
+                            // Drop picked projects where the new role is already assigned
+                            const already = assignedProjectsOf(value);
+                            form.setValue(
+                              'projects',
+                              form
+                                .getValues('projects')
+                                .filter((id) => !already.includes(id)),
+                            );
                           }}
                           value={field.value[0]}
                         >
@@ -248,6 +267,8 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                         <ProjectCheckboxList
                           value={field.value}
                           onChange={field.onChange}
+                          assigned={assignedProjects}
+                          assignedLabel={t('ALREADY_ASSIGNED')}
                         />
                         <FormMessage />
                       </FormItem>

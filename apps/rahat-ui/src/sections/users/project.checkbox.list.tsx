@@ -9,6 +9,9 @@ type ProjectCheckboxListProps = {
   /** Selected project uuids */
   value: string[];
   onChange: (value: string[]) => void;
+  /** Projects already assigned: shown ticked, disabled and labelled */
+  assigned?: string[];
+  assignedLabel?: string;
 };
 
 /**
@@ -18,6 +21,8 @@ type ProjectCheckboxListProps = {
 export default function ProjectCheckboxList({
   value,
   onChange,
+  assigned = [],
+  assignedLabel,
 }: ProjectCheckboxListProps) {
   const tg = useTranslations('GLOBAL');
   const { data: projectList } = useProjectList();
@@ -50,13 +55,15 @@ export default function ProjectCheckboxList({
         ) : (
           filteredProjects.map((project) => {
             const projectId = project.uuid as string;
-            const checked = value.includes(projectId);
+            const isAssigned = assigned.includes(projectId);
+            const checked = isAssigned || value.includes(projectId);
 
             return (
               <div className="flex items-center gap-2" key={project.uuid}>
                 <Checkbox
                   id={projectId}
                   checked={checked}
+                  disabled={isAssigned}
                   onCheckedChange={(isChecked) =>
                     onChange(
                       isChecked === true
@@ -67,6 +74,11 @@ export default function ProjectCheckboxList({
                 />
                 <Label htmlFor={projectId} className="mb-0 font-normal">
                   {project.name}
+                  {isAssigned && assignedLabel && (
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      ({assignedLabel})
+                    </span>
+                  )}
                 </Label>
               </div>
             );

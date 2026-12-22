@@ -1,21 +1,22 @@
 import { ACTIONS, SUBJECTS } from './ability.constants';
 
 /**
- * A default core permission rule: if a project section has any of `actions`
- * ticked in the role editor, the `requires` core permissions are added (and
- * removed again once none of them is ticked).
+ * A default permission rule: if a project section has any of `actions` ticked
+ * in the role editor, these permissions are added automatically.
  */
 export type CorePermissionRule = {
   /** Project section (a SUBJECTS value), e.g. SUBJECTS.PAYOUT */
   project: string;
   /** Project actions that trigger the rule */
   actions: string[];
-  /** Core section (SUBJECTS value) -> core actions to add */
-  requires: Partial<Record<string, string[]>>;
+  /** Core section -> core actions to add (removed again when released) */
+  requires?: Partial<Record<string, string[]>>;
+  /** Other project section -> project actions to add (locked while required) */
+  requiresInProject?: Partial<Record<string, string[]>>;
 };
 
 /**
- * Project actions -> core permissions they need (the data they work on).
+ * Project actions -> the core / project permissions they need.
  * To add or change a default, edit only this list. Use SUBJECTS / ACTIONS so a
  * typo fails to compile.
  */
@@ -32,6 +33,9 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
       [SUBJECTS.USER]: [ACTIONS.READ],
     },
+    requiresInProject: {
+      [SUBJECTS.FUND_MANAGEMENT]: [ACTIONS.READ],
+    },
   },
   {
     project: SUBJECTS.INKIND,
@@ -47,6 +51,45 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
       [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+  },
+  {
+    project: SUBJECTS.COMMUNICATION_LOG,
+    actions: [ACTIONS.CREATE, ACTIONS.MANAGE, ACTIONS.UPDATE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ], // core: User → read
+      [SUBJECTS.BENEFICIARY]: [ACTIONS.READ], // core: Beneficiary → read
+    },
+    requiresInProject: {
+      [SUBJECTS.STAKEHOLDER]: [ACTIONS.READ],
+      [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
+    },
+  },
+  {
+    project: SUBJECTS.VENDOR,
+    actions: [ACTIONS.MANAGE],
+    requires: {
+      [SUBJECTS.VENDOR_PLATFORM]: [ACTIONS.READ],
+    },
+    requiresInProject: {
+      [SUBJECTS.BENEFICIARY_GROUP]: [ACTIONS.READ],
+    },
+  },
+  {
+    project: SUBJECTS.ACTIVITY,
+    actions: [ACTIONS.MANAGE, ACTIONS.CREATE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+  },
+  {
+    project: SUBJECTS.TRIGGER,
+    actions: [ACTIONS.MANAGE, ACTIONS.CREATE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ],
+    },
+    requiresInProject: {
+      [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
     },
   },
 ];

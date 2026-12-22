@@ -55,6 +55,9 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
       [SUBJECTS.USER]: [ACTIONS.READ],
     },
+    requiresInProject: {
+      [SUBJECTS.PAYOUT]: [ACTIONS.READ],
+    },
   },
   {
     project: SUBJECTS.COMMUNICATION_LOG,
@@ -93,6 +96,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
+      [SUBJECTS.TRIGGER]: [ACTIONS.READ],
     },
   },
 ];

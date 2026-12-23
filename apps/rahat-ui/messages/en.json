@@ -1729,6 +1729,9 @@
     "STEP_INDEX": "Step {index}"
   },
   "AA_PROJECT": {
+    "BENEFICIARY_PERSONAL_DATA": "Beneficiary Personal Data",
+    "CHOOSE_WHETHER_BENEFICIARY_PERSONAL_DATA_IS_SHOWN": "Choose whether beneficiaries' personal data is shown in this project.",
+    "SHOW_PERSONAL_DATA": "Show personal data",
     "MANUAL_SOURCES": "Sources (optional)",
     "MANUAL_SOURCES_PLACEHOLDER": "Type a source and press Enter",
     "MANUAL_SOURCES_HINT": "Press Enter to add",

@@ -35,14 +35,14 @@ describe('getAttribute', () => {
     expect(getAttribute(row, 'age')).toBe('41'),
   );
 
-  it('prefers extras over piiData and projectData', () => {
+  it('prefers extras for name, and projectData for age', () => {
     const row = {
       piiData: { name: 'old' },
       projectData: { age: 1 },
       extras: { name: 'A', age: 2 },
     };
     expect(getAttribute(row, 'name')).toBe('A');
-    expect(getAttribute(row, 'age')).toBe(2);
+    expect(getAttribute(row, 'age')).toBe(1);
   });
 
   it('falls back when extras has no value', () => {

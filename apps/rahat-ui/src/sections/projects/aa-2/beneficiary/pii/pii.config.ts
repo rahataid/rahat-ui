@@ -4,8 +4,6 @@ export type Attribute =
   | 'name'
   | 'phone'
   | 'email'
-  | 'age'
-  | 'gender'
   | 'location'
   | 'wardNo'
   | 'bankedStatus'
@@ -22,13 +20,15 @@ export function isPiiVisible(settingValue: unknown): boolean {
   return String(showPii).trim().toLowerCase() === 'true';
 }
 
-const EXTRAS_FIRST: Attribute[] = ['name', 'age', 'phone', 'email'];
+const EXTRAS_FIRST: Attribute[] = ['name', 'phone', 'email'];
 
 export function getAttribute(
   beneficiary: any,
   attribute: Attribute,
 ): string | number | undefined {
-  const { piiData, projectData, extras } = beneficiary ?? {};
+  const { pii, projectData, extras } = beneficiary ?? {};
+  // Lists call the personal record `piiData`; group members call it `pii`.
+  const piiData = beneficiary?.piiData ?? pii;
   const key = attribute === 'wardNo' ? 'ward_no' : attribute;
   // Imported fields sit in `extras`, on the row or on the merged records.
   const allExtras = [extras, projectData?.extras, piiData?.extras];
@@ -49,4 +49,52 @@ export function getAttribute(
         value !== '' &&
         value !== 'N/A',
     );
+}
+
+/** Extras keys that the details page already shows as their own fields. */
+const SHOWN_KEYS = [
+  'name',
+  'age',
+  'phone',
+  'gender',
+  'location',
+  'ward_no',
+  'bankedstatus',
+  'phonestatus',
+  'internetstatus',
+  'bankaccount',
+];
+
+export function getExtraFields(
+  beneficiary: any,
+): Array<{ key: string; label: string; value: string | number | boolean }> {
+  const { piiData, projectData, extras } = beneficiary ?? {};
+  // The row's own extras come first in order and, spread again, win on value.
+  const merged = {
+    ...extras,
+    ...piiData?.extras,
+    ...projectData?.extras,
+    ...extras,
+  };
+
+  return Object.entries(merged).flatMap(([key, raw]) => {
+    const value = Array.isArray(raw)
+      ? raw.filter((item) => typeof item !== 'object').join(', ')
+      : raw;
+    const isEmpty =
+      value === undefined || value === null || value === '' || value === 'N/A';
+    if (
+      SHOWN_KEYS.includes(key.toLowerCase()) ||
+      isEmpty ||
+      typeof value === 'object'
+    )
+      return [];
+
+    const label = key
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    return [{ key, label, value: value as string | number | boolean }];
+  });
 }

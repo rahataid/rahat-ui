@@ -9,8 +9,7 @@ import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakehol
 
 import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
 import TooltipComponent from 'apps/rahat-ui/src/components/tooltip';
-import { useShowPii } from './pii/use.show.pii';
-import { useBeneficiaryAttributeColumns } from './pii/use.pii.columns';
+import { useBeneficiaryPiiColumns } from './pii/use.pii.columns';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 
 
@@ -18,15 +17,13 @@ export const useProjectBeneficiaryTableColumns = () => {
   const router = useRouter();
   const { id } = useParams();
   const tg = useTranslations('GLOBAL');
-  const showPii = useShowPii();
-  const piiColumns = useBeneficiaryAttributeColumns([
+  const piiColumns = useBeneficiaryPiiColumns(undefined, [
     'name',
-    'age',
     'phone',
   ]);
 
   const columns: ColumnDef<any>[] = [
-   ...(showPii ? piiColumns : []),
+   ...piiColumns,
    {
       accessorKey: 'wallet',
       header: tg('WALLET_ADDRESS'),

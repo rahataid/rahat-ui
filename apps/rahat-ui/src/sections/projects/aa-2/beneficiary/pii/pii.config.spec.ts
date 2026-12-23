@@ -54,6 +54,18 @@ describe('getAttribute', () => {
     expect(getAttribute({ extras: { ward_no: 0 } }, 'wardNo')).toBe(0);
   });
 
+  // Beneficiary group members carry the personal record as `pii`.
+  it('reads a group member with a `pii` record', () => {
+    const member = {
+      pii: { name: 'A', phone: '98', extras: { age: 30 } },
+      gender: 'MALE',
+    };
+    expect(getAttribute(member, 'name')).toBe('A');
+    expect(getAttribute(member, 'phone')).toBe('98');
+    expect(getAttribute(member, 'age')).toBe(30);
+    expect(getAttribute(member, 'gender')).toBe('MALE');
+  });
+
   it('treats empty and "N/A" as missing', () => {
     expect(getAttribute({ phone: 'N/A' }, 'phone')).toBeUndefined();
     expect(getAttribute({ name: '' }, 'name')).toBeUndefined();

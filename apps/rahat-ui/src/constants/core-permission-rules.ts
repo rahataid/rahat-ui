@@ -79,7 +79,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
       [SUBJECTS.VENDOR_PLATFORM]: [ACTIONS.READ],
     },
     requiresInProject: {
-      [SUBJECTS.BENEFICIARY_GROUP]: [ACTIONS.READ],
+      [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
       [SUBJECTS.VENDOR]: [ACTIONS.READ],
     },
   },

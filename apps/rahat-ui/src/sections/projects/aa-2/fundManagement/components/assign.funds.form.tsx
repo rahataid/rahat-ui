@@ -256,11 +256,14 @@ export default function AssignFundsForm({
               name="beneficiaryGroupId"
               render={({ field }) => (
                 <FormItem className="flex flex-col space-y-3 w-full">
-                  <FormLabel required className="mt-1">{t('BENEFICIARY_GROUP')}</FormLabel>
+                  <FormLabel required className="mt-1">
+                    {t('BENEFICIARY_GROUP')}
+                  </FormLabel>
                   <DropdownSearch
                     selectedLabel={
-                      benGroups.data?.find((group) => group.uuid === field.value)
-                        ?.name
+                      benGroups.data?.find(
+                        (group) => group.uuid === field.value,
+                      )?.name
                     }
                     placeholder={t('SELECT_BENEFICIARY_GROUP')}
                     searchPlaceholder={t('SEARCH_BENEFICIARY_GROUP')}
@@ -289,7 +292,9 @@ export default function AssignFundsForm({
               name="tokenAmountPerBenef"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel required>{t('TOKEN_AMOUNT_PER_BENEFICIARY_LABEL')}</FormLabel>
+                  <FormLabel required>
+                    {t('TOKEN_AMOUNT_PER_BENEFICIARY_LABEL')}
+                  </FormLabel>
                   <FormControl>
                     <FormInput
                       type="number"

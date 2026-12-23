@@ -38,6 +38,7 @@ import { useDateFormat } from 'apps/rahat-ui/src/utils/i18n/date';
 
 import { AARoles, RoleAuth } from '@rahat-ui/auth';
 import TooltipWrapper from 'apps/rahat-ui/src/components/tooltip.wrapper';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 
 type LogRow = {
   uuid: string;
@@ -45,6 +46,7 @@ type LogRow = {
   beneficiaryWalletAddress: string;
   beneficiaryPhone: string | null;
   beneficiaryName: string | null;
+  beneficiary: unknown;
   vendorUuid: string;
   vendorName: string;
   vendorWalletAddress: string;
@@ -83,6 +85,7 @@ function formatLogs(raw: any[]): LogRow[] {
       r.beneficiary?.walletAddress ?? r.walletAddress ?? 'N/A',
     beneficiaryPhone: r.beneficiary?.phone ?? null,
     beneficiaryName: r.beneficiary?.name ?? null,
+    beneficiary: r.beneficiary,
     vendorUuid: r.vendor?.uuid ?? '',
     vendorName: r.vendor?.name ?? 'N/A',
     vendorWalletAddress: r.vendor?.walletAddress ?? 'N/A',
@@ -275,7 +278,12 @@ export default function InkindAllocationDetail() {
     return Array.isArray(raw) && raw.length > 0 ? formatLogs(raw) : [];
   }, [logsData]);
 
+  const piiColumns = useBeneficiaryPiiColumns(
+    (row) => row.beneficiary,
+  ) as ColumnDef<LogRow>[];
+
   const columns: ColumnDef<LogRow>[] = [
+    ...piiColumns,
     {
       accessorKey: 'beneficiaryWalletAddress',
       header: tv('BENEFICIARY_WALLET'),

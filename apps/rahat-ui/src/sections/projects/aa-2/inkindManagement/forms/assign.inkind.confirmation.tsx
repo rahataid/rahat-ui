@@ -10,6 +10,10 @@ import { UUID } from 'crypto';
 import { truncatedText } from 'apps/community-tool-ui/src/utils';
 import { NoResult } from 'apps/rahat-ui/src/common';
 import { TruncatedCell } from '../../stakeholders/component/TruncatedCell';
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { DemoTable } from 'apps/rahat-ui/src/common';
+import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 
 interface AssignInkindSummary {
   inkindId: string;
@@ -56,6 +60,32 @@ export default function AssignInkindConfirmation({
       : []),
   ];
 
+  // With personal data on, the list becomes a table with those columns.
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.Beneficiary);
+  const table = useReactTable({
+    data: beneficiaries,
+    columns: [
+      ...piiColumns,
+      {
+        id: 'walletAddress',
+        header: tg('WALLET_ADDRESS'),
+        cell: ({ row }) => (
+          <div className="flex items-center gap-2">
+            <TruncatedCell
+              text={row.original.Beneficiary?.walletAddress}
+              maxLength={12}
+            />
+            <CopyTooltip
+              value={row.original.Beneficiary?.walletAddress}
+              uniqueKey={row.id}
+            />
+          </div>
+        ),
+      },
+    ],
+    getCoreRowModel: getCoreRowModel(),
+  });
+
   const handleSubmit = async () => {
     try {
       await assignGroupInkind.mutateAsync({
@@ -73,8 +103,12 @@ export default function AssignInkindConfirmation({
 
   return (
     <div className="flex flex-col h-[calc(100vh-220px)] p-2">
-      <div className="flex gap-3 flex-1 min-h-0 mb-3">
-        <div className="w-[60%] p-4 rounded-md bg-gray-50 flex flex-col space-y-4 overflow-y-auto">
+      <div className="flex flex-col lg:flex-row gap-3 flex-1 min-h-0 overflow-y-auto lg:overflow-y-visible mb-3">
+        <div
+          className={`w-full shrink-0 lg:shrink p-4 rounded-md bg-gray-50 flex flex-col space-y-4 lg:overflow-y-auto ${
+            piiColumns.length ? 'lg:w-2/5' : 'lg:w-[60%]'
+          }`}
+        >
           <p className="font-semibold text-sm mb-1">{tv('ASSIGNMENT_SUMMARY')}</p>
           {cardData.map((item) => (
             <div key={item.label}>
@@ -88,7 +122,11 @@ export default function AssignInkindConfirmation({
           ))}
         </div>
 
-        <div className="w-[40%] p-4 rounded-md bg-gray-50 flex flex-col min-h-0">
+        <div
+          className={`w-full min-w-0 shrink-0 lg:shrink p-4 rounded-md bg-gray-50 flex flex-col lg:min-h-0 ${
+            piiColumns.length ? 'lg:w-3/5' : 'lg:w-[40%]'
+          }`}
+        >
           <p className="font-semibold text-sm mb-2">
             {tv('BENEFICIARIES_LIST', { count: formatNum(beneficiaries.length) })}
           </p>
@@ -98,6 +136,13 @@ export default function AssignInkindConfirmation({
             </div>
           ) : beneficiaries.length === 0 ? (
             <NoResult message={tv('NO_BENEFICIARIES_FOUND')} size="small" />
+          ) : piiColumns.length > 0 ? (
+            <DemoTable
+              table={table}
+              tableHeight="flex-1 min-h-0"
+              fixedLayout={false}
+              tableClassName="[&_td]:whitespace-nowrap"
+            />
           ) : (
             <div className="flex flex-col divide-y overflow-y-auto flex-1">
               {beneficiaries.map((i: any) => (

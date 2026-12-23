@@ -11,6 +11,7 @@ import { formatDate } from '../inkind.helpers';
 import InfoItem from 'apps/rahat-ui/src/sections/projects/aa-2/payout/benefTransactionDetails/infoItem';
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { usePhoneFormat } from 'apps/rahat-ui/src/utils/i18n/phone';
+import { useShowPii } from '../../beneficiary/pii/use.show.pii';
 
 export default function InkindTransactionDetail() {
   const tv = useTranslations('AA_PROJECT_WITH_GNOSIS');
@@ -25,6 +26,8 @@ export default function InkindTransactionDetail() {
 
   const beneficiaryWalletAddress = sp.get('beneficiaryWalletAddress') ?? '';
   const beneficiaryPhone = sp.get('beneficiaryPhone') || '';
+  const beneficiaryName = sp.get('beneficiaryName') || '';
+  const showPii = useShowPii();
   const vendorName = sp.get('vendorName') ?? '';
   const vendorWalletAddress = sp.get('vendorWalletAddress') ?? '';
   const txHash = sp.get('txHash') || '';
@@ -102,6 +105,12 @@ export default function InkindTransactionDetail() {
             {tv('TRANSACTION_DETAILS')}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-7">
+            {showPii && (
+              <InfoItem
+                label={tg('NAME')}
+                value={beneficiaryName || undefined}
+              />
+            )}
             <InfoItem
               label={tv('BENEFICIARY_WALLET_ADDRESS')}
               value={beneficiaryWalletAddress || undefined}

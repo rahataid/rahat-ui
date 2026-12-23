@@ -4,6 +4,7 @@ import { useLabelDigits } from 'apps/rahat-ui/src/utils/i18n/number';
 import { usePhoneFormat } from 'apps/rahat-ui/src/utils/i18n/phone';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 import { Attribute, getAttribute } from './pii.config';
+import { useShowPii } from './use.show.pii';
 
 export function useBeneficiaryAttributeColumns(
   attributes: Attribute[],
@@ -15,8 +16,6 @@ export function useBeneficiaryAttributeColumns(
 
   const headers: Partial<Record<Attribute, string>> = {
     name: tg('NAME'),
-    age: tg('ESTIMATED_AGE'),
-    gender: tg('GENDER'),
     phone: tg('PHONE_NUMBER'),
   };
 
@@ -24,7 +23,6 @@ export function useBeneficiaryAttributeColumns(
     if (value === undefined) return tg('N_A');
     if (attribute === 'name') return String(value);
     if (attribute === 'phone') return formatPhone(String(value));
-    if (attribute === 'age') return formatDigits(value);
     return translateValue(tg, value, { fallbackStyle: 'raw' });
   };
 
@@ -40,4 +38,14 @@ export function useBeneficiaryAttributeColumns(
       </div>
     ),
   }));
+}
+
+/** Personal data columns; empty when the project setting hides them. */
+export function useBeneficiaryPiiColumns(
+  getBeneficiary?: (row: any) => unknown,
+  attributes: Attribute[] = ['name', 'phone'],
+): ColumnDef<any>[] {
+  const showPii = useShowPii();
+  const columns = useBeneficiaryAttributeColumns(attributes, getBeneficiary);
+  return showPii ? columns : [];
 }

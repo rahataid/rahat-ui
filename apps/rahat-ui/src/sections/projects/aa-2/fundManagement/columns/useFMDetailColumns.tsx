@@ -8,6 +8,7 @@ import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 
 export const useFMDetailTableColumns = (tokensPerBeneficiary?: number) => {
   const { id, fundId } = useParams();
@@ -15,11 +16,13 @@ export const useFMDetailTableColumns = (tokensPerBeneficiary?: number) => {
   const tg = useTranslations('GLOBAL');
   const t = useTranslations('AA_PROJECT');
   const formatNum = useNumberFormat();
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.Beneficiary);
   const handleViewClick = (fmId: string) => {
     console.log('benefwallet', fmId);
     router.push(`/projects/aa/${id}/beneficiary/${fmId}?fundId=${fundId}`);
   };
   const columns: ColumnDef<any>[] = [
+    ...piiColumns,
     {
       accessorKey: 'walletAddress',
       header: tg('WALLET_ADDRESS'),

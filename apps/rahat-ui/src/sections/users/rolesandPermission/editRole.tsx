@@ -36,6 +36,7 @@ import {
 } from 'apps/rahat-ui/src/constants/user.const';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { useUserRoleEdit } from '@rumsan/react-query';
+import { formatRoleName, toRoleName } from '../../../utils/role.name';
 
 type Iprops = {
   roleDetail: any;
@@ -106,7 +107,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      roleName: roleDetail?.data?.role?.name || '',
+      roleName: formatRoleName(roleDetail?.data?.role?.name),
       isSystem: roleDetail?.data?.role?.isSystem || false,
     },
   });
@@ -134,7 +135,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         'error',
       );
     const k = {
-      name: validateData.roleName,
+      name: toRoleName(validateData.roleName),
       isSystem: validateData.isSystem,
       permissions: sanitizedPerms,
     };

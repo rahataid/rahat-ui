@@ -49,6 +49,7 @@ import {
 import { ActiveUserRole, useUserActiveRoles } from './use.user.active.roles';
 import { toast } from 'react-toastify';
 import ProjectCheckboxList from './project.checkbox.list';
+import { formatRoleName } from '../../utils/role.name';
 
 type IProps = {
   userDetails: User;
@@ -246,7 +247,7 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                               {Array.isArray(roleList?.data) &&
                                 roleList.data.map((role: Role) => (
                                   <SelectItem value={role.name} key={role.id}>
-                                    {role.name}
+                                    {formatRoleName(role.name)}
                                   </SelectItem>
                                 ))}
                             </SelectGroup>

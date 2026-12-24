@@ -5,6 +5,7 @@ import { usePhoneFormat } from 'apps/rahat-ui/src/utils/i18n/phone';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 import { Attribute, getAttribute } from './pii.config';
 import { useShowPii } from './use.show.pii';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 export function useBeneficiaryAttributeColumns(
   attributes: Attribute[],
@@ -21,7 +22,8 @@ export function useBeneficiaryAttributeColumns(
 
   const format = (attribute: Attribute, value?: string | number) => {
     if (value === undefined) return tg('N_A');
-    if (attribute === 'name') return String(value);
+    if (attribute === 'name')
+      return <TruncatedCell text={String(value)} maxLength={20} />;
     if (attribute === 'phone') return formatPhone(String(value));
     return translateValue(tg, value, { fallbackStyle: 'raw' });
   };

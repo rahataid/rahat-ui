@@ -12,6 +12,8 @@ import { UUID } from 'crypto';
 import InkindDetails from './beneficiary.inkind.details';
 import { getAttribute, getExtraFields } from './pii/pii.config';
 import { useShowPii } from './pii/use.show.pii';
+import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 type IProps = {
   beneficiary: any;
@@ -73,6 +75,17 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
     : beneficiary?.extras?.phone;
   const extraFields = showPii ? getExtraFields(beneficiary) : [];
 
+  // Long values are cut off; hover shows the rest and the icon copies it.
+  const truncate = (text: string, key: string) =>
+    text.length > 24 ? (
+      <span className="flex items-center gap-2">
+        <TruncatedCell text={text} maxLength={24} />
+        <CopyTooltip value={text} uniqueKey={key} />
+      </span>
+    ) : (
+      text
+    );
+
   const formatExtra = (value: string | number | boolean) => {
     if (typeof value === 'boolean') return value ? tg('YES') : tg('NO');
     return formatDigits(
@@ -106,7 +119,10 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
         {showPii && (
           <DataItem
             label={tg('NAME')}
-            value={String(getAttribute(beneficiary, 'name') ?? tg('N_A'))}
+            value={truncate(
+              String(getAttribute(beneficiary, 'name') ?? tg('N_A')),
+              'name',
+            )}
           />
         )}
         <DataItem
@@ -155,7 +171,7 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
           <DataItem
             key={field.key}
             label={field.label}
-            value={formatExtra(field.value)}
+            value={truncate(formatExtra(field.value), field.key)}
           />
         ))}
       </div>

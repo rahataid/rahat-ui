@@ -19,6 +19,9 @@ interface InKindItem {
   status: string;
 }
 
+const CELL = 'max-w-none px-2 first:pl-4 last:pr-4';
+const NOWRAP_CELL = `${CELL} whitespace-nowrap`;
+
 const InkindDetails = ({
   filteredInkinds,
 }: {
@@ -31,10 +34,12 @@ const InkindDetails = ({
     {
       header: t('INKIND_ITEM'),
       accessorKey: 'inkindName',
+      meta: { className: `${CELL} break-words` },
     },
     {
       header: tg('TYPE'),
       accessorKey: 'inkindType',
+      meta: { className: NOWRAP_CELL },
       cell: ({ row }) => {
         const type = row.original.inkindType;
         return (
@@ -47,6 +52,7 @@ const InkindDetails = ({
     {
       header: t('ASSIGNED'),
       accessorKey: 'assignedAmount',
+      meta: { className: CELL },
       cell: ({ row }) => {
         const assigned = row.original.assignedAmount;
         return <>{assigned != null ? formatNum(assigned) : '-'}</>;
@@ -55,21 +61,24 @@ const InkindDetails = ({
     {
       header: t('REDEEMED'),
       accessorKey: 'redeemedAmount',
+      meta: { className: CELL },
       cell: ({ row }) => <>{formatNum(row.original.redeemedAmount)}</>,
     },
     {
       header: t('AVAILABLE'),
       accessorKey: 'availableAmount',
+      meta: { className: CELL },
       cell: ({ row }) => <>{formatNum(row.original.availableAmount)}</>,
     },
     {
       header: tg('STATUS'),
       accessorKey: 'status',
+      meta: { className: NOWRAP_CELL },
       cell: ({ row }) => {
         const status = row.original.status;
         return (
-          <Badge className="text-xs w-full">
-            {status === 'REDEEMED' ? t('REDEEMED') : ` ${t('NOT_REDEEMED')}`}
+          <Badge className="text-xs whitespace-nowrap">
+            {status === 'REDEEMED' ? t('REDEEMED') : t('NOT_REDEEMED')}
           </Badge>
         );
       },
@@ -86,7 +95,7 @@ const InkindDetails = ({
   return (
     <>
       <h3 className="text-md font-semibold mb-3">{t('INKIND_BENEFITS')}</h3>
-      <DemoTable table={table} tableHeight="h-[calc(100vh-600px)]" />
+      <DemoTable table={table} tableHeight="max-h-80" fixedLayout={false} />
     </>
   );
 };

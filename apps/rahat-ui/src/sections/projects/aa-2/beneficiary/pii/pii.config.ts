@@ -3,6 +3,7 @@ export const BENEFICIARY_PII_CONFIG = 'BENEFICIARY_PII_CONFIG';
 export type Attribute =
   | 'name'
   | 'phone'
+  | 'age'
   | 'email'
   | 'location'
   | 'wardNo'

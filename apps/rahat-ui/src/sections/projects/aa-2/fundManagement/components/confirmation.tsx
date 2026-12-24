@@ -20,6 +20,8 @@ import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import useBeneficiariesGroupTableColumn from '../../payout/initiatePayout/useBeneficiariesGroupTablecolumn';
 
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
+
 const ErrorInfoPopupModel = dynamic(() => import('./errorInfoPopupModel'));
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
@@ -65,10 +67,11 @@ export default function Confirmation({
   // Handlers goes here
   const cardData = useMemo(
     () => [
-      { label: t('TITLE'), value: reserveTokenPayload.title },
+      { label: t('TITLE'), value: reserveTokenPayload.title, isText: true },
       {
         label: t('BENEFICIARY_GROUP_NAME'),
         value: reserveTokenPayload.beneficiaryName,
+        isText: true,
       },
       {
         label: t('TOTAL_BENEFICIARIES2'),
@@ -182,7 +185,17 @@ export default function Confirmation({
             {cardData.map((i) => (
               <div key={i.label}>
                 <p className="text-sm text-muted-foreground">{i.label}</p>
-                <p className="text-lg font-semibold text-primary">{formatNum(i.value)}</p>
+                {i.isText ? (
+                  <TruncatedCell
+                    text={String(i.value ?? '')}
+                    maxLength={30}
+                    className="text-lg font-semibold text-primary"
+                  />
+                ) : (
+                  <p className="text-lg font-semibold text-primary">
+                    {formatNum(i.value)}
+                  </p>
+                )}
               </div>
             ))}
           </div>

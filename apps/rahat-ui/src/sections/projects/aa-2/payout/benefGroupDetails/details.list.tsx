@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 import {
   useApprovalFlowSettings,
   useCompletePayout,
@@ -356,7 +357,13 @@ export default function BeneficiaryGroupTransactionDetailsList() {
         <div className="mt-4 flex justify-between items-center">
           <div>
             <Heading
-              title={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+              title={
+                <TruncatedCell
+                  text={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+                  maxLength={30}
+                  className="inline-block"
+                />
+              }
               description={tv('LIST_OF_ALL_THE_PAYOUT_TRANSACTION')}
               status={translateValue(tg, payout?.status, {
                 fallbackStyle: 'raw',

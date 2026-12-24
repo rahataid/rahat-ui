@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
-import { useGroupsReservedFunds, usePagination } from '@rahat-ui/query';
+import {
+  useApprovalFlowSettings,
+  useGroupsReservedFunds,
+  useLatestApprovals,
+  usePagination,
+} from '@rahat-ui/query';
 import {
   ColumnFiltersState,
   getCoreRowModel,
@@ -52,7 +57,19 @@ export default function FundManagementList() {
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
 
-  const columns = useFundManagementTableColumns();
+  const rows = groupsFundsData?.response?.data;
+  const approvalFlow = useApprovalFlowSettings(projectId);
+  const approvals = useLatestApprovals(
+    projectId,
+    'DISBURSEMENT',
+    (rows ?? []).map((row: { uuid: string }) => row.uuid),
+  );
+  const showApproval =
+    approvalFlow.isEnabledFor('DISBURSEMENT') || approvals.byEntity.size > 0;
+  const columns = useFundManagementTableColumns({
+    approvals: approvals.byEntity,
+    showApproval,
+  });
 
   const metaData = useMemo(() => {
     const meta = groupsFundsData?.response?.meta;
@@ -84,13 +101,13 @@ export default function FundManagementList() {
 
   return (
     <div className="">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <Heading
           title={t('FUND_MANAGEMENT_LIST')}
           titleStyle="text-lg"
           description={t('LIST_OF_ALL_THE_FUNDS_CREATED')}
         />
-        <DisburseButton />
+        {/* <DisburseButton /> */}
       </div>
       <SearchInput
         className="w-full mb-2"
@@ -104,6 +121,7 @@ export default function FundManagementList() {
       <DemoTable
         table={table}
         tableHeight="h-[calc(100vh-420px)]"
+        tableClassName="min-w-[1000px]"
         loading={isLoading}
         message={t('NO_FUND_MANAGEMENT_LIST_AVAILABLE')}
       />

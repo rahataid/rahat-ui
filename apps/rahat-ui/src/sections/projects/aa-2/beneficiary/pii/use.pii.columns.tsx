@@ -22,9 +22,11 @@ export function useBeneficiaryAttributeColumns(
 
   const format = (attribute: Attribute, value?: string | number) => {
     if (value === undefined) return tg('N_A');
-    if (attribute === 'name')
-      return <TruncatedCell text={String(value)} maxLength={20} />;
-    if (attribute === 'phone') return formatPhone(String(value));
+    if (attribute === 'name' || attribute === 'phone') {
+      const text =
+        attribute === 'phone' ? formatPhone(String(value)) : String(value);
+      return <TruncatedCell text={text} maxLength={20} />;
+    }
     return translateValue(tg, value, { fallbackStyle: 'raw' });
   };
 

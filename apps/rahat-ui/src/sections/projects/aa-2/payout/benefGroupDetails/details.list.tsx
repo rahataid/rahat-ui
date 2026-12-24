@@ -59,6 +59,7 @@ import PayoutConfirmationDialog from './payoutTriggerConfirmationModel';
 import { ApprovalPanel, ApprovalSignButtons, approvalGate } from '../../approvals';
 import OtpConfirmDialog from './otpConfirmDialog';
 import useBeneficiaryGroupDetailsLogColumns from './useBeneficiaryGroupDetailsLogColumns';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import PayoutTimeline from './payout.timeline';
 import * as XLSX from 'xlsx';
 import { ONE_TOKEN_VALUE } from 'apps/rahat-ui/src/constants/aa.constants';
@@ -135,7 +136,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const [singleRetryUuid, setSingleRetryUuid] = React.useState<UUID | null>(
     null,
   );
-  const columns = useBeneficiaryGroupDetailsLogColumns(
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.Beneficiary);
+  const logColumns = useBeneficiaryGroupDetailsLogColumns(
     payout?.type,
     (uuid: UUID) => {
       setSingleRetryUuid(uuid);
@@ -200,7 +202,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const table = useReactTable({
     manualPagination: true,
     data: payoutlogs?.data || [],
-    columns,
+    columns: [...piiColumns, ...logColumns],
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -724,6 +726,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               table={table}
               loading={payoutLogsLoading}
               tableHeight="h-[max(280px,calc(100vh-600px))]"
+              // Scroll sideways rather than squeeze the extra columns.
+              tableClassName={piiColumns.length ? 'min-w-[880px]' : ''}
             />
 
             <CustomPagination

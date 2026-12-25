@@ -35,6 +35,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.FUND_MANAGEMENT]: [ACTIONS.READ],
+      [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
     },
   },
   {
@@ -46,6 +47,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.INKIND]: [ACTIONS.READ],
+      [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
     },
   },
   {
@@ -57,6 +59,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.PAYOUT]: [ACTIONS.READ],
+      [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
     },
   },
   {
@@ -91,6 +94,10 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
+      [SUBJECTS.PHASE]: [ACTIONS.READ],
+      [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.STAKEHOLDER]: [ACTIONS.READ],
+      [SUBJECTS.TRIGGER]: [ACTIONS.READ],
     },
   },
   {
@@ -102,6 +109,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requiresInProject: {
       [SUBJECTS.ACTIVITY]: [ACTIONS.READ],
       [SUBJECTS.TRIGGER]: [ACTIONS.READ],
+      [SUBJECTS.PHASE]: [ACTIONS.READ],
     },
   },
 

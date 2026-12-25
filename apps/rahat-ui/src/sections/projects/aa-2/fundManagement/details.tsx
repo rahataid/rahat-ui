@@ -120,6 +120,7 @@ export default function FundManagementDetail() {
           entityType="DISBURSEMENT"
           latest={approval}
           loading={approvals.isLoading}
+          started={!!data.status && data.status !== 'NOT_DISBURSED'}
         />
       )}
 

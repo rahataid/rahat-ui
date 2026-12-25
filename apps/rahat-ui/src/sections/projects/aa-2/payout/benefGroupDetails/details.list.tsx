@@ -573,6 +573,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
             entityType="PAYOUT"
             latest={approval}
             loading={approvals.isLoading}
+            started={!!payout?.status && payout.status !== 'NOT_STARTED'}
           />
         </div>
 

@@ -1,15 +1,6 @@
 export const BENEFICIARY_PII_CONFIG = 'BENEFICIARY_PII_CONFIG';
 
-export type Attribute =
-  | 'name'
-  | 'phone'
-  | 'age'
-  | 'email'
-  | 'location'
-  | 'wardNo'
-  | 'bankedStatus'
-  | 'phoneStatus'
-  | 'internetStatus';
+export type Attribute = 'name' | 'phone' | 'age';
 
 /** Personal data is shown only when the project setting explicitly says so. */
 export function isPiiVisible(settingValue: unknown): boolean {
@@ -21,8 +12,6 @@ export function isPiiVisible(settingValue: unknown): boolean {
   return String(showPii).trim().toLowerCase() === 'true';
 }
 
-const EXTRAS_FIRST: Attribute[] = ['name', 'phone', 'email'];
-
 export function getAttribute(
   beneficiary: any,
   attribute: Attribute,
@@ -30,19 +19,16 @@ export function getAttribute(
   const { pii, projectData, extras } = beneficiary ?? {};
   // Lists call the personal record `piiData`; group members call it `pii`.
   const piiData = beneficiary?.piiData ?? pii;
-  const key = attribute === 'wardNo' ? 'ward_no' : attribute;
   // Imported fields sit in `extras`, on the row or on the merged records.
   const allExtras = [extras, projectData?.extras, piiData?.extras];
 
   const sources =
-    attribute === 'wardNo'
-      ? allExtras
-      : EXTRAS_FIRST.includes(attribute)
-      ? [...allExtras, piiData, projectData, beneficiary]
-      : [projectData, ...allExtras, beneficiary];
+    attribute === 'age'
+      ? [projectData, ...allExtras, beneficiary]
+      : [...allExtras, piiData, projectData, beneficiary];
 
   return sources
-    .map((source) => source?.[key])
+    .map((source) => source?.[attribute])
     .find(
       (value) =>
         value !== undefined &&

@@ -21,6 +21,7 @@ import {
 import AccessSectionHeader from './roleAccess/access.section.header';
 import CoreRoleItem from './roleAccess/core.role.item';
 import ProjectAccessItem from './roleAccess/project.access.item';
+import { useLabelDigits } from '../../utils/i18n/number';
 
 type IProps = {
   userDetail: User;
@@ -28,6 +29,7 @@ type IProps = {
 
 export default function UsersRolesTabSplitView({ userDetail }: IProps) {
   const t = useTranslations('USERS_DETAIL');
+  const toLocalDigits = useLabelDigits();
   const tg = useTranslations('GLOBAL');
   const user = useUserStore((state) => state.user);
   const loggedUserRoles = React.useMemo(() => user?.data?.roles, [user]);
@@ -120,7 +122,9 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
               }
               title={t('CORE_ACCESS')}
               hint={t('CORE_ACCESS_HINT')}
-              count={t('PERMISSIONS_COUNT', { count: corePermissionCount })}
+              count={toLocalDigits(
+                t('PERMISSIONS_COUNT', { count: corePermissionCount }),
+              )}
             />
             <div className="divide-y px-4 py-3">
               {coreAssignments.length ? (
@@ -148,7 +152,9 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
               }
               title={t('PROJECT_ACCESS')}
               hint={t('PROJECT_ACCESS_HINT')}
-              count={t('PROJECTS_COUNT', { count: projectAssignments.length })}
+              count={toLocalDigits(
+                t('PROJECTS_COUNT', { count: projectAssignments.length }),
+              )}
             />
             <div className="divide-y">
               {projectAssignments.length ? (

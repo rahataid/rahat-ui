@@ -50,6 +50,7 @@ export const defaultNavConfig: NavConfigDB = {
       title: 'Project Beneficiaries',
       path: 'beneficiary',
       icon: 'UsersRound',
+      subject: SUBJECTS.PROJECT_BENEFICIARY,
     },
     {
       title: 'Stakeholders',

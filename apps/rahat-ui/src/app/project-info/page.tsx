@@ -6,7 +6,7 @@ import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
 
 export default function ProjectInfoPage() {
   return (
-    <GlobalPermissionGuard action={ACTIONS.READ} subject={SUBJECTS.SETTINGS}>
+    <GlobalPermissionGuard action={ACTIONS.VIEW} subject={SUBJECTS.SETTINGS}>
       <ListProject />
     </GlobalPermissionGuard>
   );

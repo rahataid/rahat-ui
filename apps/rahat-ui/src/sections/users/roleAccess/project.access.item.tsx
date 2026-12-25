@@ -6,6 +6,7 @@ import { ActiveUserRole } from '../use.user.active.roles';
 import { PROJECT_SUBJECTS, permissionsOf } from './role.access.utils';
 import PermissionToggle from './permission.toggle';
 import PermissionChips from './permission.chips';
+import { useLabelDigits } from '../../../utils/i18n/number';
 
 type IProps = {
   projectName: string;
@@ -22,6 +23,7 @@ export default function ProjectAccessItem({
   onDelete,
 }: IProps) {
   const t = useTranslations('USERS_DETAIL');
+  const toLocalDigits = useLabelDigits();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -31,7 +33,7 @@ export default function ProjectAccessItem({
           <FolderKanban className="h-4 w-4 shrink-0 text-muted-foreground" />
           <p className="font-medium text-sm truncate">{projectName}</p>
           <Badge variant="secondary">
-            {t('ROLES_COUNT', { count: roles.length })}
+            {toLocalDigits(t('ROLES_COUNT', { count: roles.length }))}
           </Badge>
         </div>
         <PermissionToggle
@@ -50,7 +52,9 @@ export default function ProjectAccessItem({
                   <p className="font-medium text-sm">{a.Role?.name}</p>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-muted-foreground">
-                      {t('PERMISSIONS_COUNT', { count: permissions.length })}
+                      {toLocalDigits(
+                        t('PERMISSIONS_COUNT', { count: permissions.length }),
+                      )}
                     </span>
                     {canDelete && (
                       <Trash2

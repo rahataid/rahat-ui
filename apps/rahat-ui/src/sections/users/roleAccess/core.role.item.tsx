@@ -6,6 +6,7 @@ import { ActiveUserRole } from '../use.user.active.roles';
 import { CORE_SUBJECTS, permissionsOf } from './role.access.utils';
 import PermissionToggle from './permission.toggle';
 import PermissionChips from './permission.chips';
+import { useLabelDigits } from '../../../utils/i18n/number';
 
 type IProps = {
   assignment: ActiveUserRole;
@@ -20,6 +21,7 @@ export default function CoreRoleItem({
   onDelete,
 }: IProps) {
   const t = useTranslations('USERS_DETAIL');
+  const toLocalDigits = useLabelDigits();
   const [isOpen, setIsOpen] = useState(false);
   const permissions = permissionsOf(assignment, CORE_SUBJECTS);
 
@@ -31,7 +33,9 @@ export default function CoreRoleItem({
             {assignment.Role?.name}
           </p>
           <Badge variant="secondary">
-            {t('PERMISSIONS_COUNT', { count: permissions.length })}
+            {toLocalDigits(
+              t('PERMISSIONS_COUNT', { count: permissions.length }),
+            )}
           </Badge>
         </div>
         <div className="flex items-center gap-3">

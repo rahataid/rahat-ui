@@ -4640,6 +4640,7 @@
     "ISSUE_INVALID_EMAIL": "तह {level} मा अमान्य इमेल छ: {email}",
     "ISSUE_TOO_MANY_LAYERS": "बढीमा {max} तह राख्नुहोस्",
     "FIX_APPROVAL_FLOW": "सेभ गर्नुअघि स्वीकृति प्रक्रियाका सेटिङ सच्याउनुहोस्",
+    "NO_PERMISSION": "तपाईंसँग स्वीकृत गर्ने अनुमति छैन",
     "WAITING_FOR_ROLE": "{label} ({role}) को प्रतीक्षामा",
     "PAYOUT_WAITING_HINT": "स्वीकृतिको प्रतीक्षामा। अन्तिम तहले स्वीकृत गरेपछि मात्र अगाडि बढ्छ।",
     "PAYOUT_REJECTED_HINT": "यो भुक्तानी स्वीकृतिका क्रममा अस्वीकृत भयो",

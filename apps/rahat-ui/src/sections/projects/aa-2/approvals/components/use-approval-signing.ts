@@ -62,6 +62,9 @@ export function useApprovalSigning(
   const isOpen = request?.status === 'PENDING' && !!waitingLayer;
   const isLayerApprover = isOpen && !!detail.data?.viewer?.isLayerApprover;
   const canSign = isOpen && !!detail.data?.viewer?.canSign;
+  // Covers every reason (no permission or role, requester, already signed),
+  // but not a request whose detail failed to load.
+  const cannotSign = isOpen && !!detail.data && !canSign;
 
   return {
     request,
@@ -75,5 +78,6 @@ export function useApprovalSigning(
     alreadySigned,
     isOpen,
     canSign,
+    cannotSign,
   };
 }

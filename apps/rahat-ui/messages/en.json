@@ -4647,6 +4647,7 @@
     "ISSUE_INVALID_EMAIL": "Layer {level} has an invalid email: {email}",
     "ISSUE_TOO_MANY_LAYERS": "Use at most {max} layers",
     "FIX_APPROVAL_FLOW": "Fix the approval flow settings before saving",
+    "NO_PERMISSION": "You do not have approve permission",
     "WAITING_FOR_ROLE": "Waiting for {label} ({role})",
     "PAYOUT_WAITING_HINT": "Waiting for approval. This can go ahead once the last layer approves.",
     "PAYOUT_REJECTED_HINT": "This payout was rejected during approval",

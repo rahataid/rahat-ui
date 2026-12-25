@@ -8,6 +8,7 @@ import {
   useRejectRequest,
 } from '@rahat-ui/query';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
+import { Lock } from 'lucide-react';
 import { ApprovalDecisionDialog } from './approval-decision-dialog';
 import { useApprovalSigning } from './use-approval-signing';
 
@@ -31,13 +32,19 @@ export function ApprovalSignButtons({ projectUUID, request }: Props) {
   const label = signing.waitingLayer?.label;
   const role = signing.waitingLayer?.role;
   if (!signing.canSign) {
+    const waiting =
+      label && role
+        ? t('WAITING_FOR_ROLE', { label, role })
+        : label
+          ? t('WAITING_FOR', { label })
+          : t('STATE_WAITING');
+
+    if (signing.cannotSign) {
+      return <NoPermissionNotice title={t('NO_PERMISSION')} text={waiting} />;
+    }
     return (
       <Button variant="outline" disabled>
-        {label && role
-          ? t('WAITING_FOR_ROLE', { label, role })
-          : label
-            ? t('WAITING_FOR', { label })
-            : t('STATE_WAITING')}
+        {waiting}
       </Button>
     );
   }
@@ -75,5 +82,19 @@ export function ApprovalSignButtons({ projectUUID, request }: Props) {
         onConfirm={decide}
       />
     </>
+  );
+}
+
+function NoPermissionNotice({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-md border bg-white px-3 py-2">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+        <Lock size={16} />
+      </span>
+      <div>
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
+      </div>
+    </div>
   );
 }

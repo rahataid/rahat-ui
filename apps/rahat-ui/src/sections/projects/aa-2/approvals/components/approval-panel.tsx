@@ -32,6 +32,7 @@ type Props = {
   entityType: ApprovalEntityType;
   latest?: ApprovalRequest;
   loading?: boolean;
+  started?: boolean;
 };
 
 type HistoryState = Exclude<StepState, 'NOT_REACHED'>;
@@ -67,6 +68,7 @@ export function ApprovalPanel({
   entityType,
   latest,
   loading,
+  started,
 }: Props) {
   const {
     request,
@@ -82,6 +84,10 @@ export function ApprovalPanel({
 
   if (loading || isLoading) return <ApprovalPanelSkeleton />;
   if (!request && (entityType === 'PAYOUT' || !flow.isEnabledFor(entityType))) {
+    return null;
+  }
+  // It already ran without approval, so there is nothing to show.
+  if (started && !approvalHistory(request, layers, decisions).length) {
     return null;
   }
 

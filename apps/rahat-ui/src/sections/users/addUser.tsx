@@ -7,13 +7,6 @@ import { usePhoneCountrySelectProps } from 'apps/rahat-ui/src/utils/i18n/phone';
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectValue,
-} from '@rahat-ui/shadcn/src/components/ui/select';
 import { useRoleList, useSettingsStore } from '@rahat-ui/query';
 import { resolveBackendErrorMessage } from '@rahat-ui/query/utils/i18n/backend-error';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
@@ -41,16 +34,14 @@ import { Gender } from '@rahataid/sdk/enums';
 import { useUserCreate } from '@rumsan/react-query';
 import Swal from 'sweetalert2';
 import { cn } from '@rahat-ui/shadcn/src';
-import {
-  FormInput,
-  FormSelectTrigger,
-  UnsavedChangesDialog,
-} from 'apps/rahat-ui/src/common';
+import { FormInput, UnsavedChangesDialog } from 'apps/rahat-ui/src/common';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import { UUID } from 'crypto';
 import ProjectCheckboxList from './project.checkbox.list';
+import DropdownSearch from 'apps/rahat-ui/src/common/search.dropdown';
 import { useAssigToMultipleProjects } from './use.user.add.project.role';
+import { formatRoleName } from '../../utils/role.name';
 
 export default function AddUser() {
   const t = useTranslations('USERS_ADD');
@@ -345,29 +336,21 @@ export default function AddUser() {
                 render={({ field }) => {
                   return (
                     <FormItem>
-                      <Select
-                        onValueChange={(value) => {
-                          field.onChange([value]);
-                        }}
-                        value={field.value[0] ?? ''}
-                      >
-                        <FormLabel required>{t('USER_ROLE')}</FormLabel>
-                        <FormControl>
-                          <FormSelectTrigger value={field.value[0]}>
-                            <SelectValue placeholder={t('SELECT_USER_ROLE')} />
-                          </FormSelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectGroup>
-                            {roleData?.data &&
-                              roleData?.data?.map((role: any) => (
-                                <SelectItem value={role.name} key={role.id}>
-                                  {role.name}
-                                </SelectItem>
-                              ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel required>{t('USER_ROLE')}</FormLabel>
+                      <DropdownSearch
+                        selectedLabel={field.value[0]}
+                        placeholder={t('SELECT_USER_ROLE')}
+                        searchPlaceholder={t('SEARCH_USER_ROLE')}
+                        emptyMessage={t('NO_USER_ROLE_FOUND')}
+                        options={
+                          roleData?.data?.map((role: any) => ({
+                            label: formatRoleName(role.name),
+                            value: role.name,
+                            data: role,
+                          })) ?? []
+                        }
+                        onSelect={(role) => field.onChange([role.name])}
+                      />
                       <FormMessage />
                     </FormItem>
                   );

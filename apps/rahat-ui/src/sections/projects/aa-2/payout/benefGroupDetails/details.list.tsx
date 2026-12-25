@@ -42,7 +42,6 @@ import { UUID } from 'crypto';
 import {
   ChevronDown,
   CircleCheckBig,
-  CloudDownload,
   CloudUpload,
   Landmark,
   RotateCcw,
@@ -57,6 +56,7 @@ import {
 import PayoutConfirmationDialog from './payoutTriggerConfirmationModel';
 import { ApprovalPanel, ApprovalSignButtons, approvalGate } from '../../approvals';
 import OtpConfirmDialog from './otpConfirmDialog';
+import DownloadLogsButton from './downloadLogsButton';
 import useBeneficiaryGroupDetailsLogColumns from './useBeneficiaryGroupDetailsLogColumns';
 import PayoutTimeline from './payout.timeline';
 import * as XLSX from 'xlsx';
@@ -539,30 +539,14 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                     </TooltipWrapper>
                   </Can>
                 )}
-              {payout?.type === 'VENDOR' && (
-                <Button
-                  className={`gap-2 text-sm ${payoutlogs?.data?.length === 0 && 'hidden'
-                    }`}
-                  onClick={handleDownloadPdf}
-                  disabled={pdfDownloading}
-                  variant={'outline'}
-                >
-                  <CloudDownload
-                    className={`w-4 h-4 ${pdfDownloading ? 'animate-spin' : ''
-                      }`}
-                  />
-                  {tv('DOWNLOAD_PAYOUT_PDF')}
-                </Button>
-              )}
-              <Button
-                className={`gap-2 text-sm ${payoutlogs?.data?.length === 0 && 'hidden'
-                  }`}
-                onClick={handleDownload}
-                variant={'outline'}
-              >
-                <CloudDownload className={`w-4 h-4`} />
-                {tv('DOWNLOAD_PAYOUT_LOGS')}
-              </Button>
+              <DownloadLogsButton
+                className={payoutlogs?.data?.length === 0 ? 'hidden' : ''}
+                onDownloadExcel={handleDownload}
+                onDownloadPdf={
+                  payout?.type === 'VENDOR' ? handleDownloadPdf : undefined
+                }
+                isDownloading={pdfDownloading}
+              />
             </div>
           }
         </div>

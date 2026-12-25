@@ -61,27 +61,31 @@ export default function SideNav() {
                     <span className="sr-only">{getTitle(item.title)}</span>
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right">{getTitle(item.title)}</TooltipContent>
+                <TooltipContent side="right">
+                  {getTitle(item.title)}
+                </TooltipContent>
               </Tooltip>
             );
           })}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-full transition-colors md:h-8 md:w-8 
-                text-muted-foreground hover:text-foreground"
-              >
-                <Ellipsis
-                  className="cursor-pointer"
-                  onClick={(e) => {
-                    setMore(!more);
-                  }}
-                />
-                <span className="sr-only">{t('MORE')}</span>
-              </div>
-            </TooltipTrigger>
-            <TooltipContent side="right">{t('MORE')}</TooltipContent>
-          </Tooltip>
+          {subData.length > 0 && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors md:h-8 md:w-8 
+                  text-muted-foreground hover:text-foreground"
+                >
+                  <Ellipsis
+                    className="cursor-pointer"
+                    onClick={(e) => {
+                      setMore(!more);
+                    }}
+                  />
+                  <span className="sr-only">{t('MORE')}</span>
+                </div>
+              </TooltipTrigger>
+              <TooltipContent side="right">{t('MORE')}</TooltipContent>
+            </Tooltip>
+          )}
           {more &&
             subData.map((item) => {
               const isActive = item.path.split('/')[1] === activePath;
@@ -105,14 +109,16 @@ export default function SideNav() {
                       <span className="sr-only">{getTitle(item.title)}</span>
                     </Link>
                   </TooltipTrigger>
-                  <TooltipContent side="right">{getTitle(item.title)}</TooltipContent>
+                  <TooltipContent side="right">
+                    {getTitle(item.title)}
+                  </TooltipContent>
                 </Tooltip>
               );
             })}
         </nav>
 
         {/* Settings icon at the bottom */}
-        <GlobalCan action={ACTIONS.READ} subject={SUBJECTS.SETTINGS}>
+        <GlobalCan action={ACTIONS.VIEW} subject={SUBJECTS.SETTINGS}>
           <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
             <Tooltip>
               <TooltipTrigger asChild>

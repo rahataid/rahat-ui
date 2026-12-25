@@ -144,13 +144,17 @@ export default function Confirmation({
             {cardData.map((i) => (
               <div key={i.label}>
                 <p className="text-sm text-muted-foreground">{i.label}</p>
-                <p className="text-lg font-semibold text-primary">{formatNum(i.value)}</p>
+                <p className="text-lg font-semibold text-primary">
+                  {formatNum(i.value)}
+                </p>
               </div>
             ))}
           </div>
           {payoutData && payoutData.method && (
             <div className="mt-3 pt-3 border-t">
-              <p className="font-semibold text-sm mb-2">{t('PAYOUT_DETAILS')}</p>
+              <p className="font-semibold text-sm mb-2">
+                {t('PAYOUT_DETAILS')}
+              </p>
               <div className="flex flex-col space-y-2">
                 <div>
                   <p className="text-sm text-muted-foreground">{t('METHOD')}</p>
@@ -168,7 +172,9 @@ export default function Confirmation({
                 )}
                 {payoutData.vendor?.name && (
                   <div>
-                    <p className="text-sm text-muted-foreground">{t('VENDOR_LABEL')}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t('VENDOR_LABEL')}
+                    </p>
                     <p className="text-base font-semibold text-primary">
                       {payoutData.vendor.name}
                     </p>

@@ -85,12 +85,13 @@ export const defaultNavigations = [
     path: paths.dashboard.vendor,
     icon: 'Landmark',
   },
-];
-
-export const defaultSubNavigations = [
   {
     title: 'Users',
     path: paths.user.root,
     icon: 'Users',
   },
 ];
+
+// Users moved to the main nav; the "More" menu now only holds items
+// added from app settings (SUBDATA)
+export const defaultSubNavigations: typeof defaultNavigations = [];

@@ -17,6 +17,7 @@ import React, { useState } from 'react';
 import { Switch } from '@rahat-ui/shadcn/src/components/ui/switch';
 import { useCreateRole } from '@rahat-ui/query';
 import { useTranslations } from 'next-intl';
+import { toRoleName } from '../../../utils/role.name';
 
 export default function AddRoles() {
   const t = useTranslations('USERS_ROLES_PERMISSIONS');
@@ -64,7 +65,7 @@ export default function AddRoles() {
   });
 
   const handleCreateRole = async (data: z.infer<typeof FormSchema>) => {
-    const validateRoleName = data.roleName.split(' ').join('');
+    const validateRoleName = toRoleName(data.roleName);
     createRole.mutateAsync({
       name: validateRoleName,
       isSystem: data?.isSystem,

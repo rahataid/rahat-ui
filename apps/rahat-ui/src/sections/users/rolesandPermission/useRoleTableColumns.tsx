@@ -8,6 +8,7 @@ import RoleDetail from './roleDetail';
 import { useSecondPanel } from 'apps/rahat-ui/src/providers/second-panel-provider';
 import { Badge } from '@rahat-ui/shadcn/src/components/ui/badge';
 import { useDateFormat } from 'apps/rahat-ui/src/utils/i18n/date';
+import { formatRoleName } from '../../../utils/role.name';
 
 export const useRoleTableColumns = () => {
   const tg = useTranslations('GLOBAL');
@@ -19,12 +20,14 @@ export const useRoleTableColumns = () => {
     {
       accessorKey: 'name',
       header: tg('NAME'),
-      cell: ({ row }) => <div>{row.getValue('name')}</div>,
+      cell: ({ row }) => <div>{formatRoleName(row.getValue('name'))}</div>,
     },
     {
       accessorKey: 'isSystem',
       header: t('IS_SYSTEM'),
-      cell: ({ row }) => <Badge>{row.original.isSystem ? tg('YES') : tg('NO')}</Badge>,
+      cell: ({ row }) => (
+        <Badge>{row.original.isSystem ? tg('YES') : tg('NO')}</Badge>
+      ),
     },
     {
       accessorKey: 'createdAt',

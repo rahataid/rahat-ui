@@ -35,6 +35,7 @@ import ProjectPermissionsCard from './rolesandPermission/ProjectPermissionsCard'
 import React from 'react';
 import Swal from 'sweetalert2';
 import { useUserRoleCreate } from '@rumsan/react-query';
+import { toRoleName } from '../../utils/role.name';
 
 export default function UserAddRoleView() {
   const t = useTranslations('USERS_ADD_ROLE');
@@ -155,6 +156,7 @@ export default function UserAddRoleView() {
       );
     const k = {
       ...validateData,
+      name: toRoleName(validateData.name),
       permissions: sanitizedPerms,
     };
 

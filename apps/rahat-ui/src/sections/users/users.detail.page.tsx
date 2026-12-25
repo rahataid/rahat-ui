@@ -6,17 +6,8 @@ import HeaderWithBack from '../projects/components/header.with.back';
 import { useParams, useRouter } from 'next/navigation';
 import { UUID } from 'crypto';
 import CoreBtnComponent from '../../components/core.btn';
-import SearchInput from '../projects/components/search.input';
-import DemoTable from '../../components/table';
-import { useUsersRolesTableColumns } from './use.users.roles.table.columns';
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import {
-  useUserStore,
-  useUserRoleList,
-  useUserRemove,
-  useUserGet,
-} from '@rumsan/react-query';
-import AssignRoleDialog from './assign.role.dialog';
+import { useUserRemove, useUserGet } from '@rumsan/react-query';
+import UsersRolesTabSplitView from './users.roles.tab.split.view';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,15 +33,8 @@ export default function UsersDetailPage() {
   const { id } = useParams() as { id: UUID };
   const router = useRouter();
 
-  const { user } = useUserStore((state) => ({
-    user: state.user,
-  }));
-  const loggedUserRoles = React.useMemo(() => user?.data?.roles, [user]);
-
   const { data: userDetail } = useUserGet(id);
   const User = React.useMemo(() => userDetail?.data, [userDetail?.data]);
-
-  const { data: roleList, isLoading } = useUserRoleList(id);
 
   const removeUser = useUserRemove();
 
@@ -61,14 +45,6 @@ export default function UsersDetailPage() {
     navigator.clipboard.writeText(walletAddress);
     setWalletAddressCopied(walletAddress);
   };
-
-  const columns = useUsersRolesTableColumns({ loggedUserRoles, userUUID: id });
-  const table = useReactTable({
-    manualPagination: true,
-    data: roleList?.data || [],
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
 
   const deleteUser = () => {
     removeUser.mutate(id, {
@@ -155,15 +131,23 @@ export default function UsersDetailPage() {
             </p>
           </div>
           <div>
-            <h1 className="text-md text-muted-foreground">{tg('PHONE_NUMBER')}</h1>
-            <p className="font-medium">{formatPhone(User?.phone) || tg('N_A')}</p>
+            <h1 className="text-md text-muted-foreground">
+              {tg('PHONE_NUMBER')}
+            </h1>
+            <p className="font-medium">
+              {formatPhone(User?.phone) || tg('N_A')}
+            </p>
           </div>
           <div>
-            <h1 className="text-md text-muted-foreground">{tg('EMAIL_ADDRESS')}</h1>
+            <h1 className="text-md text-muted-foreground">
+              {tg('EMAIL_ADDRESS')}
+            </h1>
             <p className="font-medium">{User?.email || tg('N_A')}</p>
           </div>
           <div>
-            <h1 className="text-md text-muted-foreground">{tg('WALLET_ADDRESS')}</h1>
+            <h1 className="text-md text-muted-foreground">
+              {tg('WALLET_ADDRESS')}
+            </h1>
             <div
               className="flex items-center space-x-2 cursor-pointer"
               onClick={() => clickToCopy(User?.wallet as string)}
@@ -179,27 +163,9 @@ export default function UsersDetailPage() {
             </div>
           </div>
         </div>
-        <div className="mt-4 text-lg">
-          <h1 className="font-medium mb-4">{t('USER_ROLES')}</h1>
-          <div className="border rounded-md p-4">
-            <div className="flex space-x-2">
-              <SearchInput
-                className="w-full"
-                name={tg('ROLE')}
-                onSearch={() => undefined}
-                isDisabled
-              />
-              {(loggedUserRoles?.includes('Admin') ||
-                loggedUserRoles?.includes('Manager')) && (
-                <AssignRoleDialog userDetails={User as User} />
-              )}
-            </div>
-            <DemoTable
-              table={table}
-              tableHeight="h-[calc(100vh-517px)]"
-              loading={isLoading}
-            />
-          </div>
+        {/* Same User Roles view as the side panel (Core / Project access) */}
+        <div className="mt-4 border rounded-md">
+          {User && <UsersRolesTabSplitView userDetail={User as User} />}
         </div>
       </div>
     </>

@@ -36,6 +36,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requiresInProject: {
       [SUBJECTS.FUND_MANAGEMENT]: [ACTIONS.READ],
       [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.VENDOR]: [ACTIONS.READ],
     },
   },
   {

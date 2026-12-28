@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { z } from 'zod';
 import {
   Dialog,
@@ -53,8 +53,10 @@ import { formatRoleName } from '../../utils/role.name';
 
 type IProps = {
   userDetails: User;
+  /** Custom trigger; defaults to the "+ Assign Role" button */
+  trigger?: React.ReactNode;
 };
-export default function AssignRoleDialog({ userDetails }: IProps) {
+export default function AssignRoleDialog({ userDetails, trigger }: IProps) {
   const t = useTranslations('USERS_DETAIL');
   const tg = useTranslations('GLOBAL');
   const tb = useTranslations();
@@ -197,15 +199,19 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger>
-        <CoreBtnComponent
-          className="text-primary hover:text-primary"
-          variant="ghost"
-          name={t('ASSIGN_ROLE')}
-          Icon={Plus}
-          handleClick={() => undefined}
-        />
-      </DialogTrigger>
+      {trigger ? (
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+      ) : (
+        <DialogTrigger>
+          <CoreBtnComponent
+            className="text-primary hover:text-primary"
+            variant="ghost"
+            name={t('ASSIGN_ROLE')}
+            Icon={Plus}
+            handleClick={() => undefined}
+          />
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader className="mb-2">
           <DialogTitle>{t('ASSIGN_ROLE')}</DialogTitle>

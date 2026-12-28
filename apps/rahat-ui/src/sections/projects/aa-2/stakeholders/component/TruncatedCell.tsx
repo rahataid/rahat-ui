@@ -5,6 +5,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/tooltip';
+import { useRef, useState } from 'react';
 
 interface TruncatedCellProps {
   text: string;
@@ -19,43 +20,42 @@ export function TruncatedCell({
   truncateByWidth = false,
   className = '',
 }: TruncatedCellProps) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [isClipped, setIsClipped] = useState(false);
+
   if (!text) return null;
 
-  if (truncateByWidth) {
-    return (
-      <TooltipProvider >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className={cn('block truncate cursor-pointer', className)}>
-              {text}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent className="rounded-sm max-w-[400px]">
-            <p className="whitespace-pre-line [overflow-wrap:anywhere] text-[clamp(10px,0.9vw,14px)] font-normal leading-snug">
-              {text}
-            </p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  }
-
-  const shouldTruncate = text.length > maxLength;
-  const displayText = shouldTruncate ? `${text.slice(0, maxLength)}...` : text;
-
-  if (!shouldTruncate) {
-    return <span className={cn('block truncate', className)}>{text}</span>;
-  }
+  const isShortened = !truncateByWidth && text.length > maxLength;
+  const measure = () => {
+    const el = ref.current;
+    const clipped = !!el && el.scrollWidth > el.clientWidth;
+    setIsClipped(clipped);
+    return isShortened || clipped;
+  };
 
   return (
     <TooltipProvider>
-      <Tooltip>
+      <Tooltip open={open} onOpenChange={(next) => setOpen(next && measure())}>
         <TooltipTrigger asChild>
-          <span className={cn('block cursor-pointer truncate', className)}>
-            {displayText}
+          <span
+            ref={ref}
+            onPointerEnter={measure}
+            className={cn(
+              'block truncate',
+              (isShortened || isClipped) && 'cursor-pointer',
+              className,
+            )}
+          >
+            {isShortened ? `${text.slice(0, maxLength)}...` : text}
           </span>
         </TooltipTrigger>
-        <TooltipContent className="rounded-sm max-w-[200px]">
+        <TooltipContent
+          className={cn(
+            'rounded-sm',
+            truncateByWidth ? 'max-w-[400px]' : 'max-w-[200px]',
+          )}
+        >
           <p className="whitespace-pre-line [overflow-wrap:anywhere] text-[clamp(10px,0.9vw,14px)] font-normal leading-snug">
             {text}
           </p>

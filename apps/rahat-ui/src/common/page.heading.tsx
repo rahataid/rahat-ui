@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import { useDateFormat } from '../utils/i18n/date';
 
 interface IProps {
-  title: string;
+  title: React.ReactNode;
   description: string;
   updatedAt?: string;
   titleStyle?: string;

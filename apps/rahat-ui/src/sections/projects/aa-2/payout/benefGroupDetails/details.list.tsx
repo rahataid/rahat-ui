@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 import {
   useApprovalFlowSettings,
   useCompletePayout,
@@ -58,6 +59,7 @@ import { ApprovalPanel, ApprovalSignButtons, approvalGate } from '../../approval
 import OtpConfirmDialog from './otpConfirmDialog';
 import DownloadLogsButton from './downloadLogsButton';
 import useBeneficiaryGroupDetailsLogColumns from './useBeneficiaryGroupDetailsLogColumns';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import PayoutTimeline from './payout.timeline';
 import * as XLSX from 'xlsx';
 import { ONE_TOKEN_VALUE } from 'apps/rahat-ui/src/constants/aa.constants';
@@ -134,7 +136,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const [singleRetryUuid, setSingleRetryUuid] = React.useState<UUID | null>(
     null,
   );
-  const columns = useBeneficiaryGroupDetailsLogColumns(
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.Beneficiary);
+  const logColumns = useBeneficiaryGroupDetailsLogColumns(
     payout?.type,
     (uuid: UUID) => {
       setSingleRetryUuid(uuid);
@@ -199,7 +202,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const table = useReactTable({
     manualPagination: true,
     data: payoutlogs?.data || [],
-    columns,
+    columns: [...piiColumns, ...logColumns],
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -356,7 +359,13 @@ export default function BeneficiaryGroupTransactionDetailsList() {
         <div className="mt-4 flex justify-between items-center">
           <div>
             <Heading
-              title={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+              title={
+                <TruncatedCell
+                  text={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+                  maxLength={30}
+                  className="inline-block"
+                />
+              }
               description={tv('LIST_OF_ALL_THE_PAYOUT_TRANSACTION')}
               status={translateValue(tg, payout?.status, {
                 fallbackStyle: 'raw',
@@ -702,6 +711,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               table={table}
               loading={payoutLogsLoading}
               tableHeight="h-[max(280px,calc(100vh-600px))]"
+              // Scroll sideways rather than squeeze the extra columns.
+              tableClassName={piiColumns.length ? 'min-w-[880px]' : ''}
             />
 
             <CustomPagination

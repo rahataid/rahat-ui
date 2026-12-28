@@ -47,6 +47,8 @@ import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 import BeneficiariesGroupTable from './beneficiariesGroupTable';
 import { PaymentDialog } from './payment.dialog';
 import useBeneficiariesGroupTableColumn from './useBeneficiariesGroupTablecolumn';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
+import { useShowPii } from '../../beneficiary/pii/use.show.pii';
 
 export interface PaymentState {
   method: string; // dynamic payout type key
@@ -105,7 +107,12 @@ export default function PaymentInitiation() {
 
   const initiatePayout = useCreatePayout();
 
-  const columns = useBeneficiariesGroupTableColumn();
+  const showPii = useShowPii();
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
+  const walletColumns = useBeneficiariesGroupTableColumn({
+    // Make room for name and phone when they are shown.
+    truncateWallet: showPii,
+  });
 
   const tableData = useMemo(() => {
     const group = formState.group;
@@ -122,6 +129,7 @@ export default function PaymentInitiation() {
     const tokensPerBeneficiary = totalTokens / beneficiaryCount;
 
     return group.groupedBeneficiaries.map((d: any) => ({
+      beneficiary: d?.Beneficiary,
       walletAddress: d?.Beneficiary?.walletAddress,
       assignedTokens: tokensPerBeneficiary,
     }));
@@ -129,7 +137,7 @@ export default function PaymentInitiation() {
 
   const table = useReactTable({
     data: tableData,
-    columns: columns,
+    columns: [...piiColumns, ...walletColumns],
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),

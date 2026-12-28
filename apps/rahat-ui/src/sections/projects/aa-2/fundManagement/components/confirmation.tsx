@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from 'libs/shadcn/src/components/ui/button';
 import { Loader2, UserRound } from 'lucide-react';
-import { NoResult } from 'apps/rahat-ui/src/common';
+import { DemoTable, NoResult } from 'apps/rahat-ui/src/common';
 import { useTranslations } from 'next-intl';
 import {
   useApprovalFlowSettings,
@@ -15,6 +15,12 @@ import { useBoolean } from 'apps/rahat-ui/src/hooks/use-boolean';
 import dynamic from 'next/dynamic';
 import { FundWithPayoutSchema } from 'apps/rahat-ui/src/sections/projects/aa-2/payout/initiatePayout/schemas/payout.validation';
 import { handleBuildPayoutPayload } from 'apps/rahat-ui/src/sections/projects/aa-2/fundManagement/utils/utils';
+
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
+import useBeneficiariesGroupTableColumn from '../../payout/initiatePayout/useBeneficiariesGroupTablecolumn';
+
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 const ErrorInfoPopupModel = dynamic(() => import('./errorInfoPopupModel'));
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
@@ -61,10 +67,11 @@ export default function Confirmation({
   // Handlers goes here
   const cardData = useMemo(
     () => [
-      { label: t('TITLE'), value: reserveTokenPayload.title },
+      { label: t('TITLE'), value: reserveTokenPayload.title, isText: true },
       {
         label: t('BENEFICIARY_GROUP_NAME'),
         value: reserveTokenPayload.beneficiaryName,
+        isText: true,
       },
       {
         label: t('TOTAL_BENEFICIARIES2'),
@@ -90,6 +97,25 @@ export default function Confirmation({
       })),
     [group, reserveTokenPayload.tokenAmountPerBenef],
   );
+
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
+  const walletColumns = useBeneficiariesGroupTableColumn({
+    truncateWallet: true,
+  });
+  const tableData = useMemo(
+    () =>
+      group?.data?.groupedBeneficiaries.map((i: any) => ({
+        beneficiary: i.Beneficiary,
+        walletAddress: i.Beneficiary.walletAddress,
+        assignedTokens: reserveTokenPayload.tokenAmountPerBenef,
+      })) ?? [],
+    [group, reserveTokenPayload.tokenAmountPerBenef],
+  );
+  const table = useReactTable({
+    data: tableData,
+    columns: [...piiColumns, ...walletColumns],
+    getCoreRowModel: getCoreRowModel(),
+  });
 
   const handleSubmit = async () => {
     // Created a helper to build the payload on submit
@@ -128,7 +154,7 @@ export default function Confirmation({
   };
 
   return (
-    <div className="p-2">
+    <div className="p-2 pb-24">
       {reserveTokenForGroups.isPending && (
         <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-background/80">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
@@ -148,14 +174,28 @@ export default function Confirmation({
           {ta('DISBURSEMENT_NEEDS_APPROVAL', { count: approvalLayers })}
         </div>
       )}
-      <div className="flex gap-3 mb-3">
-        <div className="w-[60%] p-3 rounded-md bg-gray-50">
+      <div className="flex flex-col lg:flex-row gap-3 mb-3">
+        <div
+          className={`w-full p-3 rounded-md bg-gray-50 ${
+            piiColumns.length ? 'lg:w-2/5' : 'lg:w-[60%]'
+          }`}
+        >
           <p className="font-semibold text-sm mb-2">{t('FUND_ASSIGNMENT')}</p>
           <div className="flex flex-col space-y-2">
             {cardData.map((i) => (
               <div key={i.label}>
                 <p className="text-sm text-muted-foreground">{i.label}</p>
-                <p className="text-lg font-semibold text-primary">{formatNum(i.value)}</p>
+                {i.isText ? (
+                  <TruncatedCell
+                    text={String(i.value ?? '')}
+                    maxLength={30}
+                    className="text-lg font-semibold text-primary"
+                  />
+                ) : (
+                  <p className="text-lg font-semibold text-primary">
+                    {formatNum(i.value)}
+                  </p>
+                )}
               </div>
             ))}
           </div>
@@ -200,7 +240,11 @@ export default function Confirmation({
           )}
         </div>
 
-        <div className="w-[40%] p-3 rounded-md bg-gray-50">
+        <div
+          className={`w-full min-w-0 p-3 rounded-md bg-gray-50 ${
+            piiColumns.length ? 'lg:w-3/5' : 'lg:w-[40%]'
+          }`}
+        >
           <p className="font-semibold text-sm mb-2">
             {t('BENEFICIARIES_LIST')}
             {benefData?.length ? (
@@ -210,7 +254,14 @@ export default function Confirmation({
             ) : null}
           </p>
           <div className="flex flex-col divide-y">
-            {benefData?.length > 0 ? (
+            {piiColumns.length > 0 ? (
+              <DemoTable
+                table={table}
+                tableHeight="max-h-[400px]"
+                fixedLayout={false}
+                tableClassName="[&_td]:whitespace-nowrap"
+              />
+            ) : benefData?.length > 0 ? (
               benefData?.map((i: any) => (
                 <div
                   key={i.label}

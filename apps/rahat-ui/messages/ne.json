@@ -1,5 +1,8 @@
 {
   "AA_PROJECT": {
+    "BENEFICIARY_PERSONAL_DATA": "लाभग्राहीको व्यक्तिगत विवरण",
+    "CHOOSE_WHETHER_BENEFICIARY_PERSONAL_DATA_IS_SHOWN": "यस परियोजनामा लाभग्राहीको व्यक्तिगत विवरण देखाउने वा नदेखाउने छान्नुहोस्।",
+    "SHOW_PERSONAL_DATA": "व्यक्तिगत विवरण देखाउनुहोस्",
     "MANUAL_SOURCES": "स्रोतहरू (वैकल्पिक)",
     "MANUAL_SOURCES_PLACEHOLDER": "स्रोत टाइप गरी Enter थिच्नुहोस्",
     "MANUAL_SOURCES_HINT": "थप्न Enter थिच्नुहोस्",

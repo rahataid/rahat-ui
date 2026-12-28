@@ -34,6 +34,7 @@ import ForecastTabConfigEditor from './friendly/forecast-tab-config.editor';
 import TriggerTabConfigEditor from './friendly/trigger-tab-config.editor';
 import DashboardTabConfigEditor from './friendly/dashboard-tab-config';
 import ApprovalFlowEditor from './friendly/approval-flow.editor';
+import BeneficiaryPiiConfigEditor from './friendly/beneficiary-pii-config.editor';
 
 type SubmitFn = () => SettingNameValue | null;
 type SubmitRef = React.MutableRefObject<SubmitFn | null>;
@@ -54,6 +55,7 @@ export default function AASettingsView() {
   const triggerTabSubmitRef = useRef<SubmitFn | null>(null);
   const dashboardSubmitRef = useRef<SubmitFn | null>(null);
   const approvalFlowSubmitRef = useRef<SubmitFn | null>(null);
+  const beneficiaryPiiSubmitRef = useRef<SubmitFn | null>(null);
 
   const submitRefs: SubmitRef[] = [
     payoutSubmitRef,
@@ -64,6 +66,7 @@ export default function AASettingsView() {
     triggerTabSubmitRef,
     dashboardSubmitRef,
     approvalFlowSubmitRef,
+    beneficiaryPiiSubmitRef,
   ];
 
   const [pendingSettings, setPendingSettings] = useState<
@@ -122,6 +125,7 @@ export default function AASettingsView() {
         <PayoutTypeConfigEditor submitRef={payoutSubmitRef} />
         <DashboardTabConfigEditor submitRef={dashboardSubmitRef} />
         <ApprovalFlowEditor submitRef={approvalFlowSubmitRef} />
+        <BeneficiaryPiiConfigEditor submitRef={beneficiaryPiiSubmitRef} />
       </div>
 
       <AlertDialog

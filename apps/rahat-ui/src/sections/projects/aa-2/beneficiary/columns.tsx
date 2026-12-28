@@ -8,15 +8,18 @@ import { useTranslations } from 'next-intl';
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
-import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 import TooltipComponent from 'apps/rahat-ui/src/components/tooltip';
+import { useBeneficiaryPiiColumns } from './pii/use.pii.columns';
+import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 
 export const useProjectBeneficiaryTableColumns = () => {
   const router = useRouter();
   const { id } = useParams();
   const tg = useTranslations('GLOBAL');
+  const piiColumns = useBeneficiaryPiiColumns();
 
   const columns: ColumnDef<any>[] = [
+    ...piiColumns,
     {
       accessorKey: 'wallet',
       header: tg('WALLET_ADDRESS'),
@@ -34,15 +37,16 @@ export const useProjectBeneficiaryTableColumns = () => {
       header: tg('GENDER'),
       cell: ({ row }) => {
         const gender =
-          row.original?.projectData?.gender?.trim() ||
-          row.original?.gender?.trim();
+          row.original?.gender?.trim() ||
+          row.original?.projectData?.gender?.trim();
         return (
           <div>
             {translateValue(tg, gender, { fallbackStyle: 'raw' }) || tg('N_A')}
           </div>
         );
-      }
+      },
     },
+
     {
       id: 'actions',
       header: tg('ACTIONS'),

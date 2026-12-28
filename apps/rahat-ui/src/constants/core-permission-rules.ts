@@ -48,6 +48,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requiresInProject: {
       [SUBJECTS.INKIND]: [ACTIONS.READ],
       [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.VENDOR]: [ACTIONS.READ],
     },
   },
   {
@@ -60,6 +61,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     requiresInProject: {
       [SUBJECTS.PAYOUT]: [ACTIONS.READ],
       [SUBJECTS.PROJECT_BENEFICIARY]: [ACTIONS.READ],
+      [SUBJECTS.VENDOR]: [ACTIONS.READ],
     },
   },
   {

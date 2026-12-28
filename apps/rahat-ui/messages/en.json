@@ -1471,6 +1471,10 @@
     "INVALID_EMAIL_ADDRESS": "Invalid email address"
   },
   "USERS_DETAIL": {
+    "ALL_PROJECTS": "All projects",
+    "ALL_PROJECTS_INCLUDING_NEW": "All projects, including new ones",
+    "NEW_PROJECTS_NOT_ADDED": "New projects will no longer be added automatically.",
+    "SELECT_PROJECT_OR_DELETE_ROLE": "Select a project, or delete the role from the table to remove it.",
     "USER_DETAILS": "User details",
     "HERE_IS_A_DETAILED_VIEW_OF": "Here is a detailed view of the selected user",
     "ASSIGN_TO_PROJECT": "Assign to Project",

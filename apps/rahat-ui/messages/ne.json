@@ -4419,6 +4419,10 @@
     "SEARCH_ROLES": "भूमिकाहरू खोज्नुहोस्"
   },
   "USERS_DETAIL": {
+    "ALL_PROJECTS": "सबै परियोजनाहरू",
+    "ALL_PROJECTS_INCLUDING_NEW": "नयाँ सहित सबै परियोजनाहरू",
+    "NEW_PROJECTS_NOT_ADDED": "अबदेखि नयाँ परियोजनाहरू स्वतः थपिने छैनन्।",
+    "SELECT_PROJECT_OR_DELETE_ROLE": "कुनै परियोजना छान्नुहोस्, वा भूमिका हटाउन तालिकाबाट मेटाउनुहोस्।",
     "ASSIGN_ROLE": "भूमिका तोक्नुहोस्",
     "ASSIGN_TO_PROJECT": "परियोजनामा असाइन गर्नुहोस्",
     "ERROR_ASSIGNING_ROLE": "भूमिका तोक्ने क्रममा त्रुटि भयो",

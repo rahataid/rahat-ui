@@ -22,7 +22,7 @@ import {
 } from '@rahat-ui/shadcn/src/components/ui/select';
 import { FormSelectTrigger } from 'apps/rahat-ui/src/common';
 
-import { useRoleList } from '@rumsan/react-query';
+import { useRoleList, useUserRolesRemove } from '@rumsan/react-query';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import CoreBtnComponent from '../../components/core.btn';
 import { Plus } from 'lucide-react';
@@ -49,6 +49,7 @@ import {
 import { ActiveUserRole, useUserActiveRoles } from './use.user.active.roles';
 import { toast } from 'react-toastify';
 import ProjectCheckboxList from './project.checkbox.list';
+import { ALL_PROJECTS, planAllOrSelected } from './project.roles';
 import { formatRoleName } from '../../utils/role.name';
 
 type IProps = {
@@ -69,6 +70,7 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
   const addAdmin = useAddAdmin();
   const assignRole = useUserAssignRole();
   const newAssignRole = useAssigToMultipleProjects();
+  const removeRole = useUserRolesRemove();
 
   const FormSchema = z.object({
     roles: z.array(z.string()).length(1, { message: t('PLEASE_SELECT_ROLE') }),
@@ -93,6 +95,9 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
       .map((activeRole: ActiveUserRole) => activeRole.xrefId as string);
   const selectedRole = form.watch('roles')[0];
   const assignedProjects = assignedProjectsOf(selectedRole);
+  const heldOnAll = assignedProjects.includes(ALL_PROJECTS);
+  const leavingAll =
+    heldOnAll && !form.watch('projects').includes(ALL_PROJECTS);
 
   const isRoleAlreadyAssigned = (roleName: string, xrefId: string | null) => {
     return (activeRoles?.data || []).some(
@@ -102,9 +107,45 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
     );
   };
 
+  // Moving a role to, or away from, all projects. Adds before it removes.
+  const changeAllProjects = async (roleName: string, selected: string[]) => {
+    const uuid = userDetails?.uuid as UUID;
+    const { assign, remove } = planAllOrSelected(
+      selected,
+      assignedProjectsOf(roleName),
+    );
+    if (assign.length > 0) {
+      await newAssignRole.mutateAsync({
+        uuid,
+        data: {
+          roles: assign.map((xrefId) => ({ name: roleName, xrefId })),
+        },
+      });
+    }
+    for (const xrefId of remove) {
+      await removeRole.mutateAsync({
+        uuid,
+        roles: [roleName],
+        xrefId: xrefId as UUID,
+      });
+    }
+    form.reset();
+    setOpen(false);
+  };
+
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     const roleName = data.roles[0];
     const selectedProjects: string[] = data.projects;
+
+    const toAll = selectedProjects.includes(ALL_PROJECTS);
+    const fromAll = isRoleAlreadyAssigned(roleName, ALL_PROJECTS);
+    if (toAll && fromAll) {
+      return toast.error(t('ROLE_ALREADY_ASSIGNED'));
+    }
+    // Without this, an empty list would assign the role platform-wide
+    if (fromAll && selectedProjects.length === 0) {
+      return toast.error(t('SELECT_PROJECT_OR_DELETE_ROLE'));
+    }
 
     if (
       selectedProjects.length === 0 &&
@@ -114,7 +155,9 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
     }
 
     try {
-      if (selectedProjects.length > 0) {
+      if (toAll || fromAll) {
+        await changeAllProjects(roleName, selectedProjects);
+      } else if (selectedProjects.length > 0) {
         const alreadyAssignedProject = selectedProjects.some((projectId) =>
           isRoleAlreadyAssigned(roleName, projectId),
         );
@@ -224,13 +267,17 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                         <Select
                           onValueChange={(value) => {
                             field.onChange([value]);
-                            // Drop picked projects where the new role is already assigned
                             const already = assignedProjectsOf(value);
+                            const picked = assignedProjectsOf(
+                              field.value[0],
+                            ).includes(ALL_PROJECTS)
+                              ? []
+                              : form.getValues('projects');
                             form.setValue(
                               'projects',
-                              form
-                                .getValues('projects')
-                                .filter((id) => !already.includes(id)),
+                              already.includes(ALL_PROJECTS)
+                                ? [ALL_PROJECTS]
+                                : picked.filter((id) => !already.includes(id)),
                             );
                           }}
                           value={field.value[0]}
@@ -268,9 +315,14 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                         <ProjectCheckboxList
                           value={field.value}
                           onChange={field.onChange}
-                          assigned={assignedProjects}
+                          assigned={heldOnAll ? [] : assignedProjects}
                           assignedLabel={t('ALREADY_ASSIGNED')}
                         />
+                        {leavingAll && (
+                          <p className="text-xs text-amber-600">
+                            {t('NEW_PROJECTS_NOT_ADDED')}
+                          </p>
+                        )}
                         <FormMessage />
                       </FormItem>
                     );
@@ -294,6 +346,7 @@ export default function AssignRoleDialog({ userDetails }: IProps) {
                   disabled={
                     assignRole.isPending ||
                     newAssignRole.isPending ||
+                    removeRole.isPending ||
                     addManager.isPending ||
                     addAdmin.isPending
                   }

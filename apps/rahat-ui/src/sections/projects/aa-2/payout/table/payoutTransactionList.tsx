@@ -68,6 +68,7 @@ export default function PayoutTransactionList() {
             totalBeneficiaries:
               d?.beneficiaryGroupToken?.beneficiaryGroup?._count?.beneficiaries,
             totalTokenAssigned: d?.beneficiaryGroupToken?.numberOfTokens,
+            allocations: d?.beneficiaryGroupToken?.allocations,
             payoutType: d?.type,
             payoutMode:
               d?.type === 'FSP'

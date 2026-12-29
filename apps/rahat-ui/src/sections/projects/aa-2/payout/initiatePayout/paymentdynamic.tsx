@@ -155,13 +155,17 @@ export default function PaymentInitiation() {
     if (!group || !groupedBeneficiaries?.length) return [];
 
     const totalTokens = group.tokensReserved?.[0]?.numberOfTokens || 0;
+    const allocations = group.tokensReserved?.[0]?.allocations;
     const beneficiaryCount = groupedBeneficiaries.length;
     const tokensPerBeneficiary = totalTokens / beneficiaryCount;
 
     return groupedBeneficiaries.map((d: any) => ({
       beneficiary: d?.Beneficiary,
       walletAddress: d?.Beneficiary?.walletAddress,
-      assignedTokens: tokensPerBeneficiary,
+      // Saved amounts win; someone added after the reservation has none
+      assignedTokens: allocations
+        ? allocations[d?.Beneficiary?.uuid] ?? 0
+        : tokensPerBeneficiary,
     }));
   }, [formState.group, groupDetails]);
 

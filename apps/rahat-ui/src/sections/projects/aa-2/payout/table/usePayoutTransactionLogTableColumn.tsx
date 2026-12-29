@@ -17,12 +17,14 @@ import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
-import { ApprovalRequest } from '@rahat-ui/query';
+import { ApprovalRequest, useAllocationFormula } from '@rahat-ui/query';
+import { UUID } from 'crypto';
 import { ApprovalBadge } from '../../approvals';
 interface PayoutTransactionLogRow {
   groupName: string;
   totalBeneficiaries: number;
   totalTokenAssigned: number;
+  allocations?: Record<string, number> | null;
   totalSuccessAmount: number;
   beneficiaryGroupToken: {
     beneficiaryGroup: {
@@ -55,6 +57,7 @@ export default function usePayoutTransactionLogTableColumn({
   const formatNum = useNumberFormat();
   const formatDate = useDateFormat();
   const { id: projectID } = useParams();
+  const { isFamilySize } = useAllocationFormula(projectID as UUID);
   const router = useRouter();
 
   const handleEyeClick = (beneficiaryGroupDetailsId: any) => {
@@ -92,21 +95,28 @@ export default function usePayoutTransactionLogTableColumn({
         />
       ),
     },
-    {
-      accessorKey: 'amountperBenef',
-      header: tv('AMOUNT_PER_BENEFICIARY'),
-      cell: ({ row }) => {
-        const amountPerBeneficiary =
-          (row.original.totalTokenAssigned * 1) /
-          row.original.totalBeneficiaries;
-        return (
-          <TruncatedCell
-            text={`${t('RS')} ${formatNum(amountPerBeneficiary)}`}
-            maxLength={10}
-          />
-        );
-      },
-    },
+    // Amounts differ per beneficiary on family size projects, so there is no single value
+    ...(isFamilySize
+      ? []
+      : [
+          {
+            accessorKey: 'amountperBenef',
+            header: tv('AMOUNT_PER_BENEFICIARY'),
+            cell: ({ row }) => (
+              <TruncatedCell
+                text={
+                  row.original.allocations
+                    ? tg('N_A')
+                    : `${t('RS')} ${formatNum(
+                        row.original.totalTokenAssigned /
+                          row.original.totalBeneficiaries,
+                      )}`
+                }
+                maxLength={10}
+              />
+            ),
+          } as ColumnDef<PayoutTransactionLogRow>,
+        ]),
     {
       accessorKey: 'payoutType',
       header: tv('PAYOUT_TYPE'),

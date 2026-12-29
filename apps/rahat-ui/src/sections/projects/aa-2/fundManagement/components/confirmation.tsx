@@ -4,10 +4,12 @@ import { Loader2, UserRound } from 'lucide-react';
 import { DemoTable, NoResult } from 'apps/rahat-ui/src/common';
 import { useTranslations } from 'next-intl';
 import {
+  useAllocationFormula,
   useApprovalFlowSettings,
   useFundAssignmentStore,
   useGetBeneficiaryGroup,
   useReserveTokenForGroups,
+  useSuggestAllocation,
 } from '@rahat-ui/query';
 import { useRouter } from 'next/navigation';
 import { truncatedText } from 'apps/community-tool-ui/src/utils';
@@ -46,14 +48,21 @@ export default function Confirmation({
   const router = useRouter();
 
   // Store goes here
-  const { assignedFundData } = useFundAssignmentStore((state) => ({
-    assignedFundData: state.assignedFundData,
-  }));
+  const { assignedFundData, setAssignedFundData } = useFundAssignmentStore(
+    (state) => ({
+      assignedFundData: state.assignedFundData,
+      setAssignedFundData: state.setAssignedFundData,
+    }),
+  );
 
   const { projectUUID, reserveTokenPayload } = assignedFundData;
 
   // Query goes here
-  const { data: group } = useGetBeneficiaryGroup(
+  const {
+    data: group,
+    isFetching: isGroupFetching,
+    refetch: refetchGroup,
+  } = useGetBeneficiaryGroup(
     reserveTokenPayload.beneficiaryGroupId,
   );
 
@@ -63,6 +72,40 @@ export default function Confirmation({
     ? 0
     : approvalFlow.layerCount('DISBURSEMENT');
   const formatNum = useNumberFormat();
+  const suggestAllocation = useSuggestAllocation();
+  const {
+    isReady: isFormulaReady,
+    isFamilySize,
+    errorKey: formulaErrorKey,
+  } = useAllocationFormula(projectUUID);
+  const amountByBeneficiary = useMemo(
+    () =>
+      new Map<string, number>(
+        reserveTokenPayload.allocations?.map(
+          (a: { beneficiaryId: string; amount: number }) => [
+            a.beneficiaryId,
+            a.amount,
+          ],
+        ),
+      ),
+    [reserveTokenPayload.allocations],
+  );
+  // Never fall back to an equal share on a formula project
+  const amountFor = (beneficiaryId: string) =>
+    isFamilySize
+      ? amountByBeneficiary.get(beneficiaryId)
+      : reserveTokenPayload.tokenAmountPerBenef;
+  const isSuggestionMissing =
+    isFamilySize &&
+    (!reserveTokenPayload.allocations ||
+      (!!group &&
+        (reserveTokenPayload.allocations.length !==
+          group.data.groupedBeneficiaries.length ||
+          group.data.groupedBeneficiaries.some(
+            (i: any) => !amountByBeneficiary.has(i.Beneficiary.uuid),
+          ))));
+  // Amounts can't be checked against members until the group is up to date
+  const isAwaitingGroup = isFamilySize && (!group || isGroupFetching);
 
   // Handlers goes here
   const cardData = useMemo(
@@ -77,25 +120,29 @@ export default function Confirmation({
         label: t('TOTAL_BENEFICIARIES2'),
         value: group?.data?.groupedBeneficiaries.length,
       },
-      {
-        label: t('TOKEN_ASSIGNED_PER_BENEFICIARY'),
-        value: reserveTokenPayload.tokenAmountPerBenef,
-      },
+      ...(isFamilySize
+        ? []
+        : [
+            {
+              label: t('TOKEN_ASSIGNED_PER_BENEFICIARY'),
+              value: reserveTokenPayload.tokenAmountPerBenef,
+            },
+          ]),
       {
         label: t('TOTAL_TOKEN_AMOUNT_LABEL'),
         value: reserveTokenPayload.numberOfTokens,
       },
     ],
-    [group, reserveTokenPayload],
+    [group, reserveTokenPayload, isFamilySize],
   );
 
   const benefData = useMemo(
     () =>
       group?.data?.groupedBeneficiaries.map((i: any) => ({
         label: truncatedText(i.Beneficiary.walletAddress, 10),
-        value: reserveTokenPayload.tokenAmountPerBenef,
+        value: amountFor(i.Beneficiary.uuid),
       })),
-    [group, reserveTokenPayload.tokenAmountPerBenef],
+    [group, reserveTokenPayload.tokenAmountPerBenef, amountByBeneficiary, isFamilySize],
   );
 
   const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
@@ -107,15 +154,34 @@ export default function Confirmation({
       group?.data?.groupedBeneficiaries.map((i: any) => ({
         beneficiary: i.Beneficiary,
         walletAddress: i.Beneficiary.walletAddress,
-        assignedTokens: reserveTokenPayload.tokenAmountPerBenef,
+        assignedTokens: amountFor(i.Beneficiary.uuid),
       })) ?? [],
-    [group, reserveTokenPayload.tokenAmountPerBenef],
+    [group, reserveTokenPayload.tokenAmountPerBenef, amountByBeneficiary, isFamilySize],
   );
   const table = useReactTable({
     data: tableData,
     columns: [...piiColumns, ...walletColumns],
     getCoreRowModel: getCoreRowModel(),
   });
+
+  // Shows the new amounts; the user has to confirm again
+  const refreshAllocations = async () => {
+    let allocations;
+    try {
+      await refetchGroup();
+      allocations = await suggestAllocation.mutateAsync({
+        projectUUID,
+        beneficiaryGroupId: reserveTokenPayload.beneficiaryGroupId,
+        totalTokensReserved: reserveTokenPayload.numberOfTokens,
+      });
+    } catch (e) {
+      console.error('Refreshing allocations::', e);
+    }
+    setAssignedFundData({
+      ...assignedFundData,
+      reserveTokenPayload: { ...reserveTokenPayload, allocations },
+    });
+  };
 
   const handleSubmit = async () => {
     // Created a helper to build the payload on submit
@@ -150,6 +216,9 @@ export default function Confirmation({
       );
     } catch (e) {
       console.error('Creating reserve token::', e);
+      if ((e as any)?.response?.data?.code === 'ALLOCATIONS_OUTDATED') {
+        await refreshAllocations();
+      }
     }
   };
 
@@ -172,6 +241,16 @@ export default function Confirmation({
       {approvalLayers > 0 && (
         <div className="mb-3 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700">
           {ta('DISBURSEMENT_NEEDS_APPROVAL', { count: approvalLayers })}
+        </div>
+      )}
+      {isSuggestionMissing && (
+        <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {t('ALLOCATION_SUGGESTION_MISSING')}
+        </div>
+      )}
+      {formulaErrorKey && (
+        <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {t(formulaErrorKey)}
         </div>
       )}
       <div className="flex flex-col lg:flex-row gap-3 mb-3">
@@ -290,7 +369,13 @@ export default function Confirmation({
         <Button
           className="px-10"
           onClick={handleSubmit}
-          disabled={reserveTokenForGroups.isPending}
+          disabled={
+            !isFormulaReady ||
+            isSuggestionMissing ||
+            isAwaitingGroup ||
+            suggestAllocation.isPending ||
+            reserveTokenForGroups.isPending
+          }
         >
           {reserveTokenForGroups.isPending ? t('CONFIRMING') : t('CONFIRM')}
         </Button>

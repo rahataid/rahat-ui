@@ -49,7 +49,12 @@ export default function AssignFundsView() {
   useEffect(() => {
     if (!id) return;
     const saved = loadSaved();
-    if (saved?.title || saved?.beneficiaryGroupId || saved?.tokenAmountPerBenef) {
+    if (
+      saved?.title ||
+      saved?.beneficiaryGroupId ||
+      saved?.tokenAmountPerBenef ||
+      saved?.totalTokenAmount
+    ) {
       setDraft(saved as FundDraft);
     }
   }, [id, loadSaved]);

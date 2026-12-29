@@ -27,6 +27,7 @@ import {
   PayoutMode,
   PROJECT_SETTINGS_KEYS,
   useAAVendorsList,
+  useAllocationFormula,
   useFundAssignmentStore,
   useGetBeneficiaryGroup,
   usePaymentProviders,
@@ -109,6 +110,9 @@ export default function PayoutFundManagementForm({
     assignedFundData?.reserveTokenPayload?.beneficiaryName ?? 'this group';
   const groupId =
     assignedFundData?.reserveTokenPayload?.beneficiaryGroupId ?? '';
+  const { isFamilySize } = useAllocationFormula(projectID);
+  const allocations: { beneficiaryId: string; amount: number }[] | undefined =
+    assignedFundData?.reserveTokenPayload?.allocations;
   const isCancelMode =
     !!assignedFundData?.reserveTokenPayload?.skipOldPayoutForRemaining;
   const cancelWallets: string[] = assignedFundData?.cancelWallets ?? [];
@@ -188,9 +192,12 @@ export default function PayoutFundManagementForm({
     return beneficiaries.map((d: any) => ({
       beneficiary: d?.Beneficiary,
       walletAddress: d?.Beneficiary?.walletAddress,
-      assignedTokens: tokensPerBeneficiary,
+      assignedTokens: isFamilySize
+        ? allocations?.find((a) => a.beneficiaryId === d?.Beneficiary?.uuid)
+            ?.amount
+        : tokensPerBeneficiary,
     }));
-  }, [groupDetails, assignedFundData]);
+  }, [groupDetails, assignedFundData, isFamilySize]);
 
   const table = useReactTable({
     data: tableData,

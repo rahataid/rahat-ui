@@ -1,9 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  useAllocationFormula,
   useBeneficiaryGroups,
   useFundAssignmentStore,
+  useSuggestAllocation,
   useValidateTokenAssignment,
 } from '@rahat-ui/query';
+import { resolveBackendErrorMessage } from '@rahat-ui/query/utils/i18n/backend-error';
 import { BeneficiaryGroupListItem } from '@rahat-ui/types';
 import { useProjectBalance } from 'apps/rahat-ui/src/hooks/aa/utils';
 import { useBoolean } from 'apps/rahat-ui/src/hooks/use-boolean';
@@ -47,7 +50,7 @@ const DEFAULT_VALUES: FundAssignmentFormValues = {
 
 export type FundDraft = Pick<
   FundAssignmentFormValues,
-  'title' | 'beneficiaryGroupId' | 'tokenAmountPerBenef'
+  'title' | 'beneficiaryGroupId' | 'tokenAmountPerBenef' | 'totalTokenAmount'
 >;
 
 export default function AssignFundsForm({
@@ -62,6 +65,7 @@ export default function AssignFundsForm({
   onClear?: () => void;
 }) {
   const t = useTranslations('AA_PROJECT');
+  const tb = useTranslations();
   const formatNum = useNumberFormat();
   const params = useParams();
   const projectId = params.id as UUID;
@@ -71,8 +75,17 @@ export default function AssignFundsForm({
   const [showClearDialog, setShowClearDialog] = useState(false);
 
   const validateTokenAction = useValidateTokenAssignment();
+  const suggestAllocation = useSuggestAllocation();
+  const {
+    isReady: isFormulaReady,
+    isFamilySize,
+    errorKey: formulaErrorKey,
+  } = useAllocationFormula(projectId);
 
-  const FundAssignmentFormSchema = buildFundAssignmentFormSchema(t);
+  const FundAssignmentFormSchema = buildFundAssignmentFormSchema(
+    t,
+    isFamilySize,
+  );
   const form = useForm<FundAssignmentFormValues>({
     resolver: zodResolver(FundAssignmentFormSchema),
     defaultValues: DEFAULT_VALUES,
@@ -84,6 +97,7 @@ export default function AssignFundsForm({
 
   const handleClearForm = () => {
     reset(DEFAULT_VALUES);
+    dropSuggestion();
     onClear?.();
     setShowClearDialog(false);
   };
@@ -103,7 +117,15 @@ export default function AssignFundsForm({
     }),
   );
 
+  // Suggested amounts belong to one group and total; forget them on any change
+  const dropSuggestion = () => {
+    if (assignedFundData?.reserveTokenPayload?.allocations) {
+      setAssignedFundData({});
+    }
+  };
+
   const tokenPerBenef = watch('tokenAmountPerBenef');
+  const totalTokenAmount = watch('totalTokenAmount');
   const selectedGroupId = watch('beneficiaryGroupId');
   const title = watch('title');
   const { isDirty } = form.formState;
@@ -115,10 +137,18 @@ export default function AssignFundsForm({
         title,
         beneficiaryGroupId: selectedGroupId,
         tokenAmountPerBenef: tokenPerBenef,
+        totalTokenAmount,
       },
       isDirty,
     );
-  }, [title, selectedGroupId, tokenPerBenef, isDirty, onDraftChange]);
+  }, [
+    title,
+    selectedGroupId,
+    tokenPerBenef,
+    totalTokenAmount,
+    isDirty,
+    onDraftChange,
+  ]);
 
   useEffect(() => {
     if (isDraftRestored.current || !draft || !benGroups.data) return;
@@ -132,6 +162,7 @@ export default function AssignFundsForm({
       title: draft.title ?? '',
       beneficiaryGroupId: isGroupEligible ? draft.beneficiaryGroupId : '',
       tokenAmountPerBenef: draft.tokenAmountPerBenef ?? 0,
+      totalTokenAmount: draft.totalTokenAmount ?? 0,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, benGroups.data]);
@@ -184,7 +215,7 @@ export default function AssignFundsForm({
     proceedToNextStep(data);
   };
 
-  const proceedToNextStep = (
+  const proceedToNextStep = async (
     data: FundAssignmentFormValues,
     skipOldPayoutForRemaining = false,
   ) => {
@@ -192,12 +223,20 @@ export default function AssignFundsForm({
       (group) => group.uuid === data.beneficiaryGroupId,
     );
 
+    let allocations;
+    if (isFamilySize) {
+      allocations = await fetchAllocations(data);
+      if (!allocations) return;
+    }
+
     const reserveTokenPayload = {
       beneficiaryGroupId: data.beneficiaryGroupId,
       numberOfTokens: data.totalTokenAmount,
       title: data.title,
       beneficiaryName: selectedGroup?.name ?? '',
-      tokenAmountPerBenef: data.tokenAmountPerBenef,
+      ...(allocations
+        ? { allocations }
+        : { tokenAmountPerBenef: data.tokenAmountPerBenef }),
       ...(skipOldPayoutForRemaining && { skipOldPayoutForRemaining: true }),
     };
 
@@ -212,8 +251,35 @@ export default function AssignFundsForm({
     handleStepChange(1);
   };
 
+  const fetchAllocations = async (data: FundAssignmentFormValues) => {
+    try {
+      return await suggestAllocation.mutateAsync({
+        projectUUID: projectId,
+        beneficiaryGroupId: data.beneficiaryGroupId,
+        totalTokensReserved: data.totalTokenAmount,
+      });
+    } catch (error: any) {
+      const code = error?.response?.data?.code;
+      if (code === 'ALLOCATION_TOTAL_TOO_SMALL') {
+        form.setError('totalTokenAmount', {
+          message: resolveBackendErrorMessage(
+            tb,
+            code,
+            error?.response?.data?.params,
+            ['STAKEHOLDERS_GROUPS'],
+            error?.response?.data?.message,
+          ),
+        });
+      }
+      setAssignedFundData({});
+      return undefined;
+    }
+  };
+
   // Recompute total token amount whenever per-beneficiary amount or selected group changes
   useEffect(() => {
+    // With a formula the total is typed, so it must not be overwritten
+    if (!isFormulaReady || isFamilySize) return;
     const selectedGroup = benGroups?.data.find(
       (group) => group?.uuid === selectedGroupId,
     );
@@ -225,7 +291,13 @@ export default function AssignFundsForm({
     }
     // `form` is a stable ref from useForm — intentionally excluded
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tokenPerBenef, selectedGroupId, benGroups.data]);
+  }, [
+    tokenPerBenef,
+    selectedGroupId,
+    benGroups.data,
+    isFormulaReady,
+    isFamilySize,
+  ]);
 
   return (
     <Form {...form}>
@@ -276,6 +348,7 @@ export default function AssignFundsForm({
                       })) || []
                     }
                     onSelect={(selectedGroup) => {
+                      dropSuggestion();
                       setValue('beneficiaryGroupId', selectedGroup.uuid, {
                         shouldDirty: true,
                         shouldValidate: true,
@@ -287,58 +360,80 @@ export default function AssignFundsForm({
                 </FormItem>
               )}
             />
-            <FormField
-              control={control}
-              name="tokenAmountPerBenef"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel required>
-                    {t('TOKEN_AMOUNT_PER_BENEFICIARY_LABEL')}
-                  </FormLabel>
-                  <FormControl>
-                    <FormInput
-                      type="number"
-                      placeholder={t('WRITE_TOKEN_AMOUNT')}
-                      {...field}
-                      value={field.value === 0 ? '' : field.value}
-                      onChange={(e) => {
-                        // Normalize Devanagari digits before reading the
-                        // value as a number — e.target.valueAsNumber alone
-                        // can't recover from non-ASCII digits that slip
-                        // past the browser's number-input filtering (e.g.
-                        // via paste or a mobile Devanagari keyboard).
-                        const ascii = toAsciiDigits(e.target.value);
-                        field.onChange(ascii === '' ? NaN : Number(ascii));
-                        trigger('tokenAmountPerBenef');
-                      }}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {!isFamilySize && (
+              <FormField
+                control={control}
+                name="tokenAmountPerBenef"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel required>
+                      {t('TOKEN_AMOUNT_PER_BENEFICIARY_LABEL')}
+                    </FormLabel>
+                    <FormControl>
+                      <FormInput
+                        type="number"
+                        placeholder={t('WRITE_TOKEN_AMOUNT')}
+                        {...field}
+                        value={field.value === 0 ? '' : field.value}
+                        onChange={(e) => {
+                          // Normalize Devanagari digits before reading the
+                          // value as a number — e.target.valueAsNumber alone
+                          // can't recover from non-ASCII digits that slip
+                          // past the browser's number-input filtering (e.g.
+                          // via paste or a mobile Devanagari keyboard).
+                          const ascii = toAsciiDigits(e.target.value);
+                          field.onChange(ascii === '' ? NaN : Number(ascii));
+                          trigger('tokenAmountPerBenef');
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <FormField
               control={control}
               name="totalTokenAmount"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>{t('TOTAL_TOKEN_AMOUNT_LABEL')}</FormLabel>
+                  <FormLabel required={isFamilySize}>
+                    {t('TOTAL_TOKEN_AMOUNT_LABEL')}
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type="text"
-                      className="bg-gray-500 text-white"
-                      name={field.name}
-                      value={formatNum(field.value)}
-                      readOnly
-                      disabled
-                    />
+                    {isFamilySize ? (
+                      <FormInput
+                        type="number"
+                        placeholder={t('WRITE_TOKEN_AMOUNT')}
+                        {...field}
+                        value={field.value === 0 ? '' : field.value}
+                        onChange={(e) => {
+                          const ascii = toAsciiDigits(e.target.value);
+                          dropSuggestion();
+                          field.onChange(ascii === '' ? NaN : Number(ascii));
+                          trigger('totalTokenAmount');
+                        }}
+                      />
+                    ) : (
+                      <Input
+                        type="text"
+                        className="bg-gray-500 text-white"
+                        name={field.name}
+                        value={formatNum(field.value)}
+                        readOnly
+                        disabled
+                      />
+                    )}
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
+          {formulaErrorKey && (
+            <p className="text-sm text-destructive">{t(formulaErrorKey)}</p>
+          )}
           <div className="flex justify-end items-center">
             <div className="flex space-x-2">
               <Button
@@ -353,9 +448,15 @@ export default function AssignFundsForm({
               <Button
                 type="submit"
                 className="px-10 rounded-sm w-40"
-                disabled={validateTokenAction.isPending}
+                disabled={
+                  !isFormulaReady ||
+                  validateTokenAction.isPending ||
+                  suggestAllocation.isPending
+                }
               >
-                {validateTokenAction.isPending ? t('VALIDATING') : t('CONFIRM')}
+                {validateTokenAction.isPending || suggestAllocation.isPending
+                  ? t('VALIDATING')
+                  : t('CONFIRM')}
               </Button>
             </div>
           </div>

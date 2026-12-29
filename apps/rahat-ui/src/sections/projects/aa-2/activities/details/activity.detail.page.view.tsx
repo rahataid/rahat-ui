@@ -152,7 +152,7 @@ export default function ActivitiesDetailView() {
               </Can>
             </div>
             <Can action={ACTIONS.UPDATE} subject={SUBJECTS.ACTIVITY}>
-              {activityDetail?.triggersCallback?.length > 0 ? (
+              {activityDetail?.triggersCallback?.length > 0 && (
                 <TooltipWrapper tip={t('MANAGE_LINKED_TRIGGERS')}>
                   <IconLabelBtn
                     variant="outline"
@@ -166,7 +166,11 @@ export default function ActivitiesDetailView() {
                     className="rounded-sm w-full "
                   />
                 </TooltipWrapper>
-              ) : (
+              )}
+            </Can>
+            {/* Link Trigger needs create on Activity (manage also passes) */}
+            <Can action={ACTIONS.CREATE} subject={SUBJECTS.ACTIVITY}>
+              {!(activityDetail?.triggersCallback?.length > 0) && (
                 <TooltipWrapper tip={t('LINK_TRIGGER')}>
                   <IconLabelBtn
                     variant="outline"

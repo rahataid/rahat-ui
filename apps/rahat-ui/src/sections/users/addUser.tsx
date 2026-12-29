@@ -41,6 +41,7 @@ import { UUID } from 'crypto';
 import ProjectCheckboxList from './project.checkbox.list';
 import DropdownSearch from 'apps/rahat-ui/src/common/search.dropdown';
 import { useAssigToMultipleProjects } from './use.user.add.project.role';
+import { formatRoleName } from '../../utils/role.name';
 
 export default function AddUser() {
   const t = useTranslations('USERS_ADD');
@@ -343,7 +344,7 @@ export default function AddUser() {
                         emptyMessage={t('NO_USER_ROLE_FOUND')}
                         options={
                           roleData?.data?.map((role: any) => ({
-                            label: role.name,
+                            label: formatRoleName(role.name),
                             value: role.name,
                             data: role,
                           })) ?? []

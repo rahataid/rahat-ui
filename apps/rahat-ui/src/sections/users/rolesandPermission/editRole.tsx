@@ -23,7 +23,7 @@ import {
 } from '@rahat-ui/shadcn/src/components/ui/accordion';
 import { Switch } from '@rahat-ui/shadcn/src/components/ui/switch';
 import { useSecondPanel } from 'apps/rahat-ui/src/providers/second-panel-provider';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import swal from 'sweetalert2';
 import PermissionsCard from './PermissionsCard';
@@ -31,11 +31,18 @@ import ProjectPermissionsCard from './ProjectPermissionsCard';
 import {
   SUBJECT_ACTIONS,
   PROJECT_SUBJECT_ACTIONS,
+  lockedCoreActions,
+  toggleCoreAction,
+  lockedProjectActions,
   toggleProjectAction,
-  withRequiredRead,
+  syncCorePermissions,
+  syncProjectPermissions,
+  withRequiredCoreRead,
+  withRequiredProjectPermissions,
 } from 'apps/rahat-ui/src/constants/user.const';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { useUserRoleEdit } from '@rumsan/react-query';
+import { formatRoleName, toRoleName } from '../../../utils/role.name';
 
 type Iprops = {
   roleDetail: any;
@@ -48,10 +55,10 @@ const splitPermsBySubjectGroup = (perms: any) => {
   if (perms) {
     Object.keys(perms).forEach((subject) => {
       if (subject in PROJECT_SUBJECT_ACTIONS) {
-        // Older roles may have e.g. 'disburse all' without 'read'
-        projectRoles[subject] = withRequiredRead(subject, perms[subject]);
+        projectRoles[subject] = perms[subject];
       } else {
-        roles[subject] = perms[subject];
+        // Older roles may have e.g. 'view' without 'read'
+        roles[subject] = withRequiredCoreRead(subject, perms[subject]);
       }
     });
   }
@@ -106,7 +113,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
-      roleName: roleDetail?.data?.role?.name || '',
+      roleName: formatRoleName(roleDetail?.data?.role?.name),
       isSystem: roleDetail?.data?.role?.isSystem || false,
     },
   });
@@ -134,7 +141,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         'error',
       );
     const k = {
-      name: validateData.roleName,
+      name: toRoleName(validateData.roleName),
       isSystem: validateData.isSystem,
       permissions: sanitizedPerms,
     };
@@ -156,13 +163,35 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         prevPermissions && prevPermissions[subject]
           ? prevPermissions[subject]
           : [];
-      const updatedActions = currentActions.includes(action)
-        ? currentActions.filter((a: string) => a !== action)
-        : [...currentActions, action];
+      const updatedActions = toggleCoreAction(
+        subject,
+        currentActions,
+        action,
+        lockedCore[subject],
+      );
 
       return { ...prevPermissions, [subject]: updatedActions };
     });
   };
+
+  // Core actions required by the ticked project actions (e.g. Fund Management
+  // disburse -> core beneficiary read): kept ticked and locked.
+  const lockedCore = useMemo(
+    () => lockedCoreActions(selectedProjectSubjectActions),
+    [selectedProjectSubjectActions],
+  );
+  // Keep core permissions in step with project ones: e.g. Fund Management
+  // disburse adds core beneficiary read, removing both disburse actions
+  // removes it again (unless View on beneficiary is ticked).
+  const prevProjectPerms = useRef<any>(selectedProjectSubjectActions);
+  useEffect(() => {
+    const before = prevProjectPerms.current;
+    const after = selectedProjectSubjectActions;
+    prevProjectPerms.current = after;
+    setSeletedSubjectActions((prev: any) =>
+      syncCorePermissions(prev, before, after),
+    );
+  }, [selectedProjectSubjectActions]);
 
   const handleProjectPermissionUpdate = (subject: string, action: string) => {
     setSelectedProjectSubjectActions((prevPermissions: any) => {
@@ -174,11 +203,22 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         subject,
         currentActions,
         action,
+        lockedProjectActions(prevPermissions)[subject],
       );
 
-      return { ...prevPermissions, [subject]: updatedActions };
+      // Add newly required project actions, remove released ones
+      return syncProjectPermissions(prevPermissions, {
+        ...prevPermissions,
+        [subject]: updatedActions,
+      });
     });
   };
+
+  // Project actions locked by other ticked project actions
+  const lockedProject = useMemo(
+    () => lockedProjectActions(selectedProjectSubjectActions),
+    [selectedProjectSubjectActions],
+  );
 
   const filteredSubjects = Object.keys(SUBJECT_ACTIONS).filter((subject) =>
     subject.toLowerCase().includes(roleSearch.toLowerCase().trim()),
@@ -192,7 +232,9 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
   useEffect(() => {
     const { roles, projectRoles } = splitPermsBySubjectGroup(currentPerms);
     setSeletedSubjectActions(roles);
-    setSelectedProjectSubjectActions(projectRoles);
+    setSelectedProjectSubjectActions(
+      withRequiredProjectPermissions(projectRoles),
+    );
   }, [roleDetail?.data?.role?.name, currentPerms]);
 
   return (
@@ -297,6 +339,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
                               : []
                           }
                           onUpdate={handlePermissionUpdate}
+                          lockedActions={lockedCore[subject] ?? []}
                         />
                       ))
                     )}
@@ -363,6 +406,7 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
                               : []
                           }
                           onUpdate={handleProjectPermissionUpdate}
+                          lockedActions={lockedProject[subject] ?? []}
                         />
                       ))
                     )}

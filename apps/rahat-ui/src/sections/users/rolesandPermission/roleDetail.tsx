@@ -22,6 +22,7 @@ import DeleteButton from 'apps/rahat-ui/src/components/delete.btn';
 import TooltipComponent from 'apps/rahat-ui/src/components/tooltip';
 import Swal from 'sweetalert2';
 import { useDateFormat } from 'apps/rahat-ui/src/utils/i18n/date';
+import { formatRoleName } from '../../../utils/role.name';
 
 type IProps = {
   roleData: Role;
@@ -111,7 +112,7 @@ export default function RoleDetail({ roleData, closeSecondPanel }: IProps) {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="font-medium text-base">
-                    {roleDetail?.data?.role?.name}
+                    {formatRoleName(roleDetail?.data?.role?.name)}
                   </p>
                   <p className="text-sm font-normal text-muted-foreground">
                     {tg('NAME')}

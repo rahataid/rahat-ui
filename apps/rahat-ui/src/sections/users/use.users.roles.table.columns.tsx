@@ -9,6 +9,7 @@ import React from 'react';
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 import { ActiveUserRole } from './use.user.active.roles';
 import { toast } from 'react-toastify';
+import { formatRoleName } from '../../utils/role.name';
 
 type IProps = {
   loggedUserRoles: string[];
@@ -47,7 +48,7 @@ export const useUsersRolesTableColumns = ({
     {
       id: 'name',
       header: t('ROLE'),
-      cell: ({ row }) => row.original?.Role?.name,
+      cell: ({ row }) => formatRoleName(row.original?.Role?.name),
     },
     {
       id: 'project',

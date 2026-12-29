@@ -37,6 +37,7 @@ import { UUID } from 'crypto';
 import { useUserGet, useUserEdit } from '@rumsan/react-query';
 import { Gender } from '@rumsan/sdk/enums';
 import Swal from 'sweetalert2';
+import { formatRoleName } from '../../utils/role.name';
 
 export default function EditUser() {
   const t = useTranslations('USERS_EDIT');
@@ -47,16 +48,13 @@ export default function EditUser() {
   const router = useRouter();
   const searchParams = useSearchParams()?.get('split');
 
-
   const FormSchema = z.object({
     name: z.string().min(4, { message: t('NAME_MUST_BE_AT_LEAST4') }),
     email: z.string().email({ message: t('INVALID_EMAIL_ADDRESS') }),
     gender: z.string(),
     roles: z.array(z.string()).optional(),
     phone: z.string(),
-    wallet: z
-      .string()
-      .min(42, { message: t('ETH_ADDRESS_MUST_BE42') }),
+    wallet: z.string().min(42, { message: t('ETH_ADDRESS_MUST_BE42') }),
   });
 
   const { data } = useUserGet(id);
@@ -144,25 +142,33 @@ export default function EditUser() {
                           <FormControl>
                             <RadioGroupItem value={Gender.MALE} />
                           </FormControl>
-                          <FormLabel className="font-normal">{tg('MALE')}</FormLabel>
+                          <FormLabel className="font-normal">
+                            {tg('MALE')}
+                          </FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
                             <RadioGroupItem value={Gender.FEMALE} />
                           </FormControl>
-                          <FormLabel className="font-normal">{tg('FEMALE')}</FormLabel>
+                          <FormLabel className="font-normal">
+                            {tg('FEMALE')}
+                          </FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
                             <RadioGroupItem value={Gender.OTHER} />
                           </FormControl>
-                          <FormLabel className="font-normal">{tg('OTHER')}</FormLabel>
+                          <FormLabel className="font-normal">
+                            {tg('OTHER')}
+                          </FormLabel>
                         </FormItem>
                         <FormItem className="flex items-center space-x-3 space-y-0">
                           <FormControl>
                             <RadioGroupItem value={Gender.UKNOWN} />
                           </FormControl>
-                          <FormLabel className="font-normal">{tg('UNKNOWN')}</FormLabel>
+                          <FormLabel className="font-normal">
+                            {tg('UNKNOWN')}
+                          </FormLabel>
                         </FormItem>
                       </RadioGroup>
                     </FormControl>
@@ -233,7 +239,7 @@ export default function EditUser() {
                             {roleData?.data &&
                               roleData?.data?.map((role: any) => (
                                 <SelectItem value={role.name} key={role.id}>
-                                  {role.name}
+                                  {formatRoleName(role.name)}
                                 </SelectItem>
                               ))}
                           </SelectGroup>

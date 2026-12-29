@@ -59,6 +59,7 @@ import {
 import EditUser from './editUser';
 import { ROLE_TYPE } from './role/const';
 import { UsersRoleTable } from './usersRoleTable';
+import { formatRoleName } from '../../utils/role.name';
 
 type IProps = {
   userDetail: User;
@@ -176,7 +177,7 @@ export default function UserDetail({ userDetail, closeSecondPanel }: IProps) {
                           roleData?.data?.map((role: any) => {
                             return (
                               <SelectItem key={role.id} value={role.name || ''}>
-                                {role.name}
+                                {formatRoleName(role.name)}
                               </SelectItem>
                             );
                           })}
@@ -302,8 +303,9 @@ export default function UserDetail({ userDetail, closeSecondPanel }: IProps) {
                   </div>
                   <div className="text-right">
                     <p className="font-light text-base">
-                      {translateValue(tg, userDetail.gender, { fallbackStyle: 'raw' }) ||
-                        '-'}
+                      {translateValue(tg, userDetail.gender, {
+                        fallbackStyle: 'raw',
+                      }) || '-'}
                     </p>
                     <p className="text-sm font-normal text-muted-foreground ">
                       {tg('GENDER')}

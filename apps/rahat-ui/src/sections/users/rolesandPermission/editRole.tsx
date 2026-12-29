@@ -36,6 +36,7 @@ import {
   lockedProjectActions,
   toggleProjectAction,
   syncCorePermissions,
+  syncCoreRules,
   syncProjectPermissions,
   withRequiredCoreRead,
   withRequiredProjectPermissions,
@@ -170,15 +171,21 @@ export default function EditRole({ roleDetail, currentPerms }: Iprops) {
         lockedCore[subject],
       );
 
-      return { ...prevPermissions, [subject]: updatedActions };
+      // Core rules, e.g. User create -> User view + read
+      return syncCoreRules(
+        prevPermissions,
+        { ...prevPermissions, [subject]: updatedActions },
+        selectedProjectSubjectActions,
+      );
     });
   };
 
   // Core actions required by the ticked project actions (e.g. Fund Management
   // disburse -> core beneficiary read): kept ticked and locked.
   const lockedCore = useMemo(
-    () => lockedCoreActions(selectedProjectSubjectActions),
-    [selectedProjectSubjectActions],
+    () =>
+      lockedCoreActions(selectedProjectSubjectActions, selectedSubjectActions),
+    [selectedProjectSubjectActions, selectedSubjectActions],
   );
   // Keep core permissions in step with project ones: e.g. Fund Management
   // disburse adds core beneficiary read, removing both disburse actions

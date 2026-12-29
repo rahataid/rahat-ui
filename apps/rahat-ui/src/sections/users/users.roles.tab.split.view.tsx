@@ -7,6 +7,8 @@ import { useProjectList } from '@rahat-ui/query';
 import { UUID } from 'crypto';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import AssignRoleDialog from './assign.role.dialog';
+import { ALL_PROJECTS, planAllOrSelected } from './project.roles';
+import { useAssigToMultipleProjects } from './use.user.add.project.role';
 import { ActiveUserRole, useUserActiveRoles } from './use.user.active.roles';
 import { useUsersRolesTableColumns } from './use.users.roles.table.columns';
 import ConfirmationDialog from '../../common/confirmationDialog';
@@ -39,12 +41,18 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
   const [roleToDelete, setRoleToDelete] = useState<{
     name: string;
     xrefId?: string | null;
+    projectId?: string;
   } | null>(null);
+  const assignRole = useAssigToMultipleProjects();
 
   const { data: roleList, isLoading } = useUserActiveRoles(
     userDetail?.uuid as UUID,
   );
-  const { data: projectList } = useProjectList();
+  const { data: projectList, isLoading: isLoadingProjects } = useProjectList();
+  const allProjectIds = React.useMemo(
+    () => (projectList?.data || []).map((project) => project.uuid as string),
+    [projectList],
+  );
 
   const projectNameByUuid = React.useMemo(() => {
     const map: Record<string, string> = {};
@@ -54,14 +62,23 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
     return map;
   }, [projectList]);
 
-  const handleDelete = (roleName: string, xrefId?: string | null) => {
-    setRoleToDelete({ name: roleName, xrefId });
+  const handleDelete = (
+    roleName: string,
+    xrefId?: string | null,
+    projectId?: string,
+  ) => {
+    setRoleToDelete({ name: roleName, xrefId, projectId });
     deleteRoleConfirmDialog.onTrue();
   };
 
   const deleteConfirmation = async () => {
     if (!roleToDelete) return;
-    await deleteUserRole([roleToDelete.name], roleToDelete.xrefId);
+    const { name, xrefId, projectId } = roleToDelete;
+    if (xrefId === ALL_PROJECTS && projectId) {
+      await removeFromOneProject(name, projectId);
+    } else {
+      await deleteUserRole([name], xrefId);
+    }
     setRoleToDelete(null);
     deleteRoleConfirmDialog.onFalse();
   };
@@ -76,13 +93,34 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
     () => roleList?.data || [],
     [roleList],
   );
+  
+  const removeFromOneProject = async (roleName: string, projectId: string) => {
+    const held = assignments
+      .filter((a) => a.Role?.name === roleName && a.xrefId)
+      .map((a) => a.xrefId as string);
+    const { assign, remove } = planAllOrSelected(
+      allProjectIds.filter((id) => id !== projectId),
+      held,
+    );
+    if (assign.length > 0) {
+      await assignRole.mutateAsync({
+        uuid: userDetail?.uuid as UUID,
+        data: {
+          roles: assign.map((xrefId) => ({ name: roleName, xrefId })),
+        },
+      });
+    }
+    for (const xrefId of remove) {
+      await deleteUserRole([roleName], xrefId);
+    }
+  };
   const coreAssignments = React.useMemo(
     () => getCoreAssignments(assignments),
     [assignments],
   );
   const projectAssignments = React.useMemo(
-    () => getProjectAssignments(assignments),
-    [assignments],
+    () => getProjectAssignments(assignments, allProjectIds),
+    [assignments, allProjectIds],
   );
   const corePermissionCount = countUnique(
     coreAssignments.map((a) => permissionsOf(a, CORE_SUBJECTS)),
@@ -110,7 +148,7 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
         )}
       </div>
 
-      {isLoading ? (
+      {isLoading || isLoadingProjects ? (
         <p className="text-sm text-muted-foreground">{tg('LOADING')}</p>
       ) : (
         <div className="flex flex-col space-y-4 overflow-y-auto h-[calc(100vh-400px)]">
@@ -164,7 +202,9 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
                     projectName={projectNameByUuid[projectId] || projectId}
                     roles={roles}
                     canDelete={!!canAssign}
-                    onDelete={handleDelete}
+                    onDelete={(roleName, xrefId) =>
+                      handleDelete(roleName, xrefId, projectId)
+                    }
                   />
                 ))
               ) : (
@@ -182,9 +222,13 @@ export default function UsersRolesTabSplitView({ userDetail }: IProps) {
         onCancel={() => deleteRoleConfirmDialog.onFalse()}
         onConfirm={deleteConfirmation}
         dialogTitle={t('DELETE_ROLE')}
-        dialogMessage={t('DELTE_ROLE_COMFIRMATION')}
+        dialogMessage={
+          roleToDelete?.xrefId === ALL_PROJECTS
+            ? `${t('DELTE_ROLE_COMFIRMATION')} ${t('NEW_PROJECTS_NOT_ADDED')}`
+            : t('DELTE_ROLE_COMFIRMATION')
+        }
         isDestructive
-        isPending={isDeleting}
+        isPending={isDeleting || assignRole.isPending}
       />
     </div>
   );

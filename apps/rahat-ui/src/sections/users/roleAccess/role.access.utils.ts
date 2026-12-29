@@ -2,6 +2,7 @@ import {
   PROJECT_SUBJECT_ACTIONS,
   SUBJECT_ACTIONS,
 } from '../../../constants/user.const';
+import { ALL_PROJECTS } from '../project.roles';
 import { ActiveUserRole } from '../use.user.active.roles';
 
 export type Permission = { subject: string; action: string };
@@ -40,14 +41,45 @@ export const getCoreAssignments = (assignments: ActiveUserRole[]) => {
   return Array.from(byRole.values());
 };
 
-/** Project assignments grouped by project: [[projectId, roles], ...] */
-export const getProjectAssignments = (assignments: ActiveUserRole[]) => {
-  const byProject: Record<string, ActiveUserRole[]> = {};
-  assignments
+/**
+ * Project assignments grouped by project: [[projectId, roles], ...]. A role on
+ * all projects (`*`) is listed under each one, once per role.
+ */
+export const getProjectAssignments = (
+  assignments: ActiveUserRole[],
+  allProjectIds: string[],
+) => {
+  const byProject: Record<string, Map<number, ActiveUserRole>> = {};
+  const add = (projectId: string, a: ActiveUserRole) => {
+    byProject[projectId] = byProject[projectId] ?? new Map();
+    byProject[projectId].set(a.roleId, a);
+  };
+  // `*` rows last, so they replace a direct row of the same role
+  [...assignments]
     .filter((a) => a.xrefId)
+    .sort(
+      (a, b) =>
+        Number(a.xrefId === ALL_PROJECTS) - Number(b.xrefId === ALL_PROJECTS),
+    )
     .forEach((a) => {
-      const id = a.xrefId as string;
-      byProject[id] = [...(byProject[id] ?? []), a];
+      const ids =
+        a.xrefId === ALL_PROJECTS ? allProjectIds : [a.xrefId as string];
+      ids.forEach((id) => add(id, a));
     });
-  return Object.entries(byProject);
+  // Project list order, then the order the roles came in
+  const position = (id: string) => {
+    const index = allProjectIds.indexOf(id);
+    return index < 0 ? allProjectIds.length : index;
+  };
+  return Object.entries(byProject)
+    .sort(([a], [b]) => position(a) - position(b))
+    .map(
+      ([id, roles]) =>
+        [
+          id,
+          Array.from(roles.values()).sort(
+            (a, b) => assignments.indexOf(a) - assignments.indexOf(b),
+          ),
+        ] as [string, ActiveUserRole[]],
+    );
 };

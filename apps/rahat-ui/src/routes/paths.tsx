@@ -88,7 +88,7 @@ export const defaultNavigations = [
   {
     title: 'Users',
     path: paths.user.root,
-    icon: 'Users',
+    icon: 'UserCog',
   },
 ];
 

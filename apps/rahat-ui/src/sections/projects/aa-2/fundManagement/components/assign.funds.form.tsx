@@ -6,7 +6,6 @@ import {
   useSuggestAllocation,
   useValidateTokenAssignment,
 } from '@rahat-ui/query';
-import { resolveBackendErrorMessage } from '@rahat-ui/query/utils/i18n/backend-error';
 import { BeneficiaryGroupListItem } from '@rahat-ui/types';
 import { useProjectBalance } from 'apps/rahat-ui/src/hooks/aa/utils';
 import { useBoolean } from 'apps/rahat-ui/src/hooks/use-boolean';
@@ -65,7 +64,6 @@ export default function AssignFundsForm({
   onClear?: () => void;
 }) {
   const t = useTranslations('AA_PROJECT');
-  const tb = useTranslations();
   const formatNum = useNumberFormat();
   const params = useParams();
   const projectId = params.id as UUID;
@@ -223,19 +221,24 @@ export default function AssignFundsForm({
       (group) => group.uuid === data.beneficiaryGroupId,
     );
 
-    let allocations;
+    // With a formula the total is whatever the calculated amounts add up to
+    let suggestion;
     if (isFamilySize) {
-      allocations = await fetchAllocations(data);
-      if (!allocations) return;
+      suggestion = await fetchAllocations(data);
+      if (!suggestion) return;
+      if ((projectBalance ?? 0) < suggestion.total) {
+        toast.error(t('INSUFFICIENT_PROJECT_BALANCE_TO_ASSIGN'));
+        return;
+      }
     }
 
     const reserveTokenPayload = {
       beneficiaryGroupId: data.beneficiaryGroupId,
-      numberOfTokens: data.totalTokenAmount,
+      numberOfTokens: suggestion?.total ?? data.totalTokenAmount,
       title: data.title,
       beneficiaryName: selectedGroup?.name ?? '',
-      ...(allocations
-        ? { allocations }
+      ...(suggestion
+        ? { allocations: suggestion.allocations }
         : { tokenAmountPerBenef: data.tokenAmountPerBenef }),
       ...(skipOldPayoutForRemaining && { skipOldPayoutForRemaining: true }),
     };
@@ -256,21 +259,9 @@ export default function AssignFundsForm({
       return await suggestAllocation.mutateAsync({
         projectUUID: projectId,
         beneficiaryGroupId: data.beneficiaryGroupId,
-        totalTokensReserved: data.totalTokenAmount,
       });
-    } catch (error: any) {
-      const code = error?.response?.data?.code;
-      if (code === 'ALLOCATION_TOTAL_TOO_SMALL') {
-        form.setError('totalTokenAmount', {
-          message: resolveBackendErrorMessage(
-            tb,
-            code,
-            error?.response?.data?.params,
-            ['STAKEHOLDERS_GROUPS'],
-            error?.response?.data?.message,
-          ),
-        });
-      }
+    } catch {
+      // The hook shows the error
       setAssignedFundData({});
       return undefined;
     }
@@ -278,7 +269,7 @@ export default function AssignFundsForm({
 
   // Recompute total token amount whenever per-beneficiary amount or selected group changes
   useEffect(() => {
-    // With a formula the total is typed, so it must not be overwritten
+    // With a formula the total comes from the calculated amounts
     if (!isFormulaReady || isFamilySize) return;
     const selectedGroup = benGroups?.data.find(
       (group) => group?.uuid === selectedGroupId,
@@ -393,29 +384,14 @@ export default function AssignFundsForm({
               />
             )}
 
-            <FormField
-              control={control}
-              name="totalTokenAmount"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel required={isFamilySize}>
-                    {t('TOTAL_TOKEN_AMOUNT_LABEL')}
-                  </FormLabel>
-                  <FormControl>
-                    {isFamilySize ? (
-                      <FormInput
-                        type="number"
-                        placeholder={t('WRITE_TOKEN_AMOUNT')}
-                        {...field}
-                        value={field.value === 0 ? '' : field.value}
-                        onChange={(e) => {
-                          const ascii = toAsciiDigits(e.target.value);
-                          dropSuggestion();
-                          field.onChange(ascii === '' ? NaN : Number(ascii));
-                          trigger('totalTokenAmount');
-                        }}
-                      />
-                    ) : (
+            {!isFamilySize && (
+              <FormField
+                control={control}
+                name="totalTokenAmount"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>{t('TOTAL_TOKEN_AMOUNT_LABEL')}</FormLabel>
+                    <FormControl>
                       <Input
                         type="text"
                         className="bg-gray-500 text-white"
@@ -424,12 +400,12 @@ export default function AssignFundsForm({
                         readOnly
                         disabled
                       />
-                    )}
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
           </div>
           {formulaErrorKey && (
             <p className="text-sm text-destructive">{t(formulaErrorKey)}</p>

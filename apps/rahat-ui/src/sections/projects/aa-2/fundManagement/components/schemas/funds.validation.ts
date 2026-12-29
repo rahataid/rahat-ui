@@ -3,8 +3,8 @@ import { normalizeNumeralsToNumberPreprocessor } from 'apps/rahat-ui/src/utils/i
 
 export function buildFundAssignmentFormSchema(
   t: (key: string) => string,
-  // Formula projects type the total; amounts per beneficiary come from the backend
-  isTotalInput = false,
+  // Formula projects enter no amounts; the backend calculates them
+  isCalculated = false,
 ) {
   const amount = () =>
     z
@@ -20,11 +20,11 @@ export function buildFundAssignmentFormSchema(
       .min(1, { message: t('SELECT_A_BENEFICIARY_GROUP') }),
     tokenAmountPerBenef: z.preprocess(
       normalizeNumeralsToNumberPreprocessor,
-      isTotalInput ? amount().min(0) : positive(),
+      isCalculated ? amount().min(0) : positive(),
     ),
     totalTokenAmount: z.preprocess(
       normalizeNumeralsToNumberPreprocessor,
-      isTotalInput ? positive() : amount().min(0),
+      amount().min(0),
     ),
   });
 }

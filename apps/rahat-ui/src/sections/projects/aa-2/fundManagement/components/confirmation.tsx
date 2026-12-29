@@ -166,20 +166,23 @@ export default function Confirmation({
 
   // Shows the new amounts; the user has to confirm again
   const refreshAllocations = async () => {
-    let allocations;
+    let suggestion;
     try {
       await refetchGroup();
-      allocations = await suggestAllocation.mutateAsync({
+      suggestion = await suggestAllocation.mutateAsync({
         projectUUID,
         beneficiaryGroupId: reserveTokenPayload.beneficiaryGroupId,
-        totalTokensReserved: reserveTokenPayload.numberOfTokens,
       });
     } catch (e) {
       console.error('Refreshing allocations::', e);
     }
     setAssignedFundData({
       ...assignedFundData,
-      reserveTokenPayload: { ...reserveTokenPayload, allocations },
+      reserveTokenPayload: {
+        ...reserveTokenPayload,
+        allocations: suggestion?.allocations,
+        numberOfTokens: suggestion?.total ?? reserveTokenPayload.numberOfTokens,
+      },
     });
   };
 

@@ -4958,6 +4958,7 @@
     },
     "STAKEHOLDERS_GROUPS": {
       "ALLOCATION_TOTAL_TOO_SMALL": "प्रत्येक लाभग्राहीलाई रकम दिन कुल रकम धेरै सानो छ।",
+      "INVALID_ALLOCATION_FORMULA_SETTINGS": "विनियोजन सूत्रको सेटिङ अपूर्ण वा अमान्य छ।",
       "UNKNOWN_ALLOCATION_FORMULA": "यस परियोजनाका लागि तोकिएको बाँडफाँट सूत्र समर्थित छैन।",
       "ALLOCATIONS_OUTDATED": "रकम परिवर्तन भएको छ। नयाँ रकम जाँचेर पुनः पुष्टि गर्नुहोस्।",
       "PHONE_NUMBER_MUST_BE_UNIQUE": "फोन नम्बर फरक हुनुपर्छ",

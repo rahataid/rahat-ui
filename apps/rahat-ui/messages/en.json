@@ -4965,6 +4965,7 @@
     },
     "STAKEHOLDERS_GROUPS": {
       "ALLOCATION_TOTAL_TOO_SMALL": "Total is too small to give every beneficiary an amount.",
+      "INVALID_ALLOCATION_FORMULA_SETTINGS": "The allocation formula settings are incomplete or invalid.",
       "UNKNOWN_ALLOCATION_FORMULA": "The allocation formula set for this project is not supported.",
       "ALLOCATIONS_OUTDATED": "Amounts have changed. Review the new amounts and confirm again.",
       "PHONE_NUMBER_MUST_BE_UNIQUE": "Phone number must be unique",

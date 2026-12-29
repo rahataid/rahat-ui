@@ -17,6 +17,8 @@ import { useRouter } from 'next/navigation';
 import ViewColumns from '../projects/components/view.columns';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import { Plus } from 'lucide-react';
+import { GlobalCan } from '../../components/global-can';
+import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
 
 type IProps = {
   table: Table<User>;
@@ -40,13 +42,15 @@ export default function UsersTable({ table }: IProps) {
             className="rounded"
           />
           <ViewColumns table={table} />
-          <Button
-            variant={'default'}
-            type="button"
-            onClick={() => router.push('/users/add')}
-          >
-            <Plus size={18} className="mr-1" /> {t('CREATE_USER')}
-          </Button>
+          <GlobalCan action={ACTIONS.CREATE} subject={SUBJECTS.USER}>
+            <Button
+              variant={'default'}
+              type="button"
+              onClick={() => router.push('/users/add')}
+            >
+              <Plus size={18} className="mr-1" /> {t('CREATE_USER')}
+            </Button>
+          </GlobalCan>
         </div>
         <div>
           <ScrollArea className="h-[calc(100vh-303px)]">

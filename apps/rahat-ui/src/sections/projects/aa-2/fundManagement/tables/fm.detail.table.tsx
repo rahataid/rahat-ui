@@ -24,6 +24,7 @@ interface IProps {
   title: string;
   status?: string;
   numberOfTokens?: number;
+  allocations?: Record<string, number> | null;
 }
 
 export default function FundManagementDetailTable({
@@ -31,6 +32,7 @@ export default function FundManagementDetailTable({
   loading,
   title,
   numberOfTokens,
+  allocations,
 }: IProps) {
   const t = useTranslations('AA_PROJECT');
   const tg = useTranslations('GLOBAL');
@@ -41,7 +43,10 @@ export default function FundManagementDetailTable({
   );
   const tokensPerBeneficiary =
     numberOfTokens && group?.length ? numberOfTokens / group.length : undefined;
-  const columns = useFMDetailTableColumns(tokensPerBeneficiary);
+  const columns = useFMDetailTableColumns(
+    tokensPerBeneficiary,
+    allocations,
+  );
   const table = useReactTable({
     data: group || [],
     columns,

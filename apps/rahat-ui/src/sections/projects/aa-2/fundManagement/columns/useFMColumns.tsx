@@ -17,7 +17,8 @@ import {
   CollapsibleTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/collapsible';
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
-import { ApprovalRequest } from '@rahat-ui/query';
+import { ApprovalRequest, useAllocationFormula } from '@rahat-ui/query';
+import { UUID } from 'crypto';
 import { ApprovalBadge } from '../../approvals';
 
 export enum FundStatus {
@@ -44,6 +45,7 @@ export const useFundManagementTableColumns = ({
   const tv = useTranslations('AA_PROJECT_WITH_CASH_TRACKER');
   const tg = useTranslations('GLOBAL');
   const formatNum = useNumberFormat();
+  const { isFamilySize } = useAllocationFormula(id as UUID);
 
   const handleViewClick = (fmId: string) => {
     router.push(`/projects/aa/${id}/fund-management/${fmId}`);
@@ -105,19 +107,26 @@ export const useFundManagementTableColumns = ({
       meta: { className: 'w-[9%]' },
       cell: ({ row }) => <div>{formatNum(row?.original?.numberOfTokens)}</div>,
     },
-    {
-      accessorKey: 'tokensperBenef',
-      header: t('TOKEN_PER_BENEFICIARY'),
-      meta: { className: 'w-[12%]' },
-      cell: ({ row }) => (
-        <div>
-          {formatNum(
-            row?.original?.numberOfTokens /
-              row.original.group.groupedBeneficiaries.length,
-          )}
-        </div>
-      ),
-    },
+    // Amounts differ per beneficiary on family size projects, so there is no single value
+    ...(isFamilySize
+      ? []
+      : [
+          {
+            accessorKey: 'tokensperBenef',
+            header: t('TOKEN_PER_BENEFICIARY'),
+            meta: { className: 'w-[12%]' },
+            cell: ({ row }) => (
+              <div>
+                {row.original.allocations
+                  ? tg('N_A')
+                  : formatNum(
+                      row.original.numberOfTokens /
+                        row.original.group.groupedBeneficiaries.length,
+                    )}
+              </div>
+            ),
+          } as ColumnDef<any>,
+        ]),
     {
       accessorKey: 'createdBy',
       header: t('CREATED_BY'),

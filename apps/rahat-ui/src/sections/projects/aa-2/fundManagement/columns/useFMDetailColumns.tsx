@@ -10,7 +10,10 @@ import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakehol
 import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
 import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 
-export const useFMDetailTableColumns = (tokensPerBeneficiary?: number) => {
+export const useFMDetailTableColumns = (
+  tokensPerBeneficiary?: number,
+  allocations?: Record<string, number> | null,
+) => {
   const { id, fundId } = useParams();
   const router = useRouter();
   const tg = useTranslations('GLOBAL');
@@ -43,7 +46,13 @@ export const useFMDetailTableColumns = (tokensPerBeneficiary?: number) => {
     {
       accessorKey: 'tokensAssigned',
       header: t('TOKEN_AMOUNT'),
-      cell: () => <div>{tokensPerBeneficiary != null ? formatNum(tokensPerBeneficiary) : tg('N_A')}</div>,
+      cell: ({ row }) => {
+        // Saved amounts win; reservations without them were split equally
+        const amount = allocations
+          ? allocations[row.original.beneficiaryId]
+          : tokensPerBeneficiary;
+        return <div>{amount != null ? formatNum(amount) : tg('N_A')}</div>;
+      },
     },
     {
       id: 'actions',

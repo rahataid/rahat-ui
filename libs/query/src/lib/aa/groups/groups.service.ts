@@ -10,6 +10,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useProjectAction } from '../../projects';
+import { useAAProjectSettingsList } from '../settings';
 import {
   useStakeholdersGroupsStore,
   useBeneficiariesGroupStore,
@@ -21,6 +22,76 @@ import { useBeneficiaryGroupsStore } from '../../beneficiary/beneficiary-groups.
 import { BeneficiaryGroupListItem } from '@rahat-ui/types';
 import { useTranslations } from 'next-intl';
 import { resolveBackendErrorMessage } from '../../../utils/i18n/backend-error';
+
+export type BeneficiaryAllocation = { beneficiaryId: string; amount: number };
+
+export const useAllocationFormula = (projectUUID: UUID) => {
+  const { data, isError } = useAAProjectSettingsList(projectUUID);
+  const list = data as { name: string; value: any }[] | undefined;
+  const type = list?.find(
+    (setting) => setting.name === 'ALLOCATION_FORMULA_SETTINGS',
+  )?.value?.type; // AA lowercases setting keys
+  const isUnknown = !!type && type !== 'equal' && type !== 'family_size';
+  // Translation key (AA_PROJECT) explaining why assigning is blocked
+  const errorKey = isUnknown
+    ? 'UNKNOWN_ALLOCATION_FORMULA'
+    : isError && !list
+    ? 'ALLOCATION_SETTINGS_LOAD_FAILED'
+    : undefined;
+  // Until settings arrive we can't tell whether the project uses a formula
+  return {
+    isReady: !!list && !isUnknown,
+    isFamilySize: type === 'family_size',
+    errorKey,
+  };
+};
+
+export const useSuggestAllocation = () => {
+  const t = useTranslations('AA_PROJECT');
+  const tb = useTranslations();
+  const q = useProjectAction();
+  return useMutation({
+    mutationFn: async ({
+      projectUUID,
+      ...payload
+    }: {
+      projectUUID: UUID;
+      beneficiaryGroupId: string;
+    }) => {
+      const response = await q.mutateAsync({
+        uuid: projectUUID,
+        data: {
+          action: 'aaProject.beneficiary.suggest_allocation',
+          payload,
+        },
+      });
+      const data = response?.data as
+        | { allocations?: BeneficiaryAllocation[]; total: number }
+        | undefined;
+      if (!data?.allocations?.length) {
+        throw new Error(t('ALLOCATION_SUGGESTION_MISSING'));
+      }
+      return { allocations: data.allocations, total: data.total };
+    },
+    onSuccess: () => {
+      q.reset();
+    },
+    onError: (error: any) => {
+      q.reset();
+      showToast({
+        type: 'error',
+        title: t('ERROR_WHILE_CALCULATING_ALLOCATION'),
+        description: resolveBackendErrorMessage(
+          tb,
+          error?.response?.data?.code,
+          error?.response?.data?.params,
+          ['STAKEHOLDERS_GROUPS'],
+          error?.response?.data?.message || error?.message || t('ERROR'),
+        ),
+      });
+    },
+  });
+};
 
 type StakeholderGroupArgs = {
   projectUUID: UUID;
@@ -164,6 +235,7 @@ export const useReserveTokenForGroups = () => {
         numberOfTokens: number;
         totalTokensReserved: number;
         title: string;
+        allocations?: BeneficiaryAllocation[];
         isPayoutIntegrated?: boolean;
         skipOldPayoutForRemaining?: boolean;
         params?: {

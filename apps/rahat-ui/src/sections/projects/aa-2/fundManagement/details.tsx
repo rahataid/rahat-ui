@@ -130,6 +130,7 @@ export default function FundManagementDetail() {
         loading={isLoading}
         status={data?.status}
         numberOfTokens={data?.numberOfTokens}
+        allocations={data?.allocations}
       />
     </div>
   );

@@ -35,6 +35,7 @@ import TriggerTabConfigEditor from './friendly/trigger-tab-config.editor';
 import DashboardTabConfigEditor from './friendly/dashboard-tab-config';
 import ApprovalFlowEditor from './friendly/approval-flow.editor';
 import BeneficiaryPiiConfigEditor from './friendly/beneficiary-pii-config.editor';
+import AllocationFormulaEditor from './friendly/allocation-formula.editor';
 
 type SubmitFn = () => SettingNameValue | null;
 type SubmitRef = React.MutableRefObject<SubmitFn | null>;
@@ -56,6 +57,7 @@ export default function AASettingsView() {
   const dashboardSubmitRef = useRef<SubmitFn | null>(null);
   const approvalFlowSubmitRef = useRef<SubmitFn | null>(null);
   const beneficiaryPiiSubmitRef = useRef<SubmitFn | null>(null);
+  const allocationFormulaSubmitRef = useRef<SubmitFn | null>(null);
 
   const submitRefs: SubmitRef[] = [
     payoutSubmitRef,
@@ -67,6 +69,7 @@ export default function AASettingsView() {
     dashboardSubmitRef,
     approvalFlowSubmitRef,
     beneficiaryPiiSubmitRef,
+    allocationFormulaSubmitRef,
   ];
 
   const [pendingSettings, setPendingSettings] = useState<
@@ -122,6 +125,7 @@ export default function AASettingsView() {
         <TriggerTabConfigEditor submitRef={triggerTabSubmitRef} />
         <DisbursementMethodsEditor submitRef={disbursementSubmitRef} />
         <FundManagementTabConfigEditor submitRef={fundManagementSubmitRef} />
+        <AllocationFormulaEditor submitRef={allocationFormulaSubmitRef} />
         <PayoutTypeConfigEditor submitRef={payoutSubmitRef} />
         <DashboardTabConfigEditor submitRef={dashboardSubmitRef} />
         <ApprovalFlowEditor submitRef={approvalFlowSubmitRef} />

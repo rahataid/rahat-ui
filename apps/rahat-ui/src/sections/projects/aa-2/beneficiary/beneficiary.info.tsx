@@ -61,7 +61,12 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
     [inKindData?.inkinds],
   );
 
-  const hasTokenData = !!(tokenData?.assignedToken || tokenData?.redemmedToken);
+  const latestAssigned = tokenData?.latestAssignedToken;
+  const hasTokenData = !!(
+    tokenData?.assignedToken ||
+    tokenData?.redemmedToken ||
+    latestAssigned
+  );
   const showBorder = filteredInkinds.length > 0;
   const formatEnumValue = (value?: string) =>
     translateValue(tg, value, { fallbackStyle: 'raw' });
@@ -239,6 +244,15 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
               </h3>
               <p className="text-gray-600">{t('CURRENCY_NPR')} {formatNum(tokenData?.assignedToken)}</p>
             </div>
+            {latestAssigned != null && (
+              <div className="flex-1 bg-gray-100 rounded-xl p-2 text-center">
+                <p className="text-sm text-gray-500">{t('LATEST_ASSIGNED')}</p>
+                <h3 className="text-xl font-bold">
+                  {formatNum(latestAssigned)} {t('TOKENS')}
+                </h3>
+                <p className="text-gray-600">{t('CURRENCY_NPR')} {formatNum(latestAssigned)}</p>
+              </div>
+            )}
             <div className="flex-1 bg-gray-100 rounded-xl p-2 text-center">
               <p className="text-sm text-gray-500">{t('REDEEMED')}</p>
               <h3 className="text-xl font-bold">

@@ -22,9 +22,16 @@ export function useUnsavedChanges({
   const savedRef = useRef(hasUnsavedChanges);
   savedRef.current = hasUnsavedChanges;
 
-  // Keep original methods stable across all renders
+  // Keep the original method stable across all renders
   const originalPushRef = useRef(router.push);
-  const originalBackRef = useRef(router.back);
+
+  // The page being left, while going back. Scenario 4 adds history entries with
+  // the page's own URL, so going back is repeated until the URL changes.
+  const leavingUrl = useRef<string | null>(null);
+  const goBack = useCallback(() => {
+    leavingUrl.current = window.location.href;
+    window.history.back();
+  }, []);
 
   // Scenario 1: Page refresh / close
   useEffect(() => {
@@ -86,7 +93,7 @@ export function useUnsavedChanges({
 
     router.back = () => {
       if (!savedRef.current) {
-        return currentBack();
+        return goBack();
       }
       pendingAction.current = 'back';
       setShowDialog(true);
@@ -96,24 +103,34 @@ export function useUnsavedChanges({
       router.push = currentPush;
       router.back = currentBack;
     };
-  }, [router]);
+  }, [router, goBack]);
 
   // Scenario 4: Browser back/forward button
   useEffect(() => {
-    if (!hasUnsavedChanges) return;
-
     const handlePopState = () => {
+      if (leavingUrl.current) {
+        if (window.location.href === leavingUrl.current) {
+          window.history.back();
+        } else {
+          leavingUrl.current = null;
+        }
+        return;
+      }
+      if (!savedRef.current) return;
+
       pendingAction.current = 'back';
       setShowDialog(true);
       window.history.pushState(null, '', window.location.href);
     };
 
     window.addEventListener('popstate', handlePopState);
-    window.history.pushState(null, '', window.location.href);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
+  // An extra entry for the back button to use up, so the page stays open
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    window.history.pushState(null, '', window.location.href);
   }, [hasUnsavedChanges]);
 
   const navigatePending = useCallback(() => {
@@ -125,13 +142,13 @@ export function useUnsavedChanges({
     pendingPath.current = null;
     pendingAction.current = null;
 
-    // Navigate using the original methods
+    // Navigate without asking again
     if (action === 'back') {
-      originalBackRef.current();
+      goBack();
     } else if (action === 'push' && path) {
       originalPushRef.current(path);
     }
-  }, []);
+  }, [goBack]);
 
   const handleConfirmLeave = useCallback(() => {
     // Call onConfirm first (to save data), then navigate

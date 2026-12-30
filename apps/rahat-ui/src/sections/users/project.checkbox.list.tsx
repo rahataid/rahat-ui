@@ -4,9 +4,10 @@ import { useProjectList } from '@rahat-ui/query';
 import { Checkbox } from '@rahat-ui/shadcn/src/components/ui/checkbox';
 import { Input } from '@rahat-ui/shadcn/src/components/ui/input';
 import { Label } from '@rahat-ui/shadcn/src/components/ui/label';
+import { ALL_PROJECTS, toggleProject } from './project.roles';
 
 type ProjectCheckboxListProps = {
-  /** Selected project uuids */
+  /** Selected project uuids, or ['*'] for all projects */
   value: string[];
   onChange: (value: string[]) => void;
   /** Projects already assigned: shown ticked, disabled and labelled */
@@ -25,6 +26,7 @@ export default function ProjectCheckboxList({
   assignedLabel,
 }: ProjectCheckboxListProps) {
   const tg = useTranslations('GLOBAL');
+  const t = useTranslations('USERS_DETAIL');
   const { data: projectList } = useProjectList();
   const [search, setSearch] = useState('');
 
@@ -36,9 +38,23 @@ export default function ProjectCheckboxList({
         (project.name ?? '').toLowerCase().includes(query),
       )
     : projects;
+  const allSelected = value.includes(ALL_PROJECTS);
+  const allProjectIds = projects.map((project) => project.uuid as string);
 
   return (
     <div className="space-y-2">
+      <div className="flex items-center gap-2">
+        <Checkbox
+          id="all-projects"
+          checked={allSelected}
+          onCheckedChange={(isChecked) =>
+            onChange(isChecked === true ? [ALL_PROJECTS] : [])
+          }
+        />
+        <Label htmlFor="all-projects" className="mb-0 font-normal">
+          {t('ALL_PROJECTS_INCLUDING_NEW')}
+        </Label>
+      </div>
       <Input
         type="text"
         placeholder={tg('SEARCH_PROJECT')}
@@ -56,7 +72,8 @@ export default function ProjectCheckboxList({
           filteredProjects.map((project) => {
             const projectId = project.uuid as string;
             const isAssigned = assigned.includes(projectId);
-            const checked = isAssigned || value.includes(projectId);
+            const checked =
+              allSelected || isAssigned || value.includes(projectId);
 
             return (
               <div className="flex items-center gap-2" key={project.uuid}>
@@ -66,9 +83,12 @@ export default function ProjectCheckboxList({
                   disabled={isAssigned}
                   onCheckedChange={(isChecked) =>
                     onChange(
-                      isChecked === true
-                        ? [...value, projectId]
-                        : value.filter((id) => id !== projectId),
+                      toggleProject(
+                        value,
+                        projectId,
+                        isChecked === true,
+                        allProjectIds,
+                      ),
                     )
                   }
                 />

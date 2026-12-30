@@ -1,3 +1,8 @@
+import { Can } from 'apps/rahat-ui/src/components/can';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
 import {
   useGetCommunicationLogs,
   useListAllTransports,
@@ -59,7 +64,6 @@ import { downloadLogsCsv, exportFailedLogs } from './comms.logs.export.utils';
 import CommsLogsTable from '../table/comms.logs.table';
 import useCommsLogsTableColumns from '../table/useCommsLogsTableColumns';
 import { getPhaseColor } from 'apps/rahat-ui/src/utils/getPhaseColor';
-import { AARoles, RoleAuth } from '@rahat-ui/auth';
 import TooltipWrapper from 'apps/rahat-ui/src/components/tooltip.wrapper';
 import TooltipComponent from 'apps/rahat-ui/src/components/tooltip';
 import { useTranslations } from 'next-intl';
@@ -79,7 +83,9 @@ export default function CommsLogsDetailPage() {
   ).split('%40');
 
   const sessionId = useMemo(() => {
-    return rawSessionId && rawSessionId !== 'undefined' && rawSessionId !== 'null'
+    return rawSessionId &&
+      rawSessionId !== 'undefined' &&
+      rawSessionId !== 'null'
       ? rawSessionId
       : '';
   }, [rawSessionId]);
@@ -294,7 +300,8 @@ export default function CommsLogsDetailPage() {
       !isSessionLogsError &&
       (logsMeta?.total ?? 0) === 0);
 
-  const hasNoFailedDeliveries = !sessionId || (count?.data?.data?.FAIL ?? 0) === 0;
+  const hasNoFailedDeliveries =
+    !sessionId || (count?.data?.data?.FAIL ?? 0) === 0;
 
   return (
     <div className="p-4">
@@ -362,13 +369,9 @@ export default function CommsLogsDetailPage() {
               {count?.data?.data &&
                 count?.data?.data?.FAIL > 0 &&
                 resolvedTransportName === 'VOICE' && (
-                  <RoleAuth
-                    roles={[
-                      AARoles.ADMIN,
-                      AARoles.MANAGER,
-                      AARoles.Municipality,
-                    ]}
-                    hasContent={false}
+                  <Can
+                    action={ACTIONS.UPDATE}
+                    subject={SUBJECTS.COMMUNICATION_LOG}
                   >
                     <Button
                       type="button"
@@ -382,7 +385,7 @@ export default function CommsLogsDetailPage() {
                       <RefreshCcw className="h-3.5 w-3.5" />
                       {t('RETRY_FAILED_REQUESTS')}
                     </Button>
-                  </RoleAuth>
+                  </Can>
                 )}
             </div>
           </div>

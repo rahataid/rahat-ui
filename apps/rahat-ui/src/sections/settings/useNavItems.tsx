@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { List, Plus } from 'lucide-react';
+import { List } from 'lucide-react';
 import {
   ACTIONS,
   SUBJECTS,
@@ -20,13 +20,6 @@ export const useSettingFieldDefinitionNavItems = () => {
           action: ACTIONS.READ,
           subject: SUBJECTS.SETTINGS,
         },
-        {
-          title: g('ADD'),
-          path: '/settings/add',
-          icon: <Plus size={18} strokeWidth={1.5} />,
-          action: ACTIONS.CREATE,
-          subject: SUBJECTS.SETTINGS,
-        },
       ],
     },
     {
@@ -37,13 +30,6 @@ export const useSettingFieldDefinitionNavItems = () => {
           path: '/auth-apps',
           icon: <List size={18} strokeWidth={1.5} />,
           action: ACTIONS.READ,
-          subject: SUBJECTS.SETTINGS,
-        },
-        {
-          title: g('ADD'),
-          path: '/auth-apps/add',
-          icon: <Plus size={18} strokeWidth={1.5} />,
-          action: ACTIONS.CREATE,
           subject: SUBJECTS.SETTINGS,
         },
       ],
@@ -68,13 +54,6 @@ export const useSettingFieldDefinitionNavItems = () => {
           path: '/site-info',
           icon: <List size={18} strokeWidth={1.5} />,
           action: ACTIONS.READ,
-          subject: SUBJECTS.SETTINGS,
-        },
-        {
-          title: g('ADD'),
-          path: '/site-info/add',
-          icon: <Plus size={18} strokeWidth={1.5} />,
-          action: ACTIONS.CREATE,
           subject: SUBJECTS.SETTINGS,
         },
       ],

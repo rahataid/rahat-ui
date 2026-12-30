@@ -21,6 +21,9 @@ import {
 } from '@rahat-ui/shadcn/components/table';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import CustomPagination from '../../components/customPagination';
+import { GlobalCan } from '../../components/global-can';
+import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
+import AddButton from '../projects/components/add.btn';
 import { useSettingTableColumns } from './useSettingColumns';
 import { useDebounce } from '../../utils/useDebouncehooks';
 import { Input } from '@rahat-ui/shadcn/src/components/ui/input';
@@ -154,6 +157,13 @@ export default function ListSetting() {
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
+        <GlobalCan action={ACTIONS.CREATE} subject={SUBJECTS.SETTINGS}>
+          <AddButton
+            path="/settings/add"
+            name={g('SETTINGS')}
+            className="ml-2"
+          />
+        </GlobalCan>
       </div>
 
       <div className="rounded border bg-white">

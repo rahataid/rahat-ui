@@ -684,13 +684,14 @@
     "OTP_SUCCESSFULLY_RE_SENT": "Otp successfully re-sent"
   },
   "AUTH_APPS_LIST": {
+    "AUTH_APP": "Auth App",
     "AUTH_APPS": "Auth Apps",
     "LIST": "List",
     "SEARCH_BY_NAME": "Search by name...",
     "APP_NAME": "App Name"
   },
   "AUTH_APPS_ADD": {
-    "ADD_NEW": "Add New",
+    "ADD_NEW": "Add New Auth App",
     "ENTER_APP_NAME": "Enter app name",
     "ENTER_APP_ADDRESS": "Enter app address",
     "SHORT_DESCRIPTION_ABOUT_APP": "Short description about app",

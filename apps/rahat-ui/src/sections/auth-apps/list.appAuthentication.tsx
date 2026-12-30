@@ -25,6 +25,9 @@ import {
 import { Input } from '@rahat-ui/shadcn/src/components/ui/input';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import CustomPagination from '../../components/customPagination';
+import { GlobalCan } from '../../components/global-can';
+import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
+import AddButton from '../projects/components/add.btn';
 import { useDebounce } from '../../utils/useDebouncehooks';
 import { useAppAuthenticationColumns } from './useAppAuthenticationColumns';
 import { useTranslations } from 'next-intl';
@@ -95,6 +98,9 @@ export default function ListAppAuthentication() {
           onChange={(event) => handleFilterChange(event)}
           className="rounded mr-2"
         />
+        <GlobalCan action={ACTIONS.CREATE} subject={SUBJECTS.SETTINGS}>
+          <AddButton path="/auth-apps/add" name={t('AUTH_APP')} />
+        </GlobalCan>
       </div>
 
       <div className="rounded border bg-white">

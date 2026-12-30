@@ -2862,7 +2862,7 @@
     "WELCOME_TO_RAHAT": "राहतमा स्वागत छ"
   },
   "AUTH_APPS_ADD": {
-    "ADD_NEW": "नयाँ थप्नुहोस्",
+    "ADD_NEW": "नयाँ एप थप्नुहोस्",
     "ENTER_APP_ADDRESS": "एपको ठेगाना राख्नुहोस्",
     "ENTER_APP_NAME": "एपको नाम राख्नुहोस्",
     "INVALID_APP_ADDRESS": "एपको ठेगाना मान्य छैन।",
@@ -2870,6 +2870,7 @@
     "SHORT_DESCRIPTION_ABOUT_APP": "एपको बारेमा छोटो विवरण"
   },
   "AUTH_APPS_LIST": {
+    "AUTH_APP": "प्रमाणीकरण एप",
     "APP_NAME": "एपको नाम",
     "AUTH_APPS": "प्रमाणीकरण एपहरू",
     "LIST": "सूची",

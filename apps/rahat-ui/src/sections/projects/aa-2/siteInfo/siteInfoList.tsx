@@ -5,6 +5,12 @@ import { useSiteInfoList } from '@rahat-ui/query';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useTranslations } from 'next-intl';
 import { DemoTable } from 'apps/rahat-ui/src/common';
+import { GlobalCan } from 'apps/rahat-ui/src/components/global-can';
+import {
+  ACTIONS,
+  SUBJECTS,
+} from 'apps/rahat-ui/src/constants/ability.constants';
+import AddButton from '../../components/add.btn';
 import {
   Tabs,
   TabsContent,
@@ -40,8 +46,17 @@ export default function ListSiteInfo() {
 
   return (
     <div className="flex flex-col gap-4 p-4">
-      <h1 className="text-2xl font-bold">{t('SITE_INFO')}</h1>
-      <p className="text-muted-foreground">{t('CONFIGURE_YOUR_SITE_HERE')}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-2xl font-bold">{t('SITE_INFO')}</h1>
+          <p className="text-muted-foreground">
+            {t('CONFIGURE_YOUR_SITE_HERE')}
+          </p>
+        </div>
+        <GlobalCan action={ACTIONS.CREATE} subject={SUBJECTS.SETTINGS}>
+          <AddButton path="/site-info/add" name={t('SITE_INFO')} />
+        </GlobalCan>
+      </div>
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="border bg-secondary rounded">
           <TabsTrigger

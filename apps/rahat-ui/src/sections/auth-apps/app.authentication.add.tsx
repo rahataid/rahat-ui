@@ -14,10 +14,12 @@ import { useForm } from 'react-hook-form';
 import { isAddress } from 'viem';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 
 export default function AddAppAuthentication() {
   const t = useTranslations('AUTH_APPS_ADD');
   const tg = useTranslations('GLOBAL');
+  const router = useRouter();
   const createAuthApp = useCreateAuthApp();
 
   const FormSchema = z.object({
@@ -51,8 +53,13 @@ export default function AddAppAuthentication() {
   const handleAddAppAuthentication = async (
     data: z.infer<typeof FormSchema>,
   ) => {
-    await createAuthApp.mutateAsync(data);
-    reset();
+    try {
+      await createAuthApp.mutateAsync(data);
+      reset();
+      router.push('/auth-apps');
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -129,7 +136,15 @@ export default function AddAppAuthentication() {
               />
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/auth-apps')}
+                disabled={createAuthApp.isPending}
+              >
+                {tg('CANCEL')}
+              </Button>
               <Button type="submit">{tg('SAVE')}</Button>
             </div>
           </div>

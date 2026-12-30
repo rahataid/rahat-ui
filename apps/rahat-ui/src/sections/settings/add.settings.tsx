@@ -1,5 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import React from 'react';
 import { Button } from '@rahat-ui/shadcn/src/components/ui/button';
 import { Form, FormField } from '@rahat-ui/shadcn/src/components/ui/form';
@@ -15,6 +16,7 @@ import { useAppSettingsCreate } from '@rahat-ui/query';
 export default function AddSetting() {
   const t = useTranslations('SETTINGS_ADD');
   const g = useTranslations('GLOBAL');
+  const router = useRouter();
   const createRahatSetting = useAppSettingsCreate();
   const FormSchema = z.object({
     name: z.string().min(1, { message: t('NAME_IS_REQUIRED') }),
@@ -78,8 +80,13 @@ export default function AddSetting() {
       isReadOnly: data.isReadOnly,
       isPrivate: data.isPrivate,
     };
-    await createRahatSetting.mutateAsync(finalSettingData);
-    reset();
+    try {
+      await createRahatSetting.mutateAsync(finalSettingData);
+      reset();
+      router.push('/settings');
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   return (
@@ -254,7 +261,15 @@ export default function AddSetting() {
               <Plus size={18} strokeWidth={1.5} />
               {t('ADD_FIELD')}
             </Button>
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/settings')}
+                disabled={createRahatSetting.isPending}
+              >
+                {g('CANCEL')}
+              </Button>
               <Button type="submit">{g('SAVE')}</Button>
             </div>
           </div>

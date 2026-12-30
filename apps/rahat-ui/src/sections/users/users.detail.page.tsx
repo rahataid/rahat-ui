@@ -8,6 +8,8 @@ import { UUID } from 'crypto';
 import CoreBtnComponent from '../../components/core.btn';
 import { useUserRemove, useUserGet } from '@rumsan/react-query';
 import UsersRolesTabSplitView from './users.roles.tab.split.view';
+import { GlobalCan } from '../../components/global-can';
+import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -95,17 +97,19 @@ export default function UsersDetailPage() {
               disabled
             />
 
-            <AlertDialog>
-              <AlertDialogTrigger className="flex items-center">
-                <Button variant="secondary">
-                  <Pencil className="mr-1" size={18} strokeWidth={1.5} />
-                  {tg('EDIT')}
-                </Button>
-              </AlertDialogTrigger>
-              {renderAlertContent({
-                handleContinueClick: () => router.push(`/users/${id}/edit`),
-              })}
-            </AlertDialog>
+            <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.USER}>
+              <AlertDialog>
+                <AlertDialogTrigger className="flex items-center">
+                  <Button variant="secondary">
+                    <Pencil className="mr-1" size={18} strokeWidth={1.5} />
+                    {tg('EDIT')}
+                  </Button>
+                </AlertDialogTrigger>
+                {renderAlertContent({
+                  handleContinueClick: () => router.push(`/users/${id}/edit`),
+                })}
+              </AlertDialog>
+            </GlobalCan>
 
             <AlertDialog>
               <AlertDialogTrigger className="flex items-center">

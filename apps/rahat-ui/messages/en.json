@@ -1666,6 +1666,7 @@
     "ADD_PROJECT": "Add Project",
     "CONTACT_ADMIN": "Please contact admin to add project.",
     "PROJECT_NOT_READY": "This project is not ready yet. You cannot enter into it.",
+    "PROJECT_SETTINGS": "Project settings",
     "PIN_PROJECT": "Pin project",
     "UNPIN_PROJECT": "Unpin project",
     "OK": "Ok",

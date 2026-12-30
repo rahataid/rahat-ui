@@ -10,6 +10,7 @@ import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakehol
 import { ActiveUserRole } from './use.user.active.roles';
 import { toast } from 'react-toastify';
 import { formatRoleName } from '../../utils/role.name';
+import { ALL_PROJECTS } from './project.roles';
 
 type IProps = {
   loggedUserRoles: string[];
@@ -56,7 +57,10 @@ export const useUsersRolesTableColumns = ({
       cell: ({ row }) => {
         const xrefId = row.original?.xrefId;
         if (!xrefId) return <span className="text-muted-foreground">-</span>;
-        const projectName = projectNameByUuid[xrefId] || xrefId;
+        const projectName =
+          xrefId === ALL_PROJECTS
+            ? t('ALL_PROJECTS')
+            : projectNameByUuid[xrefId] || xrefId;
         return <TruncatedCell text={projectName} maxLength={20} />;
       },
     },

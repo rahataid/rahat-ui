@@ -17,20 +17,17 @@ export const useUserGlobalAbilities = (): {
 } => {
   const uuid = useUserStore((state) => state.user?.data?.uuid);
   const { data, isLoading } = useListActiveRoles(uuid as UUID);
-
   const ability = useMemo(() => {
     const raw: unknown = (data as any)?.data ?? data;
     const assignments: ActiveUserRole[] = Array.isArray(raw)
       ? (raw as ActiveUserRole[])
       : [];
-    const rules = assignments
-      .filter((a) => !a.xrefId)
-      .flatMap((a) =>
-        (a.Role?.Permission ?? []).map((p) => ({
-          action: p.action,
-          subject: p.subject,
-        })),
-      );
+    const rules = assignments.flatMap((a) =>
+      (a.Role?.Permission ?? []).map((p) => ({
+        action: p.action,
+        subject: p.subject,
+      })),
+    );
     return createMongoAbility(rules);
   }, [data]);
 

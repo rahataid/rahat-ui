@@ -28,6 +28,7 @@ import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakehol
 const ErrorInfoPopupModel = dynamic(() => import('./errorInfoPopupModel'));
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
+import AllocationFormulaCard from './allocation.formula.card';
 
 export default function Confirmation({
   payoutData,
@@ -271,6 +272,7 @@ export default function Confirmation({
           {t('FAMILY_SIZE_MISSING', { count: withoutFamilySize })}
         </div>
       )}
+      <AllocationFormulaCard projectUUID={projectUUID} className="mb-3" />
       <div className="flex flex-col lg:flex-row gap-3 mb-3">
         <div
           className={`w-full p-3 rounded-md bg-gray-50 ${

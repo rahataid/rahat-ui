@@ -28,9 +28,10 @@ export type BeneficiaryAllocation = { beneficiaryId: string; amount: number };
 export const useAllocationFormula = (projectUUID: UUID) => {
   const { data, isError } = useAAProjectSettingsList(projectUUID);
   const list = data as { name: string; value: any }[] | undefined;
-  const type = list?.find(
+  // AA lowercases setting keys
+  const settings: Record<string, unknown> | undefined = list?.find(
     (setting) => setting.name === 'ALLOCATION_FORMULA_SETTINGS',
-  )?.value?.type; // AA lowercases setting keys
+  )?.value;
   // Translation key (AA_PROJECT) explaining why assigning is blocked
   const errorKey =
     isError && !list ? 'ALLOCATION_SETTINGS_LOAD_FAILED' : undefined;
@@ -38,7 +39,8 @@ export const useAllocationFormula = (projectUUID: UUID) => {
   // A missing or unknown type is an equal split, as in AA.
   return {
     isReady: !!list,
-    isFamilySize: type === 'family_size',
+    isFamilySize: settings?.['type'] === 'family_size',
+    settings,
     errorKey,
   };
 };

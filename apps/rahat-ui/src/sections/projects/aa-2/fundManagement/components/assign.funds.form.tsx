@@ -35,6 +35,7 @@ import {
 } from './schemas/funds.validation';
 import { toAsciiDigits } from 'apps/rahat-ui/src/utils/i18n/numeral';
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
+import AllocationFormulaCard from './allocation.formula.card';
 
 const ErrorInfoPopupModel = dynamic(() => import('./errorInfoPopupModel'));
 
@@ -294,6 +295,7 @@ export default function AssignFundsForm({
     <Form {...form}>
       <form onSubmit={handleSubmit(handleAssignFunds)}>
         <div className=" border rounded-sm p-4 flex flex-col space-y-4">
+          <AllocationFormulaCard projectUUID={projectId} />
           <FormField
             control={control}
             name="title"

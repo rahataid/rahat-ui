@@ -45,6 +45,7 @@ export function getFamilySize(beneficiary: any): number | undefined {
     extras?.family_size,
     extras?.total_number_of_family_members,
     extras?.number_of_family_members,
+    extras?.total_family_members,
   ]
     .map((value) => Math.floor(Number(value)))
     .find((value) => Number.isFinite(value) && value > 0);

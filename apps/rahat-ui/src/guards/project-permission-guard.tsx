@@ -6,7 +6,8 @@ import { ShieldX } from 'lucide-react';
 import { useCan } from '../components/can';
 
 export interface ProjectPermissionGuardProps {
-  action: string;
+  /** One action, or a list: passes if the user has any of them */
+  action: string | string[];
   subject: string;
   hasContent?: boolean;
   children: React.ReactNode;
@@ -37,8 +38,8 @@ export function ProjectPermissionGuard({
             <h3 className="text-2xl font-bold text-red-600">Access Denied</h3>
 
             <p className="text-muted-foreground">
-              You don't have permission to access this page. Please contact
-              your administrator for access.
+              You don't have permission to access this page. Please contact your
+              administrator for access.
             </p>
 
             <Button

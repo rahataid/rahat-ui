@@ -151,7 +151,11 @@ export default function ActivitiesDetailView() {
                 </TooltipWrapper>
               </Can>
             </div>
-            <Can action={ACTIONS.UPDATE} subject={SUBJECTS.ACTIVITY}>
+            {/* Manage Linked Triggers: create or update on Activity (manage also passes) */}
+            <Can
+              action={[ACTIONS.CREATE, ACTIONS.UPDATE]}
+              subject={SUBJECTS.ACTIVITY}
+            >
               {activityDetail?.triggersCallback?.length > 0 && (
                 <TooltipWrapper tip={t('MANAGE_LINKED_TRIGGERS')}>
                   <IconLabelBtn

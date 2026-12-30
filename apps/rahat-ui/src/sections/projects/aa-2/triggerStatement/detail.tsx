@@ -209,7 +209,11 @@ export default function TriggerStatementDetail() {
               />
             )}
           </Can>
-          <Can action={ACTIONS.UPDATE} subject={SUBJECTS.TRIGGER}>
+          {/* Manage Linked Activities: create or update on Trigger (manage also passes) */}
+          <Can
+            action={[ACTIONS.CREATE, ACTIONS.UPDATE]}
+            subject={SUBJECTS.TRIGGER}
+          >
             {!version && trigger?.callbacks?.length > 0 && (
               <Button
                 variant="outline"

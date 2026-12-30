@@ -12,7 +12,7 @@ import {
 import { useProject } from '@rahat-ui/query';
 import { Heading } from 'apps/rahat-ui/src/common';
 import ProjectInfoForm from './editProject';
-import { AASettingsView } from './aa-2/settings';
+import { AAAdditionalSettingsView, AASettingsView } from './aa-2/settings';
 
 export default function ProjectInfoView() {
   const t = useTranslations('GLOBAL');
@@ -43,21 +43,34 @@ export default function ProjectInfoView() {
             {t('PROJECT_INFO')}
           </TabsTrigger>
           {isAAProject && (
-            <TabsTrigger
-              className="w-full data-[state=active]:bg-white"
-              value="projectSetting"
-            >
-              {t('PROJECT_SETTING')}
-            </TabsTrigger>
+            <>
+              <TabsTrigger
+                className="w-full data-[state=active]:bg-white"
+                value="projectSetting"
+              >
+                {t('PROJECT_SETTING')}
+              </TabsTrigger>
+              <TabsTrigger
+                className="w-full data-[state=active]:bg-white"
+                value="additionalSetting"
+              >
+                {t('ADDITIONAL_SETTING')}
+              </TabsTrigger>
+            </>
           )}
         </TabsList>
         <TabsContent value="projectInfo">
           <ProjectInfoForm />
         </TabsContent>
         {isAAProject && (
-          <TabsContent value="projectSetting">
-            <AASettingsView />
-          </TabsContent>
+          <>
+            <TabsContent value="projectSetting">
+              <AASettingsView />
+            </TabsContent>
+            <TabsContent value="additionalSetting">
+              <AAAdditionalSettingsView />
+            </TabsContent>
+          </>
         )}
       </Tabs>
     </div>

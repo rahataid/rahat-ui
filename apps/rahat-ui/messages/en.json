@@ -623,6 +623,7 @@
     "ROOT": "root",
     "PROJECT_INFO": "Project Info",
     "PROJECT_SETTING": "Project Setting",
+    "ADDITIONAL_SETTING": "Additional Setting",
     "MANAGE_BASIC_PROJECT_DETAILS": "Manage basic project details",
     "PROJECT_IMAGE": "Project Image",
     "UPLOAD_IMAGE_TO_REPRESENT_THIS_PROJECT": "Upload an image to represent this project.",

@@ -19,6 +19,7 @@ import { FundWithPayoutSchema } from 'apps/rahat-ui/src/sections/projects/aa-2/p
 import { handleBuildPayoutPayload } from 'apps/rahat-ui/src/sections/projects/aa-2/fundManagement/utils/utils';
 
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { getFamilySize } from '../../beneficiary/pii/pii.config';
 import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import useBeneficiariesGroupTableColumn from '../../payout/initiatePayout/useBeneficiariesGroupTablecolumn';
 
@@ -106,6 +107,13 @@ export default function Confirmation({
           ))));
   // Amounts can't be checked against members until the group is up to date
   const isAwaitingGroup = isFamilySize && (!group || isGroupFetching);
+
+  // The formula counts these as a base family, so the user should know
+  const withoutFamilySize = isFamilySize
+    ? group?.data?.groupedBeneficiaries.filter(
+        (i: any) => getFamilySize(i.Beneficiary) === undefined,
+      ).length ?? 0
+    : 0;
 
   // Handlers goes here
   const cardData = useMemo(
@@ -256,6 +264,11 @@ export default function Confirmation({
       {formulaErrorKey && (
         <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
           {t(formulaErrorKey)}
+        </div>
+      )}
+      {withoutFamilySize > 0 && (
+        <div className="mb-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+          {t('FAMILY_SIZE_MISSING', { count: withoutFamilySize })}
         </div>
       )}
       <div className="flex flex-col lg:flex-row gap-3 mb-3">

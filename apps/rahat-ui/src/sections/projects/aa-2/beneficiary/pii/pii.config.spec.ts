@@ -110,6 +110,8 @@ describe('getFamilySize', () => {
     [{ family_size: '6' }, 6],
     [{ total_number_of_family_members: 4 }, 4],
     [{ family_size: 3, total_number_of_family_members: 9 }, 3],
+    [{ number_of_family_members: '5' }, 5],
+    [{ total_family_members: 7 }, 7],
     [{ family_size: '5-7' }, undefined],
     [{ family_size: 0 }, undefined],
     [null, undefined],

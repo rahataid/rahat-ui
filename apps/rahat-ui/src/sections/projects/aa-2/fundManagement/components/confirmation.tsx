@@ -145,7 +145,9 @@ export default function Confirmation({
     [group, reserveTokenPayload.tokenAmountPerBenef, amountByBeneficiary, isFamilySize],
   );
 
-  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary, {
+    withFamilySize: true,
+  });
   const walletColumns = useBeneficiariesGroupTableColumn({
     truncateWallet: true,
   });

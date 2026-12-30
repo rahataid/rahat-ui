@@ -1,4 +1,9 @@
-import { getAttribute, getExtraFields, isPiiVisible } from './pii.config';
+import {
+  getAttribute,
+  getExtraFields,
+  getFamilySize,
+  isPiiVisible,
+} from './pii.config';
 
 describe('isPiiVisible', () => {
   it.each([
@@ -98,4 +103,17 @@ describe('getExtraFields', () => {
   it('is empty without a beneficiary', () => {
     expect(getExtraFields(undefined)).toEqual([]);
   });
+});
+
+describe('getFamilySize', () => {
+  it.each([
+    [{ family_size: '6' }, 6],
+    [{ total_number_of_family_members: 4 }, 4],
+    [{ family_size: 3, total_number_of_family_members: 9 }, 3],
+    [{ family_size: '5-7' }, undefined],
+    [{ family_size: 0 }, undefined],
+    [null, undefined],
+  ])('reads %p as %p, as the formula does', (extras, size) =>
+    expect(getFamilySize({ extras })).toBe(size),
+  );
 });

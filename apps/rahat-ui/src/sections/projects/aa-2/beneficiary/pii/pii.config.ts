@@ -38,6 +38,14 @@ export function getAttribute(
     );
 }
 
+/** The family size the allocation formula would use, if there is one. */
+export function getFamilySize(beneficiary: any): number | undefined {
+  const { extras } = beneficiary ?? {};
+  return [extras?.family_size, extras?.total_number_of_family_members]
+    .map((value) => Math.floor(Number(value)))
+    .find((value) => Number.isFinite(value) && value > 0);
+}
+
 /** Extras keys that the details page already shows as their own fields. */
 const SHOWN_KEYS = [
   'name',

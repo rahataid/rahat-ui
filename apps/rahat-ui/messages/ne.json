@@ -1,5 +1,6 @@
 {
   "AA_PROJECT": {
+    "FAMILY_SIZE": "परिवार संख्या",
     "ALLOCATION_SETTINGS_LOAD_FAILED": "परियोजना सेटिङ लोड गर्न सकिएन। पुनः प्रयास गर्न पृष्ठ रिलोड गर्नुहोस्।",
     "ALLOCATION_SUGGESTION_MISSING": "प्रति लाभग्राही रकम उपलब्ध छैन। पहिलो चरणमा फर्केर पुनः पुष्टि गर्नुहोस्।",
     "ERROR_WHILE_CALCULATING_ALLOCATION": "रकम गणना गर्दा त्रुटि भयो।",

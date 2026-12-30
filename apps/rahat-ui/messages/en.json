@@ -1732,6 +1732,7 @@
     "STEP_INDEX": "Step {index}"
   },
   "AA_PROJECT": {
+    "FAMILY_SIZE": "Family size",
     "ALLOCATION_SETTINGS_LOAD_FAILED": "Project settings could not be loaded. Reload the page to try again.",
     "ALLOCATION_SUGGESTION_MISSING": "Amounts per beneficiary are not available. Go back to the first step and confirm again.",
     "ERROR_WHILE_CALCULATING_ALLOCATION": "Error while calculating amounts.",

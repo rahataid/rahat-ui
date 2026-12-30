@@ -62,12 +62,14 @@ export default function UsersDetailSplitView({
     <div className="h-full border-l">
       <div className="flex justify-between items-center p-4 border-b">
         <div className="flex space-x-4">
-          <DeleteButton
-            className="border-none p-0 shadow-none"
-            name="user"
-            handleContinueClick={handleDeleteUser}
-            disabled={isSelf}
-          />
+          <GlobalCan action={ACTIONS.DELETE} subject={SUBJECTS.USER}>
+            <DeleteButton
+              className="border-none p-0 shadow-none"
+              name="user"
+              handleContinueClick={handleDeleteUser}
+              disabled={isSelf}
+            />
+          </GlobalCan>
           <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.USER}>
             <EditButton
               path={`/users/${userDetail?.uuid}/edit?split=true`}

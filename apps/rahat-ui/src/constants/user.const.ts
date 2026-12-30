@@ -39,8 +39,22 @@ export const SUBJECT_ACTIONS = {
   role: CORE_ACTION_ITEMS,
   settings: CORE_ACTION_ITEMS,
   user: CORE_ACTION_ITEMS,
-  project: CORE_ACTION_ITEMS,
-  platform_vendor: CORE_ACTION_ITEMS,
+  project: [
+    ACTIONS.MANAGE,
+    // ACTIONS.CREATE, // hidden from the role form
+    ACTIONS.READ,
+    ACTIONS.UPDATE,
+    // ACTIONS.DELETE, // hidden from the role form
+    ACTIONS.VIEW,
+  ],
+  platform_vendor: [
+    ACTIONS.MANAGE,
+    // ACTIONS.CREATE, // hidden from the role form
+    ACTIONS.READ,
+    ACTIONS.UPDATE,
+    ACTIONS.DELETE,
+    ACTIONS.VIEW,
+  ],
 };
 
 // Subjects listed here get extra actions on top of ACTION_ITEMS.

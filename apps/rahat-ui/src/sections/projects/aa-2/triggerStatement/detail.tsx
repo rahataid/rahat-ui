@@ -209,35 +209,42 @@ export default function TriggerStatementDetail() {
               />
             )}
           </Can>
-          <Can action={ACTIONS.UPDATE} subject={SUBJECTS.TRIGGER}>
-            {!version &&
-              (trigger?.callbacks?.length > 0 ? (
-                <Button
-                  variant="outline"
-                  className="rounded flex gap-1 items-center text-sm font-medium"
-                  onClick={() =>
-                    router.push(
-                      `/projects/aa/${id}/trigger-callbacks/manage-activities?triggerId=${trigger?.uuid}`,
-                    )
-                  }
-                >
-                  <LinkIcon className="w-4 h-4" />
-                  {t('MANAGE_LINKED_ACTIVITIES')}
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  className="rounded flex gap-1 items-center text-sm font-medium"
-                  onClick={() =>
-                    router.push(
-                      `/projects/aa/${id}/trigger-callbacks/add?triggerId=${trigger?.uuid}`,
-                    )
-                  }
-                >
-                  <LinkIcon className="w-4 h-4" />
-                  {t('LINK_ACTIVITY')}
-                </Button>
-              ))}
+          {/* Manage Linked Activities: create or update on Trigger (manage also passes) */}
+          <Can
+            action={[ACTIONS.CREATE, ACTIONS.UPDATE]}
+            subject={SUBJECTS.TRIGGER}
+          >
+            {!version && trigger?.callbacks?.length > 0 && (
+              <Button
+                variant="outline"
+                className="rounded flex gap-1 items-center text-sm font-medium"
+                onClick={() =>
+                  router.push(
+                    `/projects/aa/${id}/trigger-callbacks/manage-activities?triggerId=${trigger?.uuid}`,
+                  )
+                }
+              >
+                <LinkIcon className="w-4 h-4" />
+                {t('MANAGE_LINKED_ACTIVITIES')}
+              </Button>
+            )}
+          </Can>
+          {/* Linking activities creates trigger callbacks (create · Trigger; manage also passes) */}
+          <Can action={ACTIONS.CREATE} subject={SUBJECTS.TRIGGER}>
+            {!version && !(trigger?.callbacks?.length > 0) && (
+              <Button
+                variant="outline"
+                className="rounded flex gap-1 items-center text-sm font-medium"
+                onClick={() =>
+                  router.push(
+                    `/projects/aa/${id}/trigger-callbacks/add?triggerId=${trigger?.uuid}`,
+                  )
+                }
+              >
+                <LinkIcon className="w-4 h-4" />
+                {t('LINK_ACTIVITY')}
+              </Button>
+            )}
           </Can>
         </div>
       </div>

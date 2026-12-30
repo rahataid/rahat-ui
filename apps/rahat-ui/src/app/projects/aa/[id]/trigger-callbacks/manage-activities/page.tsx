@@ -19,7 +19,10 @@ const ManageTriggerActivityCallbackPage = dynamic(
 
 export default function Page() {
   return (
-    <ProjectPermissionGuard action={ACTIONS.UPDATE} subject={SUBJECTS.TRIGGER}>
+    <ProjectPermissionGuard
+      action={[ACTIONS.CREATE, ACTIONS.UPDATE]}
+      subject={SUBJECTS.TRIGGER}
+    >
       <ManageTriggerActivityCallbackPage />
     </ProjectPermissionGuard>
   );

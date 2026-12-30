@@ -1,12 +1,18 @@
 import { useProjectAbility } from '../providers/project-ability-provider';
 
-export const useCan = (action: string, subject: string, exact = false) => {
+/** `action` can be one action or a list: passes if the user has any of them. */
+export const useCan = (
+  action: string | string[],
+  subject: string,
+  exact = false,
+) => {
   const { ability, isLoading } = useProjectAbility();
-  return { can: ability.can(action, subject), isLoading };
+  const actions = Array.isArray(action) ? action : [action];
+  return { can: actions.some((a) => ability.can(a, subject)), isLoading };
 };
 
 type CanProps = {
-  action: string;
+  action: string | string[];
   subject: string;
   children: React.ReactNode;
   fallback?: React.ReactNode;

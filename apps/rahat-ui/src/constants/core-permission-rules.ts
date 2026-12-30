@@ -54,7 +54,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
   },
   {
     project: SUBJECTS.PAYOUT,
-    actions: [ACTIONS.CREATE, ACTIONS.MANAGE],
+    actions: [ACTIONS.CREATE, ACTIONS.MANAGE, ACTIONS.ACTIVATE, ACTIONS.UPDATE],
     requires: {
       [SUBJECTS.BENEFICIARY]: [ACTIONS.READ],
       [SUBJECTS.USER]: [ACTIONS.READ],
@@ -91,7 +91,7 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
   },
   {
     project: SUBJECTS.ACTIVITY,
-    actions: [ACTIONS.MANAGE, ACTIONS.CREATE],
+    actions: [ACTIONS.MANAGE, ACTIONS.CREATE, ACTIONS.UPDATE, ACTIONS.DELETE],
     requires: {
       [SUBJECTS.USER]: [ACTIONS.READ],
     },
@@ -105,7 +105,13 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
   },
   {
     project: SUBJECTS.TRIGGER,
-    actions: [ACTIONS.MANAGE, ACTIONS.CREATE],
+    actions: [
+      ACTIONS.MANAGE,
+      ACTIONS.CREATE,
+      ACTIONS.UPDATE,
+      ACTIONS.ACTIVATE,
+      ACTIONS.DELETE,
+    ],
     requires: {
       [SUBJECTS.USER]: [ACTIONS.READ],
     },

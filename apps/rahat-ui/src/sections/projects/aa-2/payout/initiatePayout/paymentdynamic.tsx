@@ -10,6 +10,7 @@ import {
   PayoutType,
   PROJECT_SETTINGS_KEYS,
   useAAVendorsList,
+  useApprovalFlowSettings,
   useBeneficiariesGroups,
   useCreatePayout,
   usePaymentProviders,
@@ -44,6 +45,8 @@ import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 
 import BeneficiariesGroupTable from './beneficiariesGroupTable';
 import useBeneficiariesGroupTableColumn from './useBeneficiariesGroupTablecolumn';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
+import { useShowPii } from '../../beneficiary/pii/use.show.pii';
 import { PaymentDialog } from './payment.dialog';
 import { PayoutSkeleton } from './pauoutSkeleton';
 import { AlertCircle } from 'lucide-react';
@@ -133,7 +136,14 @@ export default function PaymentInitiation() {
   });
 
   const initiatePayout = useCreatePayout();
-  const columns = useBeneficiariesGroupTableColumn();
+  const approvalLayers =
+    useApprovalFlowSettings(projectID).layerCount('PAYOUT');
+  const showPii = useShowPii();
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
+  const walletColumns = useBeneficiariesGroupTableColumn({
+    // Make room for name and phone when they are shown.
+    truncateWallet: showPii,
+  });
 
   const { data: groupDetails, isLoading: isGroupDetailsLoading } =
     useSingleBeneficiaryGroup(projectID, formState.group?.uuid);
@@ -149,6 +159,7 @@ export default function PaymentInitiation() {
     const tokensPerBeneficiary = totalTokens / beneficiaryCount;
 
     return groupedBeneficiaries.map((d: any) => ({
+      beneficiary: d?.Beneficiary,
       walletAddress: d?.Beneficiary?.walletAddress,
       assignedTokens: tokensPerBeneficiary,
     }));
@@ -156,7 +167,7 @@ export default function PaymentInitiation() {
 
   const table = useReactTable({
     data: tableData,
-    columns,
+    columns: [...piiColumns, ...walletColumns],
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -190,7 +201,11 @@ export default function PaymentInitiation() {
       };
     }
 
-    await initiatePayout.mutateAsync({ projectUUID: projectID, payload });
+    await initiatePayout.mutateAsync({
+      projectUUID: projectID,
+      payload,
+      needsApproval: approvalLayers > 0,
+    });
     router.push(`/projects/aa/${projectID}/payout?tab=${navigation}`);
   };
 
@@ -376,6 +391,7 @@ export default function PaymentInitiation() {
                   formState={formState}
                   handleSubmit={handleSubmit}
                   shouldTriggerDialog={trigger}
+                  approvalLayers={approvalLayers}
                 />
               </div>
 

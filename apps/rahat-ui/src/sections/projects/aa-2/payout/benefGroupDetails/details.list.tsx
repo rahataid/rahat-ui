@@ -1,8 +1,11 @@
 'use client';
 import { useTranslations } from 'next-intl';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 import {
+  useApprovalFlowSettings,
   useCompletePayout,
   useGetPayoutLogs,
+  useLatestApprovals,
   usePagination,
   usePayoutExportLogs,
   usePayoutExportPdfFile,
@@ -40,7 +43,6 @@ import { UUID } from 'crypto';
 import {
   ChevronDown,
   CircleCheckBig,
-  CloudDownload,
   CloudUpload,
   Landmark,
   RotateCcw,
@@ -53,8 +55,11 @@ import {
   TabsTrigger,
 } from '@rahat-ui/shadcn/src/components/ui/tabs';
 import PayoutConfirmationDialog from './payoutTriggerConfirmationModel';
+import { ApprovalPanel, ApprovalSignButtons, approvalGate } from '../../approvals';
 import OtpConfirmDialog from './otpConfirmDialog';
+import DownloadLogsButton from './downloadLogsButton';
 import useBeneficiaryGroupDetailsLogColumns from './useBeneficiaryGroupDetailsLogColumns';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import PayoutTimeline from './payout.timeline';
 import * as XLSX from 'xlsx';
 import { ONE_TOKEN_VALUE } from 'apps/rahat-ui/src/constants/aa.constants';
@@ -104,6 +109,11 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const { data: payout, isLoading } = useSinglePayout(projectId, {
     uuid: payoutId,
   });
+  const ta = useTranslations('APPROVALS');
+  const approvalFlow = useApprovalFlowSettings(projectId);
+  const approvals = useLatestApprovals(projectId, 'PAYOUT', [payoutId]);
+  const approval = approvals.byEntity.get(payoutId);
+  const gate = approvalGate(approval, approvalFlow.layerCount('PAYOUT'));
   const debounsSearch = useDebounce(filters, 500);
   const { data: payoutlogs, isLoading: payoutLogsLoading } = useGetPayoutLogs(
     projectId,
@@ -126,7 +136,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const [singleRetryUuid, setSingleRetryUuid] = React.useState<UUID | null>(
     null,
   );
-  const columns = useBeneficiaryGroupDetailsLogColumns(
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.Beneficiary);
+  const logColumns = useBeneficiaryGroupDetailsLogColumns(
     payout?.type,
     (uuid: UUID) => {
       setSingleRetryUuid(uuid);
@@ -191,7 +202,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
   const table = useReactTable({
     manualPagination: true,
     data: payoutlogs?.data || [],
-    columns,
+    columns: [...piiColumns, ...logColumns],
     getCoreRowModel: getCoreRowModel(),
   });
 
@@ -348,7 +359,13 @@ export default function BeneficiaryGroupTransactionDetailsList() {
         <div className="mt-4 flex justify-between items-center">
           <div>
             <Heading
-              title={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+              title={
+                <TruncatedCell
+                  text={`${payout?.beneficiaryGroupToken?.beneficiaryGroup?.name}`}
+                  maxLength={30}
+                  className="inline-block"
+                />
+              }
               description={tv('LIST_OF_ALL_THE_PAYOUT_TRANSACTION')}
               status={translateValue(tg, payout?.status, {
                 fallbackStyle: 'raw',
@@ -367,10 +384,15 @@ export default function BeneficiaryGroupTransactionDetailsList() {
           </div>
           {
             <div className="flex gap-2">
+              {gate === 'WAITING' && approval && (
+                <ApprovalSignButtons projectUUID={projectId} request={approval} />
+              )}
               <Can action={ACTIONS.UPDATE} subject={SUBJECTS.PAYOUT}>
                 <TooltipWrapper
                   tip={`${
-                    payout?.status === 'COMPLETED'
+                    payout?.status === 'REJECTED'
+                      ? ta('PAYOUT_REJECTED_HINT')
+                      : payout?.status === 'COMPLETED'
                       ? t('PAYOUT_ALREADY_COMPLETED')
                       : !payout?.beneficiaryGroupToken?.isDisbursed
                       ? t('CANNOT_MARK_AS_COMPLETE_AS_FUND_IS_NOT_DISBURSED')
@@ -383,6 +405,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                     disabled={
                       cancelPayout.isPending ||
                       payout?.status === 'COMPLETED' ||
+                      payout?.status === 'REJECTED' ||
                       !payout?.beneficiaryGroupToken?.isDisbursed
                     }
                     variant={'default'}
@@ -397,6 +420,7 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                 projectId={projectId}
                 onConfirm={handleTriggerPayout}
                 payoutData={payout}
+                approvalGate={gate}
               />
               <OtpConfirmDialog
                 projectId={projectId}
@@ -461,13 +485,21 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               )}
 
               {payout?.type === 'FSP' &&
+                gate !== 'REJECTED' &&
                 (payout?.extras?.paymentProviderName ===
                   'Manual Bank Transfer' ||
                   payout?.extras?.paymentProviderName === 'Manual') && (
                   <Can action={ACTIONS.UPDATE} subject={SUBJECTS.PAYOUT}>
                     <TooltipWrapper
-                      tip={tv('PAYOUT_CANNOT_BE_VERIFIED')}
-                      disable={payout?.beneficiaryGroupToken?.isDisbursed}
+                      tip={
+                        gate === 'WAITING'
+                          ? ta('PAYOUT_WAITING_HINT')
+                          : tv('PAYOUT_CANNOT_BE_VERIFIED')
+                      }
+                      disable={
+                        payout?.beneficiaryGroupToken?.isDisbursed &&
+                        gate !== 'WAITING'
+                      }
                     >
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -476,7 +508,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                               } `}
                             disabled={
                               !payout?.beneficiaryGroupToken?.isDisbursed ||
-                              payout?.status === 'COMPLETED'
+                              payout?.status === 'COMPLETED' ||
+                              gate === 'WAITING'
                             }
                             variant={'outline'}
                           >
@@ -515,32 +548,26 @@ export default function BeneficiaryGroupTransactionDetailsList() {
                     </TooltipWrapper>
                   </Can>
                 )}
-              {payout?.type === 'VENDOR' && (
-                <Button
-                  className={`gap-2 text-sm ${payoutlogs?.data?.length === 0 && 'hidden'
-                    }`}
-                  onClick={handleDownloadPdf}
-                  disabled={pdfDownloading}
-                  variant={'outline'}
-                >
-                  <CloudDownload
-                    className={`w-4 h-4 ${pdfDownloading ? 'animate-spin' : ''
-                      }`}
-                  />
-                  {tv('DOWNLOAD_PAYOUT_PDF')}
-                </Button>
-              )}
-              <Button
-                className={`gap-2 text-sm ${payoutlogs?.data?.length === 0 && 'hidden'
-                  }`}
-                onClick={handleDownload}
-                variant={'outline'}
-              >
-                <CloudDownload className={`w-4 h-4`} />
-                {tv('DOWNLOAD_PAYOUT_LOGS')}
-              </Button>
+              <DownloadLogsButton
+                className={payoutlogs?.data?.length === 0 ? 'hidden' : ''}
+                onDownloadExcel={handleDownload}
+                onDownloadPdf={
+                  payout?.type === 'VENDOR' ? handleDownloadPdf : undefined
+                }
+                isDownloading={pdfDownloading}
+              />
             </div>
           }
+        </div>
+
+        <div className="mt-4">
+          <ApprovalPanel
+            projectUUID={projectId}
+            entityType="PAYOUT"
+            latest={approval}
+            loading={approvals.isLoading}
+            started={!!payout?.status && payout.status !== 'NOT_STARTED'}
+          />
         </div>
 
         <div
@@ -684,6 +711,8 @@ export default function BeneficiaryGroupTransactionDetailsList() {
               table={table}
               loading={payoutLogsLoading}
               tableHeight="h-[max(280px,calc(100vh-600px))]"
+              // Scroll sideways rather than squeeze the extra columns.
+              tableClassName={piiColumns.length ? 'min-w-[880px]' : ''}
             />
 
             <CustomPagination

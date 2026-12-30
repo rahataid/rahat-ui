@@ -15,6 +15,7 @@ const ROOTS = {
   USAGE: '/usage',
   LOGS: '/logs',
   APPAUTHENTICATION: '/auth-apps',
+  AUDITLOGS: '/audit-logs',
 };
 
 export const paths = {
@@ -62,6 +63,9 @@ export const paths = {
   logs: {
     root: ROOTS.LOGS,
   },
+  auditLogs: {
+    root: ROOTS.AUDITLOGS,
+  },
 };
 
 export const defaultNavigations = [
@@ -92,5 +96,10 @@ export const defaultSubNavigations = [
     title: 'Users',
     path: paths.user.root,
     icon: 'Users',
+  },
+  {
+    title: 'Audit Logs',
+    path: paths.auditLogs.root,
+    icon: 'ScrollText',
   },
 ];

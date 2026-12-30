@@ -16,3 +16,4 @@ export * from './beneficiaries';
 export * from './dashboard-reports';
 export * from './groupCashTransfer';
 export * from './ivr';
+export * from './approvals';

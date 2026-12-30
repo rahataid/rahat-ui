@@ -17,6 +17,8 @@ import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 
 import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
+import { ApprovalRequest } from '@rahat-ui/query';
+import { ApprovalBadge } from '../../approvals';
 interface PayoutTransactionLogRow {
   groupName: string;
   totalBeneficiaries: number;
@@ -37,8 +39,17 @@ interface PayoutTransactionLogRow {
   extras?: any;
 }
 
-export default function usePayoutTransactionLogTableColumn() {
+type PayoutColumnOptions = {
+  approvals?: Map<string, ApprovalRequest>;
+  showApproval?: boolean;
+};
+
+export default function usePayoutTransactionLogTableColumn({
+  approvals,
+  showApproval = false,
+}: PayoutColumnOptions = {}) {
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
   const tv = useTranslations('AA_PROJECT_WITH_CASH_TRACKER');
   const tg = useTranslations('GLOBAL');
   const formatNum = useNumberFormat();
@@ -154,6 +165,18 @@ export default function usePayoutTransactionLogTableColumn() {
         );
       },
     },
+    ...(showApproval
+      ? [
+          {
+            id: 'approval',
+            header: ta('COLUMN_APPROVAL'),
+            meta: { className: 'w-[12%]' },
+            cell: ({ row }) => (
+              <ApprovalBadge request={approvals?.get(row.original.uuid)} />
+            ),
+          } as ColumnDef<PayoutTransactionLogRow>,
+        ]
+      : []),
     {
       accessorKey: 'timeStamp',
       header: tg('TIMESTAMP'),

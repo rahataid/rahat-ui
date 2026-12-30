@@ -10,6 +10,10 @@ import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
 import { useParams } from 'next/navigation';
 import { UUID } from 'crypto';
 import InkindDetails from './beneficiary.inkind.details';
+import { getAttribute, getExtraFields } from './pii/pii.config';
+import { useShowPii } from './pii/use.show.pii';
+import CopyTooltip from 'apps/rahat-ui/src/common/copyTooltip';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 type IProps = {
   beneficiary: any;
@@ -33,6 +37,7 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
   const formatPhone = usePhoneFormat();
   const { clickToCopy, copyAction } = useCopy();
   const [viewMore, setViewMore] = useState(false);
+  const showPii = useShowPii();
 
   const bankAccount = beneficiary?.projectData?.bankAccount;
 
@@ -61,6 +66,33 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
   const formatEnumValue = (value?: string) =>
     translateValue(tg, value, { fallbackStyle: 'raw' });
 
+  // With personal data off, the page reads the same fields as it always has.
+  const age = showPii
+    ? getAttribute(beneficiary, 'age')
+    : beneficiary?.extras?.age;
+  const phone = showPii
+    ? getAttribute(beneficiary, 'phone')
+    : beneficiary?.extras?.phone;
+  const extraFields = showPii ? getExtraFields(beneficiary) : [];
+
+  // Long values are cut off; hover shows the rest and the icon copies it.
+  const truncate = (text: string, key: string) =>
+    text.length > 24 ? (
+      <span className="flex items-center gap-2">
+        <TruncatedCell text={text} maxLength={24} />
+        <CopyTooltip value={text} uniqueKey={key} />
+      </span>
+    ) : (
+      text
+    );
+
+  const formatExtra = (value: string | number | boolean) => {
+    if (typeof value === 'boolean') return value ? tg('YES') : tg('NO');
+    return formatDigits(
+      translateValue(tg, value, { fallbackStyle: 'raw', silent: true }),
+    );
+  };
+
   return (
     <>
       <div className="flex items-center">
@@ -84,13 +116,18 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
       </div>
 
       <div className="grid grid-cols-3 gap-6 py-4">
+        {showPii && (
+          <DataItem
+            label={tg('NAME')}
+            value={truncate(
+              String(getAttribute(beneficiary, 'name') ?? tg('N_A')),
+              'name',
+            )}
+          />
+        )}
         <DataItem
           label={tg('ESTIMATED_AGE')}
-          value={
-            beneficiary?.projectData?.age
-              ? formatNum(beneficiary.projectData.age)
-              : tg('N_A')
-          }
+          value={age ? formatNum(age) : tg('N_A')}
         />
         <DataItem
           label={tg('GENDER')}
@@ -98,7 +135,7 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
         />
         <DataItem
           label={tg('PHONE_NUMBER')}
-          value={formatPhone(beneficiary?.extras?.phone) || tg('N_A')}
+          value={formatPhone(phone ? String(phone) : '') || tg('N_A')}
         />
         <div>
           <h1 className="text-lg text-black">{tg('ADDRESS')}</h1>
@@ -130,6 +167,13 @@ const BeneficiaryInfo = ({ beneficiary }: IProps) => {
           value={formatEnumValue(beneficiary?.projectData?.internetStatus)}
           isBadge
         />
+        {extraFields.map((field) => (
+          <DataItem
+            key={field.key}
+            label={field.label}
+            value={truncate(formatExtra(field.value), field.key)}
+          />
+        ))}
       </div>
       {bankAccount && (
         <div className="flex items-center justify-between mb-4">

@@ -13,19 +13,24 @@ import {
 } from 'apps/rahat-ui/src/constants/ability.constants';
 import { Can } from 'apps/rahat-ui/src/components/can';
 import OtpConfirmDialog from './otpConfirmDialog';
+import { ApprovalGate } from '../../approvals';
 
 type IProps = {
   payoutData: PayoutTransaction;
   onConfirm: (otp: string) => Promise<unknown>;
   projectId: UUID;
+  approvalGate?: ApprovalGate;
 };
 
 export default function PayoutConfirmationDialog({
   payoutData,
   onConfirm,
   projectId,
+  approvalGate = 'NO_APPROVAL',
 }: IProps) {
   const tv = useTranslations('AA_PROJECT_WITH_CASH_TRACKER');
+  const ta = useTranslations('APPROVALS');
+  const waitingForApproval = approvalGate === 'WAITING';
   const tg = useTranslations('GLOBAL');
   const formatNum = useNumberFormat();
 
@@ -43,9 +48,16 @@ export default function PayoutConfirmationDialog({
     <>
       <Can action={ACTIONS.ACTIVATE} subject={SUBJECTS.PAYOUT}>
         {payoutData?.type === 'FSP' &&
+          approvalGate !== 'REJECTED' &&
           (payoutData?.extras?.paymentProviderName === 'NCHL' ||
             payoutData?.extras?.paymentProviderName === 'Namaste Pay') && (
-            <TooltipWrapper tip={tv('PAYOUT_CANNOT_BE_TRIGGERED')}>
+            <TooltipWrapper
+              tip={
+                waitingForApproval
+                  ? ta('PAYOUT_WAITING_HINT')
+                  : tv('PAYOUT_CANNOT_BE_TRIGGERED')
+              }
+            >
               <Button
                 className={`bg-blue-600 hover:bg-blue-700 text-white ${
                   (!!payoutData?.isPayoutTriggered || triggered) && 'hidden'
@@ -53,7 +65,8 @@ export default function PayoutConfirmationDialog({
                 disabled={
                   !payoutData?.beneficiaryGroupToken?.isDisbursed ||
                   triggered ||
-                  payoutData?.status === 'COMPLETED'
+                  payoutData?.status === 'COMPLETED' ||
+                  waitingForApproval
                 }
                 onClick={() => setOpen(true)}
               >

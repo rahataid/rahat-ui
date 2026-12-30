@@ -16,6 +16,7 @@ import {
   Heading,
   SearchInput,
 } from 'apps/rahat-ui/src/common';
+import { TruncatedCell } from 'apps/rahat-ui/src/sections/projects/aa-2/stakeholders/component/TruncatedCell';
 
 interface IProps {
   group: any[];
@@ -59,7 +60,7 @@ export default function FundManagementDetailTable({
   return (
     <div className="border rounded-sm p-4">
       <Heading
-        title={title}
+        title={<TruncatedCell text={title} maxLength={30} />}
         titleStyle="text-lg"
         description={t('DETAILED_VIEW_OF_THE_SELECTED_BENEFICIARY2')}
       />

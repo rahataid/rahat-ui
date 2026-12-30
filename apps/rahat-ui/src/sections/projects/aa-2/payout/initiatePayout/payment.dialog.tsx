@@ -18,13 +18,16 @@ export type PaymentDialogProps = {
   handleSubmit: () => void;
   formState: PaymentState;
   shouldTriggerDialog: () => Promise<boolean>;
+  approvalLayers?: number;
 };
 export function PaymentDialog({
   formState,
   handleSubmit,
   shouldTriggerDialog,
+  approvalLayers = 0,
 }: PaymentDialogProps) {
   const tv = useTranslations('AA_PROJECT_WITH_CASH_TRACKER');
+  const ta = useTranslations('APPROVALS');
   const t = useTranslations('AA_PROJECT');
   const tg = useTranslations('GLOBAL');
   const formatNum = useNumberFormat();
@@ -114,6 +117,11 @@ export function PaymentDialog({
             </div>
           </div>
         </div>
+        {approvalLayers > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {ta('PAYOUT_NEEDS_APPROVAL', { count: approvalLayers })}
+          </p>
+        )}
         <DialogFooter className="flex justify-between">
           <Button
             type="button"

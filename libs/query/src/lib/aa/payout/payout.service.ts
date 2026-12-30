@@ -44,6 +44,7 @@ interface CreatePayout {
 
 export const useCreatePayout = () => {
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
   const tb = useTranslations();
   const q = useProjectAction();
   return useMutation({
@@ -53,6 +54,7 @@ export const useCreatePayout = () => {
     }: {
       projectUUID: UUID;
       payload: CreatePayout;
+      needsApproval?: boolean;
     }) => {
       return q.mutateAsync({
         uuid: projectUUID,
@@ -62,9 +64,13 @@ export const useCreatePayout = () => {
         },
       });
     },
-    onSuccess: () => {
+    onSuccess: (_data, { needsApproval }) => {
       q.reset();
-      toast.success(t('PAYOUT_CREATED_SUCCESSFULLY'));
+      toast.success(
+        needsApproval
+          ? ta('PAYOUT_CREATED_FOR_APPROVAL')
+          : t('PAYOUT_CREATED_SUCCESSFULLY'),
+      );
     },
     onError: (error: any) => {
       const rawMessage = error?.response?.data?.message || t('ERROR');

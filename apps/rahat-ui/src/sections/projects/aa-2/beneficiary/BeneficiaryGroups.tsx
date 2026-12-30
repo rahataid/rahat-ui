@@ -5,6 +5,12 @@ import {
 } from '@rahat-ui/query';
 import { Badge } from '@rahat-ui/shadcn/src/components/ui/badge';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@rahat-ui/shadcn/components/tooltip';
 import { NoResult, SearchInput, SpinnerLoader } from 'apps/rahat-ui/src/common';
 import { useNumberFormat } from 'apps/rahat-ui/src/utils/i18n/number';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
@@ -14,6 +20,48 @@ import { LandmarkIcon, Loader2, Phone, Users, Banknote } from 'lucide-react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useRef } from 'react';
+
+const GroupName = ({ name }: { name: string }) => {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [truncated, setTruncated] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setTruncated(el.scrollWidth > el.clientWidth);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [name]);
+
+  return (
+    <TooltipProvider delayDuration={200}>
+      <Tooltip
+        open={open}
+        onOpenChange={(next) => setOpen(next && truncated)}
+      >
+        <TooltipTrigger asChild>
+          <p
+            ref={ref}
+            className={`min-w-0 flex-1 truncate text-base capitalize ${
+              truncated ? 'cursor-pointer' : 'cursor-default'
+            }`}
+          >
+            {name}
+          </p>
+        </TooltipTrigger>
+        <TooltipContent
+          side="top"
+          className="bg-secondary max-w-[min(24rem,calc(100vw-2rem))] [overflow-wrap:anywhere]"
+        >
+          <p className="text-xs font-medium capitalize">{name}</p>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+};
 
 const BeneficiaryGroups = () => {
   const { id } = useParams();
@@ -126,19 +174,17 @@ const BeneficiaryGroups = () => {
                       </div>
 
                       <div className="flex justify-between items-center gap-2">
-                        <p className="text-base capitalize">
-                          {i?.name ?? tg('N_A')}
-                        </p>
+                        <GroupName name={i?.name ?? tg('N_A')} />
                         {(i?.groupPurpose === GroupPurpose.BANK_TRANSFER ||
                           i?.groupPurpose === GroupPurpose.MOBILE_MONEY) && (
-                          <>
+                          <span className="shrink-0">
                             {i?.groupPurpose === GroupPurpose.BANK_TRANSFER && (
                               <LandmarkIcon className="h-4 w-4 text-green-600" />
                             )}
                             {i?.groupPurpose === GroupPurpose.MOBILE_MONEY && (
                               <Phone className="h-4 w-4 text-green-600" />
                             )}
-                          </>
+                          </span>
                         )}
                       </div>
 

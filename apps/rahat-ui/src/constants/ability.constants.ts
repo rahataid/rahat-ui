@@ -11,6 +11,7 @@ export const ACTIONS = {
   DISBURSE: 'disburse',
   DISBURSE_ALL: 'disburse all',
   VIEW: 'view',
+  APPROVE: 'approve',
 };
 
 export const SUBJECTS = {
@@ -33,4 +34,5 @@ export const SUBJECTS = {
   GRIEVANCE: 'Grievance',
   GROUP_CASH_TRANSFER: 'Group Cash Transfer',
   SETTINGS: 'settings',
+  AUDIT_LOG: 'Audit Log',
 };

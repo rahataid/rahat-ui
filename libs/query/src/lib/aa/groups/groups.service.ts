@@ -149,8 +149,10 @@ export const useCreateBenficiariesGroups = () => {
 
 export const useReserveTokenForGroups = () => {
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
   const tb = useTranslations();
   const q = useProjectAction();
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({
       projectUUID,
@@ -181,9 +183,18 @@ export const useReserveTokenForGroups = () => {
       });
       return response?.data;
     },
-    onSuccess: (data: any) => {
+    onSuccess: (data: any, { projectUUID }) => {
       q.reset();
       if (data?.status === 'error') return;
+      if (data?.pendingApproval) {
+        qc.invalidateQueries({
+          predicate: (query) =>
+            query.queryKey[0] === 'aa.approvals.list' &&
+            query.queryKey.includes(projectUUID),
+        });
+        toast.success(ta('FUNDS_RESERVED_FOR_APPROVAL'));
+        return;
+      }
       toast.success(t('TOKEN_RESERVE_ADDED_SUCCESSFULLY'));
     },
     onError: (error: any) => {

@@ -1,5 +1,10 @@
 import { useTranslations } from 'next-intl';
-import { usePagination, usePayouts } from '@rahat-ui/query';
+import {
+  useApprovalFlowSettings,
+  useLatestApprovals,
+  usePagination,
+  usePayouts,
+} from '@rahat-ui/query';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useParams } from 'next/navigation';
 import * as React from 'react';
@@ -43,7 +48,17 @@ export default function PayoutTransactionList() {
     groupName: debounceSearch.groupName,
   });
 
-  const columns = usePayoutTransactionLogTableColumn();
+  const approvalFlow = useApprovalFlowSettings(projectID as UUID);
+  const approvals = useLatestApprovals(
+    projectID as UUID,
+    'PAYOUT',
+    (payouts?.data ?? []).map((payout: { uuid?: string }) => payout?.uuid),
+  );
+  const columns = usePayoutTransactionLogTableColumn({
+    approvals: approvals.byEntity,
+    showApproval:
+      approvalFlow.isEnabledFor('PAYOUT') || approvals.byEntity.size > 0,
+  });
   const tableData = React.useMemo(
     () =>
       payouts?.data?.length

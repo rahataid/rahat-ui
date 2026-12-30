@@ -1,7 +1,11 @@
 import { capitalizeFirstLetter } from 'apps/community-tool-ui/src/utils';
 import { useTranslations } from 'next-intl';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
-import { CORE_FORM_ACTIONS } from 'apps/rahat-ui/src/constants/user.const';
+import {
+  CORE_FORM_ACTIONS,
+  PERMISSIONS,
+  coreSubjectActions,
+} from 'apps/rahat-ui/src/constants/user.const';
 
 export default function PermissionsCard({
   subject,
@@ -23,9 +27,14 @@ export default function PermissionsCard({
   const subjectLabel = (slug: string, fallback: string) =>
     translateValue(tg, String(slug).toUpperCase(), { fallback });
 
-  // Standard actions, plus any this subject adds (e.g. 'view' on beneficiary)
-  // View, Create, Update, Delete, Access All (Read is saved with View, not shown)
-  const actions = CORE_FORM_ACTIONS;
+  // View, Create, Update, Delete, Access All (Read is saved with View, not shown),
+  // limited to what this subject supports. Read-only subjects (e.g. audit log)
+  // have none of those, so they list their own actions.
+  const allowed = coreSubjectActions(subject);
+  const coreActions = CORE_FORM_ACTIONS.filter((a) => allowed.includes(a.id));
+  const actions = coreActions.length
+    ? coreActions
+    : PERMISSIONS.filter((p) => allowed.includes(p.id));
 
   return (
     <div className={subject !== 'all' ? 'border-t pt-4' : ''}>

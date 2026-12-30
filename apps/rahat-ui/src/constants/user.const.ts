@@ -28,6 +28,7 @@ export const PERMISSIONS = [
   { id: ACTIONS.DISBURSE, label: 'Disburse' },
   { id: ACTIONS.DISBURSE_ALL, label: 'Disburse All' },
   { id: ACTIONS.VIEW, label: 'View' },
+  { id: ACTIONS.APPROVE, label: 'Approve' },
 ];
 
 // Core subjects all have View (see CORE_FORM_ACTIONS below).
@@ -41,7 +42,12 @@ export const SUBJECT_ACTIONS = {
   user: CORE_ACTION_ITEMS,
   project: CORE_ACTION_ITEMS,
   platform_vendor: CORE_ACTION_ITEMS,
+  [SUBJECTS.AUDIT_LOG]: [ACTIONS.READ],
 };
+
+/** Actions the core role card offers for a subject. */
+export const coreSubjectActions = (subject: string): string[] =>
+  (SUBJECT_ACTIONS as Record<string, string[]>)[subject] ?? ACTION_ITEMS;
 
 // Subjects listed here get extra actions on top of ACTION_ITEMS.
 // Any subject not listed falls back to ACTION_ITEMS by default.
@@ -68,6 +74,7 @@ const PROJECT_SUBJECT_ACTION_OVERRIDES: Partial<Record<string, string[]>> = {
     ACTIONS.READ,
     ACTIONS.DISBURSE,
     ACTIONS.DISBURSE_ALL,
+    ACTIONS.APPROVE,
   ],
   [SUBJECTS.PAYOUT]: [
     ACTIONS.MANAGE,
@@ -75,6 +82,7 @@ const PROJECT_SUBJECT_ACTION_OVERRIDES: Partial<Record<string, string[]>> = {
     ACTIONS.UPDATE,
     ACTIONS.READ,
     ACTIONS.ACTIVATE,
+    ACTIONS.APPROVE,
   ],
 };
 
@@ -86,6 +94,8 @@ const PROJECT_EXCLUDED_SUBJECTS = new Set([
   SUBJECTS.BENEFICIARY,
   SUBJECTS.SETTINGS,
   SUBJECTS.VENDOR_PLATFORM,
+  // Audit logs are a core permission for now; drop this line to list them under project roles again.
+  SUBJECTS.AUDIT_LOG,
 ]);
 
 export const PROJECT_SUBJECT_ACTIONS: Record<string, string[]> =
@@ -110,6 +120,17 @@ export const toggleProjectAction = (
     return actions.filter((a) => a !== action);
   }
   return [...actions, action];
+};
+// Project actions that need 'read' on the same subject (so the user can open
+// the page). Ticking one auto-ticks Read, and Read stays ticked while any is on.
+export const READ_REQUIRED_BY: Partial<Record<string, string[]>> = {
+  [SUBJECTS.FUND_MANAGEMENT]: [
+    ACTIONS.CREATE,
+    ACTIONS.DISBURSE,
+    ACTIONS.DISBURSE_ALL,
+    ACTIONS.APPROVE,
+  ],
+  [SUBJECTS.PAYOUT]: [ACTIONS.APPROVE],
 };
 
 // Core checkboxes in the role form. Read is hidden; it's saved with View.

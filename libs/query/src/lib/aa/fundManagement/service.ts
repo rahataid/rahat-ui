@@ -14,6 +14,10 @@ import { useTranslations } from 'next-intl';
 import { resolveBackendErrorMessage } from '../../../utils/i18n/backend-error';
 import { toast } from 'react-toastify';
 import { showToast } from 'libs/query/src/utils/custom-toast';
+import {
+  APPROVAL_ERROR_GROUPS,
+  APPROVALS_QUERY_KEYS,
+} from '../approvals/approvals.constants';
 
 export type InitiateFundTransfer = {
   from: string;
@@ -555,6 +559,8 @@ export const useGetTransferList = (projectUUID: UUID, payload: Pagination) => {
 };
 export const useDisburseChain = (projectUUID: UUID) => {
   const t = useTranslations('AA_PROJECT');
+  const ta = useTranslations('APPROVALS');
+  const tb = useTranslations();
   const q = useProjectAction();
   const queryClient = useQueryClient();
 
@@ -562,21 +568,48 @@ export const useDisburseChain = (projectUUID: UUID) => {
     mutationFn: async ({
       dName,
       groups = [],
+      requestApproval,
     }: {
       dName: string;
       groups?: string[];
+      requestApproval?: boolean;
     }) => {
       return q.mutateAsync({
         uuid: projectUUID,
         data: {
           action: 'aa.chain.disburse',
-          payload: { dName, groups },
+          payload: requestApproval
+            ? { dName, groups, requestApproval: true }
+            : { dName, groups },
         },
       });
     },
-    onSuccess: () => {
+    onSuccess: (res) => {
       q.reset();
-      toast.success(t('DISBURSEMENT_TRIGGERED_SUCCESSFULLY'));
+      const result = res?.data as
+        | {
+            pending?: boolean;
+            approvals?: unknown[];
+            started?: string[];
+            message?: string;
+          }
+        | undefined;
+      if (result?.pending) {
+        toast.success(
+          ta('DISBURSEMENT_SENT_FOR_APPROVAL', {
+            count: result.approvals?.length ?? 0,
+          }),
+        );
+      } else if (result?.started && !result.started.length) {
+        toast.info(ta('NO_APPROVED_GROUPS'));
+      } else {
+        toast.success(t('DISBURSEMENT_TRIGGERED_SUCCESSFULLY'));
+      }
+      queryClient.invalidateQueries({
+        predicate: (query) =>
+          query.queryKey[0] === APPROVALS_QUERY_KEYS.LIST ||
+          query.queryKey[0] === APPROVALS_QUERY_KEYS.GET,
+      });
       queryClient.invalidateQueries({
         queryKey: ['groupsreservedfunds', projectUUID],
       });
@@ -584,12 +617,20 @@ export const useDisburseChain = (projectUUID: UUID) => {
         queryKey: ['fundmanagement', projectUUID],
       });
     },
-    onError: (error: any) => {
-      const errorMessage = error?.response?.data?.message || 'Error';
+    onError: (error: any, variables) => {
+      const errorMessage = resolveBackendErrorMessage(
+        tb,
+        error?.response?.data?.code,
+        error?.response?.data?.params,
+        APPROVAL_ERROR_GROUPS,
+        error?.response?.data?.message || 'Error',
+      );
       q.reset();
       showToast({
         type: 'error',
-        title: t('ERROR_WHILE_TRIGGERING_DISBURSEMENT'),
+        title: variables?.requestApproval
+          ? ta('SEND_FOR_APPROVAL_FAILED')
+          : t('ERROR_WHILE_TRIGGERING_DISBURSEMENT'),
         description: errorMessage,
       });
     },

@@ -62,6 +62,7 @@ import {
 import useCopy from 'apps/rahat-ui/src/hooks/useCopy';
 import { WalletList } from './errorInfoPopupModel';
 import CancelPayoutConfirmModal from './cancelPayoutConfirmModal';
+import { useBeneficiaryPiiColumns } from '../../beneficiary/pii/use.pii.columns';
 import useBeneficiariesGroupTableColumn from 'apps/rahat-ui/src/sections/projects/aa-2/payout/initiatePayout/useBeneficiariesGroupTablecolumn';
 
 export type { PaymentSchema as PayoutFormData };
@@ -144,7 +145,11 @@ export default function PayoutFundManagementForm({
   const formState = watch();
 
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const columns = useBeneficiariesGroupTableColumn();
+  const piiColumns = useBeneficiaryPiiColumns((row) => row.beneficiary);
+  const walletColumns = useBeneficiariesGroupTableColumn({
+    truncateWallet: true,
+  });
+  const columns = [...piiColumns, ...walletColumns];
 
   const {
     data: groupDetails,
@@ -181,6 +186,7 @@ export default function PayoutFundManagementForm({
       ? totalTokens / beneficiaries.length
       : 0;
     return beneficiaries.map((d: any) => ({
+      beneficiary: d?.Beneficiary,
       walletAddress: d?.Beneficiary?.walletAddress,
       assignedTokens: tokensPerBeneficiary,
     }));

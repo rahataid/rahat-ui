@@ -38,7 +38,9 @@ import { FormInput, UnsavedChangesDialog } from 'apps/rahat-ui/src/common';
 import { useUnsavedChanges } from 'apps/rahat-ui/src/hooks/useUnsavedChanges';
 import { useSessionFormStorage } from 'apps/rahat-ui/src/hooks/useSessionFormStorage';
 import { UUID } from 'crypto';
-import ProjectCheckboxList from './project.checkbox.list';
+import ProjectAccessField, { ProjectAccessMode } from './project.access.field';
+import AccessSummary from './access.summary';
+import { ALL_PROJECTS } from './project.roles';
 import DropdownSearch from 'apps/rahat-ui/src/common/search.dropdown';
 import { useAssigToMultipleProjects } from './use.user.add.project.role';
 import { formatRoleName } from '../../utils/role.name';
@@ -51,21 +53,29 @@ export default function AddUser() {
   const tb = useTranslations();
   const phoneCountrySelectProps = usePhoneCountrySelectProps();
 
-  const FormSchema = z.object({
-    name: z.string().min(2, { message: t('NAME_MUST_BE_AT_LEAST4') }),
-    email: z.string().email({ message: t('INVALID_EMAIL_ADDRESS') }),
-    gender: z.string().min(1, { message: t('PLEASE_SELECT_GENDER') }),
-    roles: z.array(z.string()).length(1, { message: t('PLEASE_SELECT_ROLE') }),
-    // Optional: assign the role in these projects instead of globally
-    projects: z.array(z.string()),
-    phone: z.string(),
-    wallet: z
-      .string()
-      .optional()
-      .refine((val) => val === undefined || val === '' || val.length === 42, {
-        message: t('ETH_ADDRESS_MUST_BE_EMPTY_OR42'),
-      }),
-  });
+  const FormSchema = z
+    .object({
+      name: z.string().min(2, { message: t('NAME_MUST_BE_AT_LEAST4') }),
+      email: z.string().email({ message: t('INVALID_EMAIL_ADDRESS') }),
+      gender: z.string().min(1, { message: t('PLEASE_SELECT_GENDER') }),
+      roles: z
+        .array(z.string())
+        .length(1, { message: t('PLEASE_SELECT_ROLE') }),
+      // none: role given globally; all: every project ('*'); specific: these
+      projectAccess: z.enum(['none', 'all', 'specific']),
+      projects: z.array(z.string()),
+      phone: z.string(),
+      wallet: z
+        .string()
+        .optional()
+        .refine((val) => val === undefined || val === '' || val.length === 42, {
+          message: t('ETH_ADDRESS_MUST_BE_EMPTY_OR42'),
+        }),
+    })
+    .refine((v) => v.projectAccess !== 'specific' || v.projects.length > 0, {
+      path: ['projects'],
+      message: td('SELECT_AT_LEAST_ONE_PROJECT'),
+    });
 
   const router = useRouter();
 
@@ -76,6 +86,7 @@ export default function AddUser() {
     email: '',
     phone: '',
     roles: [],
+    projectAccess: 'none',
     projects: [],
     wallet: '',
   };
@@ -108,7 +119,21 @@ export default function AddUser() {
         saved.wallet ||
         saved.roles?.length)
     ) {
-      form.reset({ ...DEFAULT_FORM_VALUES, ...saved });
+      // Drafts saved before "Project access" have no projectAccess
+      const savedProjects = saved.projects ?? [];
+      const projectAccess: ProjectAccessMode =
+        saved.projectAccess ??
+        (savedProjects.includes(ALL_PROJECTS)
+          ? 'all'
+          : savedProjects.length
+          ? 'specific'
+          : 'none');
+      form.reset({
+        ...DEFAULT_FORM_VALUES,
+        ...saved,
+        projectAccess,
+        projects: savedProjects.filter((id) => id !== ALL_PROJECTS),
+      });
     }
     isRestored.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -151,8 +176,18 @@ export default function AddUser() {
 
   const handleAddUser = async (formData: any) => {
     isSubmittingRef.current = true;
-    // `projects` is not part of the create-user API
-    const { projects = [], ...data } = formData;
+    // `projectAccess` / `projects` are not part of the create-user API
+    const {
+      projectAccess,
+      projects: selectedProjects = [],
+      ...data
+    } = formData;
+    const projects: string[] =
+      projectAccess === 'all'
+        ? [ALL_PROJECTS]
+        : projectAccess === 'specific'
+        ? selectedProjects
+        : [];
     try {
       if (projects.length > 0) {
         // Same as "+ Assign Role" with projects: the role is given only in
@@ -330,32 +365,38 @@ export default function AddUser() {
                   );
                 }}
               />
-              <FormField
-                control={form.control}
-                name="roles"
-                render={({ field }) => {
-                  return (
-                    <FormItem>
-                      <FormLabel required>{t('USER_ROLE')}</FormLabel>
-                      <DropdownSearch
-                        selectedLabel={field.value[0]}
-                        placeholder={t('SELECT_USER_ROLE')}
-                        searchPlaceholder={t('SEARCH_USER_ROLE')}
-                        emptyMessage={t('NO_USER_ROLE_FOUND')}
-                        options={
-                          roleData?.data?.map((role: any) => ({
-                            label: formatRoleName(role.name),
-                            value: role.name,
-                            data: role,
-                          })) ?? []
-                        }
-                        onSelect={(role) => field.onChange([role.name])}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
+              <div>
+                <FormField
+                  control={form.control}
+                  name="roles"
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <FormLabel required>{t('USER_ROLE')}</FormLabel>
+                        <DropdownSearch
+                          selectedLabel={field.value[0]}
+                          placeholder={t('SELECT_USER_ROLE')}
+                          searchPlaceholder={t('SEARCH_USER_ROLE')}
+                          emptyMessage={t('NO_USER_ROLE_FOUND')}
+                          options={
+                            roleData?.data?.map((role: any) => ({
+                              label: formatRoleName(role.name),
+                              value: role.name,
+                              data: role,
+                            })) ?? []
+                          }
+                          onSelect={(role) => field.onChange([role.name])}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+                <AccessSummary
+                  mode={form.watch('projectAccess')}
+                  selected={form.watch('projects') ?? []}
+                />
+              </div>
               {/* Wallet address hidden for now (projects field takes its place)
               <FormField
                 control={form.control}
@@ -388,8 +429,14 @@ export default function AddUser() {
                 name="projects"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{td('PROJECT_OPTIONAL')}</FormLabel>
-                    <ProjectCheckboxList
+                    <FormLabel required>{td('PROJECT_ACCESS')}</FormLabel>
+                    <ProjectAccessField
+                      mode={form.watch('projectAccess')}
+                      onModeChange={(mode: ProjectAccessMode) =>
+                        form.setValue('projectAccess', mode, {
+                          shouldDirty: true,
+                        })
+                      }
                       value={field.value ?? []}
                       onChange={field.onChange}
                     />

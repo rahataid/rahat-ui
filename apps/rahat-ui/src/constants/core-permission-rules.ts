@@ -5,7 +5,10 @@ import { ACTIONS, SUBJECTS } from './ability.constants';
  * in the role editor, these permissions are added automatically.
  */
 export type CorePermissionRule = {
-  /** Project section (a SUBJECTS value), e.g. SUBJECTS.PAYOUT */
+  /**
+   * Section whose actions trigger the rule (a SUBJECTS value): a project
+   * section (e.g. SUBJECTS.PAYOUT) or a core section (e.g. SUBJECTS.USER)
+   */
   project: string;
   /** Project actions that trigger the rule */
   actions: string[];
@@ -135,6 +138,15 @@ export const CORE_PERMISSION_RULES: CorePermissionRule[] = [
     },
     requiresInProject: {
       [SUBJECTS.GROUP_CASH_TRANSFER]: [ACTIONS.READ],
+    },
+  },
+
+  // Core section: managing users needs to see them (Read is hidden, saved with View)
+  {
+    project: SUBJECTS.USER,
+    actions: [ACTIONS.CREATE, ACTIONS.MANAGE, ACTIONS.UPDATE, ACTIONS.DELETE],
+    requires: {
+      [SUBJECTS.USER]: [ACTIONS.READ, ACTIONS.VIEW],
     },
   },
 ];

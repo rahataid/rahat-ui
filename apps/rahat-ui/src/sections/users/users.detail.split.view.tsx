@@ -21,6 +21,8 @@ import UsersRolesTabSplitView from './users.roles.tab.split.view';
 import Swal from 'sweetalert2';
 import DeleteButton from '../../components/delete.btn';
 import EditButton from '../../components/edit.btn';
+import { GlobalCan } from '../../components/global-can';
+import { ACTIONS, SUBJECTS } from '../../constants/ability.constants';
 import { ScrollArea } from '@rahat-ui/shadcn/src/components/ui/scroll-area';
 import { usePhoneFormat } from 'apps/rahat-ui/src/utils/i18n/phone';
 import { translateValue } from 'apps/rahat-ui/src/utils/i18n/translateValue';
@@ -60,16 +62,20 @@ export default function UsersDetailSplitView({
     <div className="h-full border-l">
       <div className="flex justify-between items-center p-4 border-b">
         <div className="flex space-x-4">
-          <DeleteButton
-            className="border-none p-0 shadow-none"
-            name="user"
-            handleContinueClick={handleDeleteUser}
-            disabled={isSelf}
-          />
-          <EditButton
-            path={`/users/${userDetail?.uuid}/edit?split=true`}
-            className="border-none p-0 shadow-none"
-          />
+          <GlobalCan action={ACTIONS.DELETE} subject={SUBJECTS.USER}>
+            <DeleteButton
+              className="border-none p-0 shadow-none"
+              name="user"
+              handleContinueClick={handleDeleteUser}
+              disabled={isSelf}
+            />
+          </GlobalCan>
+          <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.USER}>
+            <EditButton
+              path={`/users/${userDetail?.uuid}/edit?split=true`}
+              className="border-none p-0 shadow-none"
+            />
+          </GlobalCan>
           <TooltipComponent
             handleOnClick={() => router.push(`/users/${userDetail?.uuid}`)}
             Icon={Expand}

@@ -141,13 +141,19 @@ export const CORE_PERMISSIONS_REQUIRED_BY: {
 
 type PermissionMap = Record<string, string[]> | null | undefined;
 
-/** Core actions required by the ticked project actions. */
+/**
+ * Core actions required by the ticked actions. A rule's section can be a
+ * project section (checked in projectPerms) or a core one, e.g. User
+ * (checked in corePerms); their subject names don't overlap.
+ */
 export const lockedCoreActions = (
   projectPerms: PermissionMap,
+  corePerms?: PermissionMap,
 ): Record<string, string[]> => {
   const locked: Record<string, string[]> = {};
+  const ticked = { ...(projectPerms ?? {}), ...(corePerms ?? {}) };
   for (const rule of CORE_PERMISSIONS_REQUIRED_BY) {
-    const actions = projectPerms?.[rule.projectSubject] ?? [];
+    const actions = ticked[rule.projectSubject] ?? [];
     if (
       actions.some((a) => rule.projectActions.includes(a)) &&
       !locked[rule.coreSubject]?.includes(rule.coreAction)
@@ -168,7 +174,7 @@ export const withRequiredCorePermissions = (
 ): PermissionMap => {
   let next = corePerms;
   for (const [subject, actions] of Object.entries(
-    lockedCoreActions(projectPerms),
+    lockedCoreActions(projectPerms, corePerms),
   )) {
     const current = next?.[subject] ?? [];
     const missing = actions.filter((a) => !current.includes(a));
@@ -186,9 +192,9 @@ export const syncCorePermissions = (
   projectAfter: PermissionMap,
 ): PermissionMap => {
   let next = withRequiredCorePermissions(corePerms, projectAfter);
-  const lockedAfter = lockedCoreActions(projectAfter);
+  const lockedAfter = lockedCoreActions(projectAfter, next);
   for (const [subject, actions] of Object.entries(
-    lockedCoreActions(projectBefore),
+    lockedCoreActions(projectBefore, corePerms),
   )) {
     for (const action of actions) {
       if (lockedAfter[subject]?.includes(action)) continue;
@@ -200,6 +206,33 @@ export const syncCorePermissions = (
         [subject]: current.filter((a) => a !== action),
       };
     }
+  }
+  return next;
+};
+
+/**
+ * After a core checkbox click: adds core actions newly required by core rules
+ * (e.g. User create -> User view + read), removes ones no longer required
+ * (Read stays if View is on).
+ */
+export const syncCoreRules = (
+  coreBefore: PermissionMap,
+  coreAfter: PermissionMap,
+  projectPerms: PermissionMap,
+): PermissionMap => {
+  const lockedBefore = lockedCoreActions(projectPerms, coreBefore);
+  let next = withRequiredCorePermissions(coreAfter, projectPerms);
+  const lockedAfter = lockedCoreActions(projectPerms, next);
+  for (const [subject, actions] of Object.entries(lockedBefore)) {
+    const released = actions.filter((a) => !lockedAfter[subject]?.includes(a));
+    if (!released.length) continue;
+    let current = (next?.[subject] ?? []).filter(
+      (a) => a === ACTIONS.READ || !released.includes(a),
+    );
+    if (released.includes(ACTIONS.READ) && !current.includes(ACTIONS.VIEW)) {
+      current = current.filter((a) => a !== ACTIONS.READ);
+    }
+    next = { ...(next ?? {}), [subject]: current };
   }
   return next;
 };

@@ -39,8 +39,8 @@ type IProps = {
 };
 
 const toDraft = (value: Record<string, unknown> | undefined): Draft => ({
-  // AA treats a project without the setting as equal
-  type: String(value?.['type'] ?? 'equal'),
+  // AA treats a missing or unknown type as equal
+  type: value?.['type'] === 'family_size' ? 'family_size' : 'equal',
   base_amount: String(value?.['base_amount'] ?? ''),
   base_family_members: String(value?.['base_family_members'] ?? ''),
   extra_per_member: String(value?.['extra_per_member'] ?? ''),
@@ -145,12 +145,6 @@ export default function AllocationFormulaEditor({ submitRef }: IProps) {
               ))}
             </SelectContent>
           </Select>
-
-          {!TYPES.some(({ type }) => type === draft.type) && (
-            <p className="text-sm text-red-600">
-              {t('UNKNOWN_ALLOCATION_FORMULA')}
-            </p>
-          )}
 
           {isFamilySize && (
             <>

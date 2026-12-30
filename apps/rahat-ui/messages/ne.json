@@ -1,7 +1,6 @@
 {
   "AA_PROJECT": {
     "ALLOCATION_SETTINGS_LOAD_FAILED": "परियोजना सेटिङ लोड गर्न सकिएन। पुनः प्रयास गर्न पृष्ठ रिलोड गर्नुहोस्।",
-    "UNKNOWN_ALLOCATION_FORMULA": "यस परियोजनाका लागि तोकिएको बाँडफाँट सूत्र समर्थित छैन।",
     "ALLOCATION_SUGGESTION_MISSING": "प्रति लाभग्राही रकम उपलब्ध छैन। पहिलो चरणमा फर्केर पुनः पुष्टि गर्नुहोस्।",
     "ERROR_WHILE_CALCULATING_ALLOCATION": "रकम गणना गर्दा त्रुटि भयो।",
     "BENEFICIARY_PERSONAL_DATA": "लाभग्राहीको व्यक्तिगत विवरण",
@@ -4971,7 +4970,6 @@
     "STAKEHOLDERS_GROUPS": {
       "ALLOCATION_TOTAL_TOO_SMALL": "प्रत्येक लाभग्राहीलाई रकम दिन कुल रकम धेरै सानो छ।",
       "INVALID_ALLOCATION_FORMULA_SETTINGS": "विनियोजन सूत्रको सेटिङ अपूर्ण वा अमान्य छ।",
-      "UNKNOWN_ALLOCATION_FORMULA": "यस परियोजनाका लागि तोकिएको बाँडफाँट सूत्र समर्थित छैन।",
       "ALLOCATIONS_OUTDATED": "रकम परिवर्तन भएको छ। नयाँ रकम जाँचेर पुनः पुष्टि गर्नुहोस्।",
       "PHONE_NUMBER_MUST_BE_UNIQUE": "फोन नम्बर फरक हुनुपर्छ",
       "STAKEHOLDER_NOT_FOUND": "सरोकारवाला फेला परेन!",

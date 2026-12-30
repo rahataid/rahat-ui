@@ -1733,7 +1733,6 @@
   },
   "AA_PROJECT": {
     "ALLOCATION_SETTINGS_LOAD_FAILED": "Project settings could not be loaded. Reload the page to try again.",
-    "UNKNOWN_ALLOCATION_FORMULA": "The allocation formula set for this project is not supported.",
     "ALLOCATION_SUGGESTION_MISSING": "Amounts per beneficiary are not available. Go back to the first step and confirm again.",
     "ERROR_WHILE_CALCULATING_ALLOCATION": "Error while calculating amounts.",
     "BENEFICIARY_PERSONAL_DATA": "Beneficiary Personal Data",
@@ -4978,7 +4977,6 @@
     "STAKEHOLDERS_GROUPS": {
       "ALLOCATION_TOTAL_TOO_SMALL": "Total is too small to give every beneficiary an amount.",
       "INVALID_ALLOCATION_FORMULA_SETTINGS": "The allocation formula settings are incomplete or invalid.",
-      "UNKNOWN_ALLOCATION_FORMULA": "The allocation formula set for this project is not supported.",
       "ALLOCATIONS_OUTDATED": "Amounts have changed. Review the new amounts and confirm again.",
       "PHONE_NUMBER_MUST_BE_UNIQUE": "Phone number must be unique",
       "STAKEHOLDER_NOT_FOUND": "Stakeholder not found!",

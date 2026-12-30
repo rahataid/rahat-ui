@@ -31,16 +31,13 @@ export const useAllocationFormula = (projectUUID: UUID) => {
   const type = list?.find(
     (setting) => setting.name === 'ALLOCATION_FORMULA_SETTINGS',
   )?.value?.type; // AA lowercases setting keys
-  const isUnknown = !!type && type !== 'equal' && type !== 'family_size';
   // Translation key (AA_PROJECT) explaining why assigning is blocked
-  const errorKey = isUnknown
-    ? 'UNKNOWN_ALLOCATION_FORMULA'
-    : isError && !list
-    ? 'ALLOCATION_SETTINGS_LOAD_FAILED'
-    : undefined;
-  // Until settings arrive we can't tell whether the project uses a formula
+  const errorKey =
+    isError && !list ? 'ALLOCATION_SETTINGS_LOAD_FAILED' : undefined;
+  // Until settings arrive we can't tell whether the project uses a formula.
+  // A missing or unknown type is an equal split, as in AA.
   return {
-    isReady: !!list && !isUnknown,
+    isReady: !!list,
     isFamilySize: type === 'family_size',
     errorKey,
   };

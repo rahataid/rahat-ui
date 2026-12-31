@@ -1362,7 +1362,6 @@
     "REQUIREDFIELDS": "RequiredFields"
   },
   "SETTINGS_NAVIGATION": {
-    "LIST": "List",
     "AUTH_APPS": "Auth Apps",
     "PROJECT_INFO": "Project Info",
     "SITE_INFO": "Site Info",

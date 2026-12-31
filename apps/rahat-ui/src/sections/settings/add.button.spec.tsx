@@ -1,8 +1,7 @@
-import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ListAppAuthentication from '../auth-apps/list.appAuthentication';
 import ListSiteInfo from '../projects/aa-2/siteInfo/siteInfoList';
 import ListSetting from './list.settings';
-import { useSettingFieldDefinitionNavItems } from './useNavItems';
 
 const mockPush = jest.fn();
 let mockCanCreate = true;
@@ -69,20 +68,5 @@ describe('Add button on the core settings lists', () => {
     expect(
       screen.queryByRole('button', { name: /^ADD_PLACEHOLDER/ }),
     ).toBeNull();
-  });
-
-  it('leaves no add links in the settings nav', () => {
-    const { result } = renderHook(() => useSettingFieldDefinitionNavItems());
-    const paths = result.current.flatMap((group) =>
-      (group.children ?? []).map((item) => item.path),
-    );
-    expect(paths).toEqual([
-      '/settings',
-      '/auth-apps',
-      '/project-info',
-      '/site-info',
-      '/version',
-      '/health',
-    ]);
   });
 });

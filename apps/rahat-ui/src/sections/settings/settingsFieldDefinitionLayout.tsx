@@ -1,6 +1,5 @@
 'use client';
 
-import { Separator } from '@rahat-ui/shadcn/components/separator';
 import {
   ResizableHandle,
   ResizablePanel,
@@ -24,13 +23,8 @@ const SettingFieldDefinitionLayout: FC<SettingFieldDefinitionLayoutProps> = ({
 }) => {
   const { ability, isLoading } = useUserGlobalAbilities();
 
-  const canSeeItem = (item: NavItem) =>
-    !item.action || !item.subject || ability.can(item.action, item.subject);
-
-  const hasVisibleItems = menuItems.some((group) =>
-    group.children?.some(
-      (child) => canSeeItem(child) || child.children?.some(canSeeItem),
-    ),
+  const visibleItems = menuItems.filter((item) =>
+    ability.can(item.action, item.subject),
   );
 
   const renderResizablePanel = (children: React.ReactNode, index?: number) => {
@@ -59,7 +53,7 @@ const SettingFieldDefinitionLayout: FC<SettingFieldDefinitionLayoutProps> = ({
     );
   };
 
-  if (!isLoading && !hasVisibleItems) {
+  if (!isLoading && !visibleItems.length) {
     return (
       <div>
         <Tabs defaultValue="grid">
@@ -87,14 +81,7 @@ const SettingFieldDefinitionLayout: FC<SettingFieldDefinitionLayoutProps> = ({
             maxSize={20}
             className="h-full"
           >
-            {menuItems.map((item) => (
-              <SettingFieldDefinitionNavView
-                key={item.title}
-                title={item.title}
-                items={item.children}
-              />
-            ))}
-            <Separator />
+            <SettingFieldDefinitionNavView items={visibleItems} />
           </ResizablePanel>
           {renderChildren()}
         </ResizablePanelGroup>

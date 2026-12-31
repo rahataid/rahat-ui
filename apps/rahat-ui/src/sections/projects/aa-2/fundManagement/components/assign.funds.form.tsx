@@ -92,7 +92,8 @@ export default function AssignFundsForm({
     reValidateMode: 'onChange',
   });
 
-  const { control, handleSubmit, watch, reset, trigger, setValue } = form;
+  const { control, handleSubmit, watch, reset, resetField, trigger, setValue } =
+    form;
 
   const handleClearForm = () => {
     reset(DEFAULT_VALUES);
@@ -128,7 +129,7 @@ export default function AssignFundsForm({
   const selectedGroupId = watch('beneficiaryGroupId');
   const title = watch('title');
   const { isDirty } = form.formState;
-  const isDraftRestored = useRef(false);
+  const isDraftGroupRestored = useRef(false);
 
   useEffect(() => {
     onDraftChange?.(
@@ -150,21 +151,32 @@ export default function AssignFundsForm({
   ]);
 
   useEffect(() => {
-    if (isDraftRestored.current || !draft || !benGroups.data) return;
-    isDraftRestored.current = true;
-    if (assignedFundData?.reserveTokenPayload) return;
-    const isGroupEligible = benGroups.data.some(
-      (group) => group.uuid === draft.beneficiaryGroupId,
-    );
+    if (!draft || assignedFundData?.reserveTokenPayload) return;
     reset({
       ...DEFAULT_VALUES,
       title: draft.title ?? '',
-      beneficiaryGroupId: isGroupEligible ? draft.beneficiaryGroupId : '',
       tokenAmountPerBenef: draft.tokenAmountPerBenef ?? 0,
       totalTokenAmount: draft.totalTokenAmount ?? 0,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, benGroups.data]);
+  }, [draft]);
+
+  // The draft's group can only be checked once the groups have loaded. Set it
+  // alone, so nothing typed in the meantime is lost.
+  useEffect(() => {
+    if (isDraftGroupRestored.current || !draft || !benGroups.isSuccess) return;
+    isDraftGroupRestored.current = true;
+    if (assignedFundData?.reserveTokenPayload) return;
+    const isGroupEligible = benGroups.data.some(
+      (group) => group.uuid === draft.beneficiaryGroupId,
+    );
+    if (isGroupEligible) {
+      resetField('beneficiaryGroupId', {
+        defaultValue: draft.beneficiaryGroupId,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft, benGroups.isSuccess, benGroups.data]);
 
   // Pre-fill form when returning from a later step
   useEffect(() => {

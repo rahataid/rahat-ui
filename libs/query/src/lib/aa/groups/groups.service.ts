@@ -348,6 +348,10 @@ export const useStakeholdersGroups = (uuid: UUID, payload: any) => {
   return { ...query, stakeholdersGroupsMeta: query?.data?.meta };
 };
 
+// One shared list: a new [] on each render would rerun every effect that
+// depends on the groups, which can loop while they load or after they fail.
+const NO_GROUPS: BeneficiaryGroupListItem[] = [];
+
 export const useBeneficiaryGroups = (
   uuid: UUID,
   payload: any,
@@ -380,7 +384,7 @@ export const useBeneficiaryGroups = (
     }
   }, [query.data]);
 
-  const groups: BeneficiaryGroupListItem[] = query.data?.data ?? [];
+  const groups: BeneficiaryGroupListItem[] = query.data?.data ?? NO_GROUPS;
   const meta = query.data?.meta;
 
   return { ...query, data: groups, meta };

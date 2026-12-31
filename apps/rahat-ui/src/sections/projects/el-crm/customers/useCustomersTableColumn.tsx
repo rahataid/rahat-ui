@@ -23,7 +23,7 @@ import {
 } from '@rahat-ui/shadcn/src/components/ui/tooltip';
 import { ColumnDef } from '@tanstack/react-table';
 import { UUID } from 'crypto';
-import { Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { formatDateTime } from 'apps/rahat-ui/src/utils';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -43,7 +43,9 @@ interface CustomerTableRow {
   lastMessageSent: Date;
 }
 
-export const useCustomersTableColumn = () => {
+export const useCustomersTableColumn = (
+  onEdit: (customerUUID: UUID) => void,
+) => {
   const { id } = useParams();
   const router = useRouter();
   const deleteCustomer = useDeleteCustomer();
@@ -288,50 +290,60 @@ export const useCustomersTableColumn = () => {
           deleteCustomer.isPending &&
           deleteCustomer.variables?.customerUUID === uuid;
         return (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isDeleting}
-                aria-label={`Delete customer ${name || customerCode}`}
-                className="text-destructive hover:text-destructive hover:bg-destructive/10"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  Delete customer{' '}
-                  <span className="text-foreground">
-                    &quot;{name || customerCode}&quot;
-                  </span>
-                  ?
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  The customer ({customerCode}) will be removed from the
-                  customer list, dashboard counts and future messages. Purchase
-                  and message history are kept, and re-importing this customer
-                  code restores it.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  onClick={() =>
-                    deleteCustomer.mutate({
-                      projectUUID: id as UUID,
-                      customerUUID: uuid,
-                    })
-                  }
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onEdit(uuid)}
+              aria-label={`Edit customer ${name || customerCode}`}
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isDeleting}
+                  aria-label={`Delete customer ${name || customerCode}`}
+                  className="text-destructive hover:text-destructive hover:bg-destructive/10"
                 >
-                  Delete
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Delete customer{' '}
+                    <span className="text-foreground">
+                      &quot;{name || customerCode}&quot;
+                    </span>
+                    ?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    The customer ({customerCode}) will be removed from the
+                    customer list, dashboard counts and future messages. Purchase
+                    and message history are kept, and re-importing this customer
+                    code restores it.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() =>
+                      deleteCustomer.mutate({
+                        projectUUID: id as UUID,
+                        customerUUID: uuid,
+                      })
+                    }
+                  >
+                    Delete
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         );
       },
     },

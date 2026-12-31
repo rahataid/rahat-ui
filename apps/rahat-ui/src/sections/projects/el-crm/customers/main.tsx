@@ -36,6 +36,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { useCustomersTableColumn } from './useCustomersTableColumn';
+import EditCustomerDialog from './editCustomerDialog';
 import { useParams } from 'next/navigation';
 import { UUID } from 'crypto';
 import Link from 'next/link';
@@ -170,7 +171,12 @@ export default function CustomersPage() {
   const newlyInactiveCustomers: number =
     getStat(stats, 'NEWLY_INACTIVE_CUSTOMER') || 0;
 
-  const columns = useCustomersTableColumn();
+  const [editingUUID, setEditingUUID] = React.useState<UUID | null>(null);
+  const editingCustomer = customers?.find(
+    (c: Customer) => c.uuid === editingUUID,
+  );
+
+  const columns = useCustomersTableColumn(setEditingUUID);
 
   const exportCustomersMutation = useExportCustomers();
 
@@ -695,6 +701,15 @@ export default function CustomersPage() {
           </Card>
         </div>
       </div>
+
+      {editingCustomer && (
+        <EditCustomerDialog
+          key={editingCustomer.uuid}
+          projectUUID={projectUUID}
+          customer={editingCustomer}
+          onClose={() => setEditingUUID(null)}
+        />
+      )}
     </TooltipProvider>
   );
 }

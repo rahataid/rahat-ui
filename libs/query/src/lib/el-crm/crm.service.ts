@@ -325,6 +325,52 @@ export const useDeleteFailedBatch = () => {
   });
 };
 
+export const useUpdateCustomer = () => {
+  const q = useProjectAction();
+  const queryClient = useQueryClient();
+  const alert = useSwal();
+  const toast = alert.mixin(TOAST_CONFIG);
+  return useMutation({
+    mutationFn: async ({
+      projectUUID,
+      customerUUID,
+      changes,
+    }: {
+      projectUUID: UUID;
+      customerUUID: UUID;
+      /** Only the changed fields; an empty string clears one. */
+      changes: Record<string, string>;
+    }) => {
+      return q.mutateAsync({
+        uuid: projectUUID,
+        data: {
+          action: 'elProject.crm.updateVendor',
+          payload: { uuid: customerUUID, ...changes },
+        },
+      });
+    },
+    onSuccess: () => {
+      q.reset();
+      queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['customer-stats'] });
+      toast.fire({
+        title: 'Customer updated',
+        icon: 'success',
+      });
+    },
+    onError: (error: unknown) => {
+      q.reset();
+      const detail = getErrorMessage(error, '');
+      toast.fire({
+        title: 'Failed to update customer',
+        icon: 'error',
+        text: detail || 'Something went wrong. Please try again.',
+        timer: 6000,
+      });
+    },
+  });
+};
+
 export const useDeleteCustomer = () => {
   const q = useProjectAction();
   const queryClient = useQueryClient();

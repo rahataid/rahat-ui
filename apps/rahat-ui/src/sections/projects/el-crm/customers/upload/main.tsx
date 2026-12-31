@@ -411,15 +411,18 @@ export default function CustomersUploadPage() {
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
                         First row should contain column headers
                       </li>
-                      {/* <li className="flex items-start gap-2">
+                      <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
-                        Required columns: Customer Name, Phone Number
-                      </li> */}
-                      {/* <li className="flex items-start gap-2">
+                        New customers: every column is required except BDM, BDE and Email
+                      </li>
+                      <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
-                        Optional: Email, BDE/BDM, Channel, Region, Source,
-                        Category
-                      </li> */}
+                        Mobile numbers: 7 to 15 digits, country code optional, and cannot repeat
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
+                        Existing customer codes: only Last purchase is updated, other columns are ignored
+                      </li>
                       <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
                         Date format: MM-DD-YYYY

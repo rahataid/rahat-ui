@@ -417,7 +417,7 @@ export default function CustomersUploadPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
-                        Mobile numbers: 7 to 15 digits, country code optional, and cannot repeat
+                        Mobile numbers: start with + and the country code (use a Text column), and cannot repeat
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />

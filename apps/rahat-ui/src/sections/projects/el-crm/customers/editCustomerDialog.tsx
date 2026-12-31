@@ -128,7 +128,7 @@ export default function EditCustomerDialog({
                 <Input
                   id="edit-phone"
                   value={values.phone}
-                  placeholder="Country code optional"
+                  placeholder="+ country code and number"
                   onChange={(e) => setValue('phone', e.target.value)}
                 />
                 <Button

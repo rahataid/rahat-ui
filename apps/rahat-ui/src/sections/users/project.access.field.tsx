@@ -64,7 +64,7 @@ export default function ProjectAccessField({
       {/* Segmented control */}
       <div
         role="radiogroup"
-        className="grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
+        className="grid grid-cols-3 gap-1 rounded border bg-secondary p-1"
       >
         {options.map((o) => (
           <button
@@ -76,7 +76,7 @@ export default function ProjectAccessField({
             className={cn(
               'rounded-sm px-3 py-1.5 text-sm transition-colors',
               mode === o.mode
-                ? 'bg-background font-medium text-foreground shadow-sm'
+                ? 'bg-primary font-medium text-white shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

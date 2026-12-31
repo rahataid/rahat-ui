@@ -70,7 +70,11 @@ export default function AACategoriesView() {
           />
         </div>
         <div className="rounded border bg-white">
-          <DemoTable table={table} loading={isLoading} />
+          <DemoTable
+            table={table}
+            loading={isLoading}
+            tableHeight="h-[calc(100vh-380px)]"
+          />
         </div>
       </div>
       <AddCategoryDialog

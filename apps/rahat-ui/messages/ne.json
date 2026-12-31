@@ -1,5 +1,7 @@
 {
   "AA_PROJECT": {
+    "PROJECT_SETTINGS": "परियोजना सेटिङ",
+    "SETTINGS_APPLY_TO_THIS_PROJECT": "यी सेटिङहरू यस परियोजनामा मात्र लागू हुन्छन्।",
     "BENEFICIARY_PERSONAL_DATA": "लाभग्राहीको व्यक्तिगत विवरण",
     "CHOOSE_WHETHER_BENEFICIARY_PERSONAL_DATA_IS_SHOWN": "यस परियोजनामा लाभग्राहीको व्यक्तिगत विवरण देखाउने वा नदेखाउने छान्नुहोस्।",
     "SHOW_PERSONAL_DATA": "व्यक्तिगत विवरण देखाउनुहोस्",

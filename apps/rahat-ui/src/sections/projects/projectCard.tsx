@@ -120,15 +120,6 @@ export default function CommonCard({
             {badge}
           </Badge>
           <StatusBadge status={status} />
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <TruncatedCell
-              text={subTitle}
-              maxLength={40}
-              className="text-sm text-gray-500 w-full"
-            />
-          </div>
           <GlobalCan action={ACTIONS.UPDATE} subject={SUBJECTS.SETTINGS}>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -136,7 +127,7 @@ export default function CommonCard({
                   variant="secondary"
                   aria-label={g('OPEN_MENU')}
                   onClick={(e) => e.stopPropagation()}
-                  className="p-0 bg-transparent w-6 h-6 shrink-0"
+                  className="p-0 bg-transparent w-6 h-6 shrink-0 ml-auto"
                 >
                   <MoreVertical size={20} strokeWidth={1.5} />
                 </Button>
@@ -155,6 +146,13 @@ export default function CommonCard({
               </DropdownMenuContent>
             </DropdownMenu>
           </GlobalCan>
+        </div>
+        <div>
+          <TruncatedCell
+            text={subTitle}
+            maxLength={40}
+            className="text-sm text-gray-500 w-full"
+          />
         </div>
       </CardContent>
     </Card>

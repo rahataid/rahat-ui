@@ -54,6 +54,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: t('NAME'),
       accessorKey: 'name',
+      meta: { className: 'w-[17%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         return <TruncatedCell text={row.getValue('name')} maxLength={25} />;
       },
@@ -61,6 +62,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: t('CAN_REVERT'),
       accessorKey: 'canRevert',
+      meta: { className: 'w-[10%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         const value = row.getValue('canRevert');
         return <div>{value ? t('YES') : t('NO')}</div>;
@@ -69,6 +71,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: t('CAN_TRIGGER_PAYOUT'),
       accessorKey: 'canTriggerPayout',
+      meta: { className: 'w-[13%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         const value = row.getValue('canTriggerPayout');
         return <div>{value ? t('YES') : t('NO')}</div>;
@@ -77,6 +80,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: riverBasinHeader,
       accessorKey: 'riverBasin',
+      meta: { className: 'w-[19%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         return (
           <TruncatedCell text={row.getValue('riverBasin')} maxLength={25} />
@@ -86,6 +90,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: t('IS_AUTOMATED_ACTIVITY'),
       accessorKey: 'isAutomatedActivity',
+      meta: { className: 'w-[14%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         const value = row.getValue('isAutomatedActivity');
         return <div>{value ? t('YES') : t('NO')}</div>;
@@ -94,6 +99,7 @@ export const useAASettingsPhaseColumns = (
     {
       header: t('DISBURSEMENT_METHOD'),
       accessorKey: 'disbursementConfig',
+      meta: { className: 'w-[15%]' },
       cell: ({ row }: { row: Row<Phase> }) => {
         const disbursementConfig = row.getValue(
           'disbursementConfig',

@@ -178,7 +178,7 @@ export default function ProjectHealthView() {
           <DemoTable
             table={table}
             loading={isFetching}
-            tableHeight="h-[calc(100vh-380px)]"
+            tableHeight="h-[calc(100vh-400px)]"
           />
         </div>
       </div>

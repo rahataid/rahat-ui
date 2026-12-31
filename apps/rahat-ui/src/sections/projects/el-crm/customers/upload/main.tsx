@@ -413,7 +413,7 @@ export default function CustomersUploadPage() {
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
-                        New customers: every column is required except BDM, BDE and Email
+                        New customers: every column is required except BDM, BDE, Email, Channel and Region
                       </li>
                       <li className="flex items-start gap-2">
                         <span className="shrink-0 mt-1.5 h-1 w-1 rounded-full bg-muted-foreground/50" />
